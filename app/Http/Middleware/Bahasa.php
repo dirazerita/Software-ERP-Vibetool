@@ -12,8 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
 /** Memilih bahasa (akun, lalu kuki, lalu permintaan aplikasi) dan menerjemahkan halaman yang dikirim. */
 class Bahasa
 {
-    /** Kunci JSON aplikasi ponsel yang berisi teks untuk dibaca. */
-    protected const KEYS = ['pesan', 'message', 'label', 'nilai', 'status', 'isi', 'shift'];
+    /** Kunci JSON yang berisi teks untuk dibaca. API umum hanya pesannya, sebab nilai seperti status dipakai program lain. */
+    protected const KEYS = ['pesan', 'message'];
+
+    protected const PHONE_KEYS = [...self::KEYS, 'label', 'nilai', 'status', 'isi', 'shift'];
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -31,7 +33,7 @@ class Bahasa
             if (isset($data->components)) {
                 static::livewire($data->components);
             } elseif ($api && $data) {
-                static::json($data);
+                static::json($data, $request->is('api/v1/ponsel/*') ? self::PHONE_KEYS : self::KEYS);
             } else {
                 return $response;
             }
@@ -61,12 +63,12 @@ class Bahasa
         }
     }
 
-    protected static function json(mixed $data): void
+    protected static function json(mixed $data, array $keys): void
     {
         foreach ($data as $k => $v) {
             if (is_object($v) || is_array($v)) {
-                static::json($v);
-            } elseif (is_object($data) && is_string($v) && in_array($k, self::KEYS, true)) {
+                static::json($v, $keys);
+            } elseif (is_object($data) && is_string($v) && in_array($k, $keys, true)) {
                 $data->{$k} = Kamus::teks($v);
             }
         }
