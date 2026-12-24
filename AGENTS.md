@@ -1,47 +1,30 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# ERP Vibetool
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+ERP multi perusahaan berbahasa Indonesia. Laravel 13, Filament 5, Livewire 4, Tailwind 4. Harus tetap jalan di SQLite, MySQL, dan PostgreSQL, dan di hosting bersama tanpa Node.
 
-## Prerequisites
+## Aturan
 
-Verify that PHP and Composer are available:
+- Merek persis: `Dibuat Oleh : Harindra Darmawan. Powered By Vibetool.Id`, dengan "Vibetool.Id" menaut ke https://vibetool.id. Letaknya di `resources/views/bagian/merek.blade.php`.
+- Teks layar berbahasa Indonesia, singkat, tanpa istilah teknis.
+- Angka uang dan stok hanya berubah lewat kelas di `app/Services`. Jangan menulis jurnal, saldo stok, atau status dokumen langsung dari layar.
+- Pelanggaran aturan bisnis dilempar sebagai `App\Exceptions\BizException`; `App\Erp\Act` mengubahnya menjadi pemberitahuan.
+- Setelah mengubah `resources/css` atau kelas Tailwind di tampilan, jalankan `npm run build` dan commit `public/build`.
 
-```sh
-php -v
-composer -V
-```
+## Letak kode
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+- `app/Support/Tenant.php`: perusahaan aktif. Model turunan `BaseModel` otomatis disaring per perusahaan. Di perintah, job, dan halaman publik, panggil `Tenant::set()` atau `Tenant::run()` dulu.
+- `app/Support/Perm.php`: hak akses `{modul}.{aksi}`.
+- `config/erp.php`: jenis dokumen, alurnya, penomoran, status.
+- `app/Services/DocumentService.php`: semua dokumen jual dan beli (`create`, `submit`, `convert`, `cancel`). `Ledger` untuk jurnal, `StockService` untuk stok dan HPP, `PaymentService` untuk pembayaran.
+- `app/Erp`: kerangka layar. `ErpResource` + `F` membuat formulir, tabel, dan rincian dari satu daftar kolom; `DocumentResource` untuk dokumen; `ReportPage` untuk laporan (layar, Excel, CSV, PDF).
+- `app/Filament`: layar per modul. Menu disusun di `app/Providers/Filament/AppPanelProvider.php`.
+- `app/Http/Controllers`: `PublikController` (portal, toko, tiket, tanda tangan), `CetakController`, `ApiController`.
+- `app/Console/Commands`: `erp:pasang` dan `erp:harian`.
 
-macOS:
+## Tes
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
+`php artisan test`. `HalamanTest` membuka semua layar untuk tiap peran, `FiturTest` menjalankan alur lewat layar, API, dan halaman publik, sisanya memeriksa hitungan. Layar baru ikut diuji tanpa menulis tes baru. Foto layar di `docs/gambar` diperbarui CI bila pesan commit memuat `[foto]`.
 
-Windows PowerShell:
+## Riset
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+`docs/riset/susun.py` menyusun tabel perbandingan dari JSON di folder yang sama. Bila status fitur berubah, ubah `status.json` lalu jalankan ulang.
