@@ -81,7 +81,8 @@ jobs:
         env:
           DOKUMEN: d-beranda d-papan-prospek d-laba-rugi d-kalender d-pembuat-laporan d-mrp d-lantai d-gantt d-ruang-saya d-pengaturan e-faktur-jual f-faktur-jual f-produk f-proyek g-faktur-baru k-kosong k-bayar n-beranda m-beranda m-faktur-baru m-papan-prospek p-toko-d p-keranjang-m 00-masuk
       - name: Kasir luring
-        run: node tests/layar/kasir-luring.mjs && MESIN=webkit node tests/layar/kasir-luring.mjs
+        run: |
+          (node tests/layar/kasir-luring.mjs && MESIN=webkit node tests/layar/kasir-luring.mjs) || (grep -m5 'ERROR:' storage/logs/laravel.log | cut -c1-600; tail -5 server.log; exit 1)
       - name: Perbarui foto dokumentasi
         if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[foto]')
         run: |

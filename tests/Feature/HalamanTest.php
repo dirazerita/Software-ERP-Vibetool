@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Erp\DocumentResource;
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Kamus;
 use App\Support\Perm;
 use App\Support\Tenant;
 use Filament\Resources\Resource;
@@ -96,5 +97,31 @@ class HalamanTest extends DemoTestCase
         }
         $this->assertGreaterThan(150, count($urls));
         $this->assertSame([], $bad, implode("\n", $bad));
+    }
+
+    /** Semua layar dalam bahasa Inggris: terbuka, dan tidak ada teks layar yang masih berbahasa Indonesia. */
+    public function test_semua_layar_berbahasa_inggris(): void
+    {
+        $u = User::where('email', 'pemilik@demo.test')->first();
+        $u->update(['locale' => 'en']);
+        $this->actingAs($u);
+        $code = '';
+        foreach (['app', 'config', 'resources/views'] as $dir) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path($dir), \FilesystemIterator::SKIP_DOTS)) as $f) {
+                $code .= file_get_contents($f->getPathname());
+            }
+        }
+        $seen = [];
+        $page = '';
+        Kamus::$missing = function (string $t) use (&$seen, &$page) {
+            $seen[$t] ??= $page;
+        };
+        foreach ($this->urls() as $url => $page) {
+            $this->get($url)->assertOk();
+        }
+        Kamus::$missing = null;
+        // Isi data contoh memang berbahasa Indonesia; yang diperiksa hanya teks yang berasal dari kode.
+        $bad = array_filter($seen, fn ($p, $t) => $t !== 'HARI' && preg_match(BahasaTest::CIRI, $t) && str_contains($code, $t), ARRAY_FILTER_USE_BOTH);
+        $this->assertSame([], $bad);
     }
 }

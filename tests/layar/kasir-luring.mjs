@@ -11,6 +11,8 @@ const ctx = await browser.newContext({ locale: 'id-ID', timezoneId: 'Asia/Jakart
 const p = await ctx.newPage();
 const galat = [];
 p.on('pageerror', (e) => galat.push(e.message));
+p.on('response', async (r) => { if (r.url().includes('/api/') && r.status() >= 400) console.log(r.status(), r.url(), (await r.text().catch(() => '')).slice(0, 1500)); });
+p.on('requestfailed', (r) => console.log('gagal', r.url(), r.failure()?.errorText));
 await p.goto(base + '/kasir/index.html');
 await p.fill('[name=email]', 'kasir@demo.test');
 await p.fill('[name=sandi]', 'demo12345');
@@ -41,6 +43,7 @@ async function jual(nama) {
     await p.click('dialog .tutup');
 }
 await jual('l-daring');
+console.log(await p.evaluate(() => document.querySelector('#jaringan').textContent), awal, JSON.stringify((await api('kasir')).data.shift));
 assert.equal((await api('kasir')).data.shift.transaksi, awal + 1, 'penjualan saat tersambung langsung masuk');
 
 await ctx.setOffline(true);
@@ -61,6 +64,11 @@ await p.click('#tutup');
 await p.waitForSelector('dialog [name=kas]');
 await p.click('dialog button.utama');
 await p.waitForSelector('text=Selisih Rp 0');
+await p.click('dialog .tutup');
+// Bahasa Inggris.
+await p.click('#bahasa');
+await p.waitForSelector('text=Open shift');
+assert.equal(await p.locator('text=Buka shift').count(), 0);
 assert.deepEqual(galat, []);
 await browser.close();
 console.log('Kasir luring lolos.');

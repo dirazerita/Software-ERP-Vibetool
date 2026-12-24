@@ -45,7 +45,7 @@
                 try {
                     this.kamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640 }, audio: false });
                     this.$refs.video.srcObject = this.kamera;
-                } catch { this.galat = @js('Kamera tidak bisa dibuka. Izinkan akses kamera di browser, lalu coba lagi.'); }
+                } catch { this.galat = @js(\App\Support\Kamus::teks('Kamera tidak bisa dibuka. Izinkan akses kamera di browser, lalu coba lagi.')); }
             },
             ambil() {
                 const v = this.$refs.video, k = document.createElement('canvas');

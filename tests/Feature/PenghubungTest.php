@@ -153,7 +153,7 @@ class PenghubungTest extends DemoTestCase
         $r = MarketplaceSync::pullOrders($shop);
         $this->assertSame([], $r['gagal']);
         $this->assertSame(1, $r['masuk']);
-        $doc = Document::where('marketplace_no', '576001')->first() ?? Document::where('reference', 'like', '%576001%')->firstOrFail();
+        $doc = Document::where('reference', 'like', '%576001%')->firstOrFail();
         $this->assertEquals(2, $doc->lines->firstWhere('product_id', $p->id)->qty);
         $this->assertSame(0, MarketplaceSync::pullOrders($shop->refresh())['masuk'], 'Pesanan yang sama tidak masuk dua kali');
         $orders = [$order('576001', 'CANCELLED')];

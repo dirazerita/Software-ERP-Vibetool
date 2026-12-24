@@ -1,6 +1,6 @@
 // Menyimpan kerangka kasir supaya bisa dibuka tanpa internet. Data API tidak pernah disimpan di sini.
-const NAMA = 'kasir-1';
-const BERKAS = ['index.html', 'kasir.js', 'kasir.css', 'manifest.webmanifest', '../ikon/ikon.svg', '../ikon/ikon-192.png'];
+const NAMA = 'kasir-2';
+const BERKAS = ['index.html', 'bahasa.js', 'kasir.js', 'kasir.css', 'manifest.webmanifest', '../ikon/ikon.svg', '../ikon/ikon-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(NAMA).then((c) => c.addAll(BERKAS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('kasir-') && n !== NAMA).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

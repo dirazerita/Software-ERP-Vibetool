@@ -7,7 +7,8 @@ namespace App\Support;
  * teksnya diganti saat halaman dikirim memakai kamus di lang/kamus/{kode}.json. Layar baru cukup
  * menambah barisnya di kamus itu. "BahasaTest" menyebutkan teks yang belum ada terjemahannya.
  *
- * Kunci yang memuat {} adalah pola, misalnya "{} baris baru" => "{} new rows".
+ * Kunci yang memuat {} adalah pola, misalnya "{} dibuat." => "{} created.". {#} hanya cocok dengan angka
+ * atau tanggal, dan {=} hanya dengan teks yang juga ada di kamus. Terjemahannya selalu memakai {}.
  */
 class Kamus
 {
@@ -26,7 +27,7 @@ class Kamus
         return app()->getLocale() !== 'id' && isset(self::BAHASA[app()->getLocale()]);
     }
 
-    /** @return array{0: array<string, string>, 1: array<int, array{0: string, 1: string}>} */
+    /** @return array{0: array<string, string>, 1: array<int, array{0: string, 1: string, 2: array<int, string>, 3: int}>} */
     protected static function book(): array
     {
         $code = app()->getLocale();
@@ -34,12 +35,14 @@ class Kamus
             $exact = $patterns = [];
             $file = lang_path("kamus/$code.json");
             foreach (is_file($file) ? json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) : [] as $from => $to) {
-                if (str_contains($from, '{}')) {
-                    $patterns[] = ['/^'.str_replace('\{\}', '(.+?)', preg_quote($from, '/')).'$/su', $to];
+                if (preg_match_all('/\{([#=]?)\}/', $from, $kinds)) {
+                    $regex = strtr(preg_quote($from, '/'), ['\{\}' => '(.+?)', '\{\=\}' => '(.+?)', '\{\#\}' => '(-?(?:Rp ?)?\d[^\s]*(?: \d[^\s]*)*)']);
+                    $patterns[] = ['/^'.$regex.'$/su', $to, $kinds[1], strlen($from)];
                 } else {
                     $exact[$from] = $to;
                 }
             }
+            usort($patterns, fn ($a, $b) => $b[3] <=> $a[3]); // yang paling khusus lebih dulu
             static::$loaded[$code] = [$exact, $patterns];
         }
 
@@ -70,6 +73,11 @@ class Kamus
         if (isset($exact[$key])) {
             return $exact[$key];
         }
+        // Label yang ditulis dengan huruf kecil di tengah kalimat.
+        $upper = mb_strtoupper(mb_substr($key, 0, 1)).mb_substr($key, 1);
+        if ($upper !== $key && isset($exact[$upper])) {
+            return lcfirst($exact[$upper]);
+        }
         // Tanda baca di ujung tidak perlu baris sendiri di kamus.
         if (preg_match('/^(.*\pL.*?)(\s*[:.*?]|\.\.\.)$/su', $key, $m) && isset($exact[$m[1]])) {
             return $exact[$m[1]].$m[2];
@@ -77,14 +85,26 @@ class Kamus
         if ($depth > 2) {
             return null;
         }
-        foreach ($patterns as [$regex, $to]) {
-            if (preg_match($regex, $key, $m)) {
-                foreach (array_slice($m, 1) as $part) {
-                    $to = preg_replace('/\{\}/', addcslashes(static::find(trim($part), $depth + 1) ?? $part, '\\$'), $to, 1);
-                }
-
-                return $to;
+        foreach ($patterns as [$regex, $to, $kinds]) {
+            if (! preg_match($regex, $key, $m)) {
+                continue;
             }
+            foreach (array_slice($m, 1) as $i => $part) {
+                $known = static::find(trim($part), $depth + 1);
+                if ($known === null && $kinds[$i] === '=') {
+                    continue 2;
+                }
+                $to = preg_replace('/\{\}/', addcslashes($known ?? $part, '\\$'), $to, 1);
+            }
+
+            return $to;
+        }
+        // "Label: isi", dan akun dengan nomornya, misalnya "1102 Bank BCA".
+        if (preg_match('/^([^:]{2,60}): (.+)$/su', $key, $m) && ($label = static::find($m[1], 3)) !== null) {
+            return $label.': '.(static::find($m[2], $depth + 1) ?? $m[2]);
+        }
+        if (preg_match('/^(\d[\d.]*) (\pL.+)$/su', $key, $m) && ($name = static::find($m[2], $depth + 1)) !== null) {
+            return $m[1].' '.$name;
         }
         // Daftar yang dipisah koma atau titik tengah diterjemahkan satu per satu.
         foreach ([' · ', ', ', ' > '] as $mark) {
@@ -141,6 +161,11 @@ class Kamus
         // Keterangan yang muncul saat ditunjuk ditulis Filament sebagai isi JavaScript.
         if (str_contains($tag, 'content: ')) {
             $tag = preg_replace_callback("/(content: )'([^'\\\\]*)'/", fn ($a) => $a[1]."'".addcslashes($say($a[2]), "'\\")."'", $tag);
+        }
+
+        // Teks di dalam x-text layar kasir dan absen.
+        if (preg_match('/\s(?:x-text|:aria-label)="/', $tag)) {
+            $tag = preg_replace_callback('/(\s(?:x-text|:aria-label)=)"([^"]*)"/', fn ($a) => $a[1].'"'.preg_replace_callback("/'([^'\\\\]*\pL{3}[^'\\\\]*)'/u", fn ($t) => "'".addcslashes($say($t[1]), "'\\")."'", $a[2]).'"', $tag);
         }
 
         return $tag;

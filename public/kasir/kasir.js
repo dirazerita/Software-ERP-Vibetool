@@ -31,7 +31,7 @@
         const batas = new AbortController();
         const jam = setTimeout(() => batas.abort(), 20000);
         try {
-            r = await fetch(API + jalur, { method: cara ?? (isi ? 'POST' : 'GET'), signal: batas.signal, headers: { Accept: 'application/json', ...(isi ? { 'Content-Type': 'application/json' } : {}), ...(s.akun ? { Authorization: 'Bearer ' + s.akun.token } : {}) }, body: isi ? JSON.stringify(isi) : undefined });
+            r = await fetch(API + jalur, { method: cara ?? (isi ? 'POST' : 'GET'), signal: batas.signal, headers: { Accept: 'application/json', 'Accept-Language': window.kasirBahasa ?? 'id', ...(isi ? { 'Content-Type': 'application/json' } : {}), ...(s.akun ? { Authorization: 'Bearer ' + s.akun.token } : {}) }, body: isi ? JSON.stringify(isi) : undefined });
         } catch { jaringan(false); throw new Galat('Tidak tersambung ke server.', 0); } finally { clearTimeout(jam); }
         if (r.status >= 500) { jaringan(false); throw new Galat('Server sedang bermasalah.', 0); }
         jaringan(true);
@@ -181,10 +181,10 @@
         const h = hitung();
         let promo = [];
         // Bila tersambung, promo dan harga khusus pelanggan dihitung server lebih dulu.
-        if (s.tersambung) try { const { data } = await api('kasir/hitung', { baris: keranjangKirim(), pelanggan: s.mitra ? +s.mitra : null }); Object.assign(h, { total: data.total }); promo = data.promo; } catch (g) { if (g.kode) return tampil(`<p class="buruk">${esc(g.message)}</p>`); }
+        if (s.tersambung) try { const { data } = await api('kasir/hitung', { baris: keranjangKirim(), pelanggan: s.mitra ? +s.mitra : null }); Object.assign(h, { total: data.total }); promo = data.promo; } catch (g) { if (g.kode !== 0) return tampil(`<p class="buruk">${esc(g.message)}</p>`); }
         const daring = s.tersambung, ref = uuid();
         const cepat = [...new Set([h.total, ...[10000, 20000, 50000, 100000].map((x) => Math.ceil(h.total / x) * x)])].slice(0, 4);
-        dialog.innerHTML = `<form><div class="baris total"><span>Tagihan</span><span>${rp(h.total)}</span></div>${promo.length ? `<p class="baik kecil">Promo: ${esc(promo.join(', '))}</p>` : ''}<label>Cara bayar<select name="cara">${Object.entries(s.data.cara).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label><label>Uang diterima<input name="jumlah" type="number" min="0" value="${h.total}" required></label><div class="cepat">${cepat.map((c) => `<button type="button" data-c="${c}">${rp(c)}</button>`).join('')}</div><p class="baris"><span>Kembali</span><b id="kembali">${rp(0)}</b></p><p class="galat buruk kecil" role="alert"></p><button class="utama">Selesaikan</button><button type="button" class="tutup">Kembali ke keranjang</button></form>`;
+        dialog.innerHTML = `<form><div class="baris total"><span>Tagihan</span><span>${rp(h.total)}</span></div>${promo.length ? `<p class="baik kecil">Promo: ${esc(promo.join(', '))}</p>` : ''}<label>Cara bayar<select name="cara">${Object.entries(s.data.cara).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label><label>Uang diterima<input name="jumlah" type="number" min="0" value="${h.total}" required></label><div class="cepat">${cepat.map((c) => `<button type="button" data-c="${c}">${rp(c)}</button>`).join('')}</div><p class="baris"><span>Kembalian</span><b id="kembali">${rp(0)}</b></p><p class="galat buruk kecil" role="alert"></p><button class="utama">Selesaikan</button><button type="button" class="tutup">Kembali ke keranjang</button></form>`;
         const f = dialog.querySelector('form');
         const kembali = () => $('#kembali').textContent = rp(Math.max(0, +f.jumlah.value - h.total));
         f.jumlah.oninput = kembali;
@@ -200,7 +200,7 @@
             const kirim = { ref, baris: keranjangKirim(), bayar: [{ cara, jumlah: uang }], pelanggan: s.mitra ? +s.mitra : null, waktu: new Date().toISOString(), luring: false };
             const struk = { baris: s.keranjang.map((k) => ({ ...k })), ...hitung(), total: h.total, cara: s.data.cara[cara], uang, kembali: Math.max(0, uang - h.total), waktu: kirim.waktu };
             let nomor = null;
-            if (daring) try { const { data } = await api('kasir/jual', kirim); nomor = data.nomor; struk.server = data; } catch (g) { if (g.kode) { f.querySelectorAll('button').forEach((b) => b.disabled = false); return pesan(g, f); } }
+            if (daring) try { const { data } = await api('kasir/jual', kirim); nomor = data.nomor; struk.server = data; } catch (g) { if (g.kode !== 0) { f.querySelectorAll('button').forEach((b) => b.disabled = false); return pesan(g, f); } }
             // Tanpa jawaban server, penjualan disimpan dan dikirim lagi dengan nomor yang sama.
             await janji(toko('jual', 'readwrite').put({ ref, isi: { ...kirim, luring: true }, struk, terkirim: nomor !== null, nomor }));
             for (const k of s.keranjang) { const p = s.katalog.find((p) => p.id === k.id); if (p && p.stok !== null && k.satuan === p.satuan) p.stok = bulat(p.stok - k.qty); }
@@ -214,7 +214,7 @@
     function layarStruk(j) {
         const t = j.struk.server, r = j.struk, o = s.data.toko;
         const b = t ? t.baris.map((l) => [l.nama, l.qty, l.harga, l.disk, l.jumlah]) : r.baris.map((k) => [k.nama, k.qty, k.harga, k.disk, k.qty * k.harga * (1 - k.disk / 100)]);
-        tampil(`<div class="kecil"><p style="text-align:center"><b>${esc(o.nama)}</b><br>${esc(o.alamat)}<br>${esc(o.telepon)}</p><p class="baris"><span>${esc(j.nomor ?? 'Sementara ' + j.ref.slice(0, 8).toUpperCase())}</span><span>${new Date(r.waktu).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</span></p>${b.map((l) => `<p class="baris"><span>${esc(l[0])}<br><small class="redup">${l[1].toLocaleString('id-ID')} x ${rp(l[2])}${l[3] ? ' -' + l[3] + '%' : ''}</small></span><span>${rp(l[4])}</span></p>`).join('')}${t?.potongan ? `<p class="baris"><span>Potongan</span><span>-${rp(t.potongan)}</span></p>` : ''}<p class="baris"><span>Pajak</span><span>${rp(t ? t.pajak : r.pajak)}</span></p><p class="baris total"><span>Total</span><span>${rp(r.total)}</span></p><p class="baris"><span>${esc(r.cara)}</span><span>${rp(r.uang)}</span></p><p class="baris"><span>Kembali</span><b>${rp(r.kembali)}</b></p><p style="text-align:center">${esc(s.data.pesan_struk)}</p></div>${j.nomor ? '' : '<p class="buruk kecil">Tersimpan di perangkat ini. Terkirim sendiri saat tersambung.</p>'}<button type="button" class="utama" id="cetak" style="width:100%">Cetak</button>`);
+        tampil(`<div class="kecil"><p style="text-align:center"><b>${esc(o.nama)}</b><br>${esc(o.alamat)}<br>${esc(o.telepon)}</p><p class="baris"><span>${esc(j.nomor ?? 'Sementara ' + j.ref.slice(0, 8).toUpperCase())}</span><span>${new Date(r.waktu).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</span></p>${b.map((l) => `<p class="baris"><span>${esc(l[0])}<br><small class="redup">${l[1].toLocaleString('id-ID')} x ${rp(l[2])}${l[3] ? ' -' + l[3] + '%' : ''}</small></span><span>${rp(l[4])}</span></p>`).join('')}${t?.potongan ? `<p class="baris"><span>Potongan</span><span>-${rp(t.potongan)}</span></p>` : ''}<p class="baris"><span>Pajak</span><span>${rp(t ? t.pajak : r.pajak)}</span></p><p class="baris total"><span>Total</span><span>${rp(r.total)}</span></p><p class="baris"><span>${esc(r.cara)}</span><span>${rp(r.uang)}</span></p><p class="baris"><span>Kembalian</span><b>${rp(r.kembali)}</b></p><p style="text-align:center">${esc(s.data.pesan_struk)}</p></div>${j.nomor ? '' : '<p class="buruk kecil">Tersimpan di perangkat ini. Terkirim sendiri saat tersambung.</p>'}<button type="button" class="utama" id="cetak" style="width:100%">Cetak</button>`);
         $('#cetak').onclick = () => print();
     }
     async function daftarAntre() {
