@@ -72,7 +72,7 @@ jobs:
           for i in $(seq 60); do curl -sf http://127.0.0.1:8080/realms/uji/.well-known/openid-configuration > /dev/null && break; sleep 2; done
           PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload > server.log 2>&1 &
           sleep 3
-      - run: node tests/luar/luar.mjs || (grep -m5 'ERROR:' storage/logs/laravel.log | cut -c1-600; docker logs keycloak | tail -30; tail -10 server.log; exit 1)
+      - run: node tests/luar/luar.mjs || (grep -m5 'ERROR:' storage/logs/*.log | cut -c1-600; docker logs keycloak | tail -30; tail -10 server.log; exit 1)
 
   layar:
     name: Foto layar
@@ -110,7 +110,7 @@ jobs:
           DOKUMEN: d-beranda d-beranda-en d-papan-prospek d-laba-rugi d-kalender d-pembuat-laporan d-mrp d-lantai d-gantt d-ruang-saya d-pengaturan e-faktur-jual f-faktur-jual f-produk f-proyek g-faktur-baru k-kosong k-bayar n-beranda m-beranda m-faktur-baru m-papan-prospek p-toko-d p-keranjang-m 00-masuk
       - name: Kasir luring
         run: |
-          (for i in 1 2 3; do node tests/layar/kasir-luring.mjs && MESIN=webkit node tests/layar/kasir-luring.mjs || exit 1; done) || (grep -m5 'ERROR:' storage/logs/laravel.log | cut -c1-600; tail -5 server.log; exit 1)
+          (for i in 1 2 3; do node tests/layar/kasir-luring.mjs && MESIN=webkit node tests/layar/kasir-luring.mjs || exit 1; done) || (grep -m5 'ERROR:' storage/logs/*.log | cut -c1-600; tail -5 server.log; exit 1)
       - name: Perbarui foto dokumentasi
         if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[foto]')
         run: |
