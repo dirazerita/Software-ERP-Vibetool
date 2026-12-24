@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\Tax;
 use App\Models\Warehouse;
 use App\Services\CompanySetup;
+use App\Services\CourierService;
 use App\Services\GatewayService;
 use App\Support\Pdf;
 use App\Support\Tenant;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Storage;
 /** Isi halaman Pengaturan > Perusahaan. Nilai di bawah "s." disimpan terenkripsi di kolom settings. */
 class CompanyForm
 {
-    public const SECRETS = ['gateway.key', 'gateway.callback', 'whatsapp.token', 'ai.key', 'market.shopee.key', 'market.tiktok.key', 'market.lazada.key', 'bank.moota.token', 'bank.moota.secret', 'mekari.secret', 'seal.p12', 'seal.password'];
+    public const SECRETS = ['gateway.key', 'gateway.callback', 'whatsapp.token', 'ai.key', 'market.shopee.key', 'market.tiktok.key', 'market.lazada.key', 'bank.moota.token', 'bank.moota.secret', 'mekari.secret', 'seal.p12', 'seal.password', 'shipping.key'];
 
     public static function schema(): array
     {
@@ -69,6 +70,10 @@ class CompanyForm
                     $on('pos.tax_inclusive', 'Harga di kasir sudah termasuk pajak'), $num('pos.max_discount', 'Diskon kasir paling besar (%)', 100), TextInput::make('s.pos.footer')->label('Pesan di bawah struk')->maxLength(200),
                     $num('loyalty.spend_per_point', 'Belanja per 1 poin (Rp)', 0, 'Kosongkan bila tidak memakai poin.'), $num('loyalty.point_value', 'Nilai tukar 1 poin (Rp)', 0),
                 ]),
+                Section::make('Restoran')->columns($cols)->schema([
+                    $num('resto.service', 'Biaya pelayanan (%)', 0, 'Ditambahkan untuk makan di tempat.'), $on('resto.qr', 'Tamu boleh pesan lewat QR meja', 'Hanya bisa dipakai saat ada shift kasir yang terbuka.'), $on('resto.qr_direct', 'Pesanan QR langsung ke dapur', 'Bila mati, kasir menerima dulu setiap pesanan QR.'),
+                ]),
+                Section::make('Rute kirim')->description('Rute berangkat dari lokasi kantor di tab SDM & gaji.')->columns($cols)->schema([$num('delivery.speed', 'Kecepatan rata-rata (km/jam)', 25), $num('delivery.service_minutes', 'Lama bongkar di tiap tujuan (menit)', 10)]),
                 Section::make('Toko online')->columns($cols)->schema([$on('shop.open', 'Buka toko online'), TextInput::make('s.shop.tagline')->label('Kalimat pembuka toko')->maxLength(200), $num('shop.shipping', 'Ongkos kirim tetap (Rp)', 0)]),
             ]),
             Tab::make('SDM & gaji')->schema([
@@ -90,6 +95,9 @@ class CompanyForm
                 Section::make('WhatsApp')->columns($cols)->schema([Select::make('s.whatsapp.driver')->label('Penyedia')->options(['fonnte' => 'Fonnte', 'cloud' => 'WhatsApp Cloud API (Meta)']), $secret('whatsapp.token', 'Token'), TextInput::make('s.whatsapp.phone_id')->label('Phone number ID (Cloud API)'),
                     TextInput::make('s.whatsapp.template')->label('Nama template (Cloud API)')->maxLength(100)->helperText('Template yang sudah disetujui Meta, berisi satu variabel {{1}}. Tanpa template, Meta hanya mengirim ke orang yang baru saja menghubungi Anda.'),
                     TextInput::make('s.whatsapp.language')->label('Bahasa template')->placeholder('id')->maxLength(10)]),
+                Section::make('Kurir')->description('Untuk membandingkan tarif dan melacak resi. Tanpa akun ini, tarif kurir sendiri di Penjualan > Tarif kurir tetap bisa dipakai.')->columns($cols)->schema([
+                    Select::make('s.shipping.provider')->label('Penyedia')->options(CourierService::PROVIDERS), $secret('shipping.key', 'Kunci API'), $text('shipping.origin', 'Daerah asal kiriman', 'Kecamatan dan kota, misalnya Lowokwaru, Malang. Kosongkan untuk memakai kota perusahaan.'), $text('shipping.couriers', 'Kurir yang ditanyakan', 'Kode kurir dipisah koma, misalnya jne,sicepat,jnt. Kosongkan untuk pilihan bawaan.'),
+                ]),
                 Section::make('Marketplace')->description('Kunci aplikasi dari portal pengembang tiap marketplace. Setelah diisi, hubungkan tokonya di Penjualan > Toko marketplace.')->columns($cols)->collapsed()->schema([
                     $text('market.shopee.id', 'Shopee: Partner ID', 'Alamat kembali: '.route('marketplace.kembali', 'shopee')), $secret('market.shopee.key', 'Shopee: Partner Key'), $on('market.shopee.sandbox', 'Shopee: mode uji'),
                     $text('market.tiktok.id', 'Tokopedia & Shop: App Key', 'Alamat kembali: '.route('marketplace.kembali', 'tiktok')), $secret('market.tiktok.key', 'Tokopedia & Shop: App Secret'), $text('market.tiktok.service', 'Tokopedia & Shop: Service ID'),
@@ -116,7 +124,7 @@ class CompanyForm
             return config('erp.documents')[$type]['label'] ?? $type;
         }
 
-        return ['journals' => 'Jurnal', 'payments.terima' => 'Pembayaran masuk', 'payments.bayar' => 'Pembayaran keluar', 'cash_transactions.masuk' => 'Kas masuk', 'cash_transactions.keluar' => 'Kas keluar', 'cash_transactions.transfer' => 'Transfer kas', 'billing_receipts' => 'Tanda terima faktur', 'stock_entries.transfer' => 'Transfer stok', 'stock_entries.masuk' => 'Penyesuaian masuk', 'stock_entries.keluar' => 'Penyesuaian keluar', 'stock_entries.opname' => 'Stok opname', 'pickings' => 'Tugas gudang', 'landed_costs' => 'Biaya impor/angkut', 'production_orders' => 'Perintah produksi', 'quality_checks' => 'Pemeriksaan mutu', 'maintenance_orders' => 'Perawatan', 'engineering_changes' => 'Perubahan BOM', 'contracts' => 'Kontrak', 'expense_claims' => 'Klaim biaya', 'employee_loans' => 'Pinjaman karyawan', 'tickets' => 'Tiket', 'service_orders' => 'Perintah servis', 'rentals' => 'Sewa', 'projects' => 'Proyek', 'partners' => 'Kode mitra', 'products' => 'SKU produk', 'employees' => 'Kode karyawan', 'assets' => 'Kode aset', 'boms' => 'Kode BOM', 'machines' => 'Kode mesin'][$key] ?? $key;
+        return ['journals' => 'Jurnal', 'payments.terima' => 'Pembayaran masuk', 'payments.bayar' => 'Pembayaran keluar', 'cash_transactions.masuk' => 'Kas masuk', 'cash_transactions.keluar' => 'Kas keluar', 'cash_transactions.transfer' => 'Transfer kas', 'billing_receipts' => 'Tanda terima faktur', 'stock_entries.transfer' => 'Transfer stok', 'stock_entries.masuk' => 'Penyesuaian masuk', 'stock_entries.keluar' => 'Penyesuaian keluar', 'stock_entries.opname' => 'Stok opname', 'pickings' => 'Tugas gudang', 'landed_costs' => 'Biaya impor/angkut', 'production_orders' => 'Perintah produksi', 'quality_checks' => 'Pemeriksaan mutu', 'maintenance_orders' => 'Perawatan', 'engineering_changes' => 'Perubahan BOM', 'contracts' => 'Kontrak', 'expense_claims' => 'Klaim biaya', 'employee_loans' => 'Pinjaman karyawan', 'tickets' => 'Tiket', 'service_orders' => 'Perintah servis', 'dining_orders' => 'Pesanan meja', 'consignments' => 'Konsinyasi', 'disassemblies' => 'Bongkar barang', 'shipments' => 'Kiriman', 'delivery_routes' => 'Rute kirim', 'rentals' => 'Sewa', 'projects' => 'Proyek', 'partners' => 'Kode mitra', 'products' => 'SKU produk', 'employees' => 'Kode karyawan', 'assets' => 'Kode aset', 'boms' => 'Kode BOM', 'machines' => 'Kode mesin'][$key] ?? $key;
     }
 
     public static function save(Company $company, array $data): void

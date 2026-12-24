@@ -17,6 +17,11 @@ class Warehouse extends BaseModel
         'is_active' => 'boolean',
     ];
 
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class, 'partner_id');
+    }
+
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class, 'branch_id');

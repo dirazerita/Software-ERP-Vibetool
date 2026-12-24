@@ -25,7 +25,7 @@ class WarehouseResource extends ErpResource
         return [
             F::text('code', 'Kode')->req(),
             F::text('name', 'Nama')->req()->search(),
-            F::select('kind', 'Jenis', ['normal' => 'Normal', 'transit' => 'Dalam perjalanan', 'konsinyasi' => 'Titipan di toko lain', 'reject' => 'Barang reject'])->default('normal')->req()->filter(),
+            F::select('kind', 'Jenis', ['normal' => 'Normal', 'transit' => 'Dalam perjalanan', 'konsinyasi' => 'Titipan di toko lain', 'reject' => 'Barang reject', 'dropship' => 'Kiriman langsung pemasok'])->default('normal')->req()->filter(),
             F::rel('branch_id', 'Cabang', 'branch')->filter(),
             F::area('address', 'Alamat'),
             F::bool('is_active', 'Aktif')->default(true),

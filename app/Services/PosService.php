@@ -120,27 +120,37 @@ class PosService
                 throw new BizException("Diskon {$product->name} paling besar $max%.");
             }
             $now = $own ? (float) $own : round($price['price'] * $factor, 2);
+            [$more, $text] = RestaurantService::choices($product, (array) ($row['pilihan'] ?? []));
+            $now += $more;
             // Penjualan luring sudah dibayar pembeli, jadi harganya mengikuti harga di perangkat saat itu.
             $offline = $devicePrice && isset($row['harga']) && (float) $row['harga'] >= 0;
-            $out[] = ['product' => $product, 'product_id' => $product->id, 'qty' => $qty, 'unit_id' => $unitId, 'factor' => $factor, 'price' => $offline ? round((float) $row['harga'], 2) : $now, 'discount' => $offline ? $given : max($given, $price['discount']), 'server' => $now, 'lot_number' => ($row['lot'] ?? '') ?: null, 'tax' => $product->tax, 'tax_id' => $product->tax_id];
+            $out[] = ['product' => $product, 'product_id' => $product->id, 'qty' => $qty, 'unit_id' => $unitId, 'factor' => $factor, 'price' => $offline ? round((float) $row['harga'], 2) : $now, 'discount' => $offline ? $given : max($given, $price['discount']), 'server' => $now, 'lot_number' => ($row['lot'] ?? '') ?: null, 'tax' => $product->tax, 'tax_id' => $product->tax_id] + ($text !== '' ? ['description' => $product->name.' ('.$text.')'] : []);
         }
 
         return $out;
     }
 
-    public static function quote(array $cart, ?string $code = null, ?int $partnerId = null, int $points = 0): array
+    public static function quote(array $cart, ?string $code = null, ?int $partnerId = null, int $points = 0, array $fees = []): array
     {
         $partner = $partnerId ? Partner::find($partnerId) : null;
         $lines = static::lines($cart, $partner);
         $promo = PriceService::promo(array_map(fn ($l) => ['product' => $l['product'], 'qty' => $l['qty'], 'price' => $l['price'] * (1 - $l['discount'] / 100)], $lines), 'pos', $code);
         $pointCut = static::pointValue($partner, $points);
-        $sum = DocumentService::totals($lines, ['tax_inclusive' => (bool) Tenant::setting('pos.tax_inclusive', false), 'discount_amount' => $promo['discount'] + $pointCut]);
+        $sum = DocumentService::totals([...$lines, ...static::fees($fees, $lines)], ['tax_inclusive' => (bool) Tenant::setting('pos.tax_inclusive', false), 'discount_amount' => $promo['discount'] + $pointCut]);
 
         return [
-            'baris' => array_map(fn ($l, $t) => ['id' => $l['product_id'], 'satuan' => $l['unit_id'], 'harga' => $l['price'], 'disk' => $l['discount'], 'jumlah' => $t['subtotal']], $lines, $sum['lines']),
+            'baris' => array_map(fn ($l, $t) => ['id' => $l['product_id'], 'satuan' => $l['unit_id'], 'harga' => $l['price'], 'disk' => $l['discount'], 'jumlah' => $t['subtotal']], $lines, array_slice($sum['lines'], 0, count($lines))),
             'subtotal' => $sum['subtotal'], 'potongan' => $sum['discount_total'], 'pajak' => $sum['tax_total'], 'total' => round($sum['total']),
             'promo' => $promo['names'], 'gratis' => array_map(fn ($f) => ['nama' => Product::find($f['product_id'])?->name, 'qty' => $f['qty']], $promo['free']), 'poin' => $partner?->points ?? 0, 'potongan_poin' => $pointCut,
         ];
+    }
+
+    /** Biaya tambahan dari layanan lain, misalnya biaya pelayanan restoran. Tidak pernah diisi dari layar. */
+    protected static function fees(array $fees, array $lines): array
+    {
+        $base = array_sum(array_map(fn ($l) => $l['qty'] * $l['price'] * (1 - $l['discount'] / 100), $lines));
+
+        return array_values(array_filter(array_map(fn ($f) => ['description' => $f['nama'], 'qty' => 1, 'price' => round($base * $f['persen'] / 100), 'discount' => 0, 'tax' => $lines[0]['tax'] ?? null, 'tax_id' => $lines[0]['tax_id'] ?? null], $fees), fn ($f) => $f['price'] > 0));
     }
 
     protected static function pointValue(?Partner $partner, int $points): float
@@ -160,7 +170,7 @@ class PosService
      * $offline adalah waktu transaksi yang terjadi saat perangkat tidak tersambung.
      * $payments: [['cara' => 'tunai', 'jumlah' => 100000, 'ref' => null], ...]
      */
-    public static function checkout(PosSession $session, array $cart, array $payments, ?int $partnerId = null, ?string $code = null, int $points = 0, string $note = '', ?string $ref = null, ?Carbon $offline = null): array
+    public static function checkout(PosSession $session, array $cart, array $payments, ?int $partnerId = null, ?string $code = null, int $points = 0, string $note = '', ?string $ref = null, ?Carbon $offline = null, array $fees = []): array
     {
         Perm::authorize('pos', 'buat');
         if ($ref && $old = Document::where('client_ref', $ref)->first()) {
@@ -170,7 +180,7 @@ class PosService
             throw new BizException('Buka shift dulu sebelum berjualan.');
         }
 
-        return Once::run($session, function () use ($session, $cart, $payments, $partnerId, $code, $points, $note, $ref, $offline) {
+        return Once::run($session, function () use ($session, $cart, $payments, $partnerId, $code, $points, $note, $ref, $offline, $fees) {
             if ($ref && $old = Document::where('client_ref', $ref)->first()) {
                 return static::receipt($old);
             }
@@ -190,7 +200,7 @@ class PosService
             $doc = DocumentService::create('faktur_jual', [
                 'partner_id' => $partner->id, 'branch_id' => $register->branch_id, 'warehouse_id' => $register->warehouse_id, 'pos_session_id' => $session->id, 'channel' => 'pos', 'currency' => 'IDR',
                 'update_stock' => true, 'tax_inclusive' => (bool) Tenant::setting('pos.tax_inclusive', false), 'promo_code' => $code ?: null, 'notes' => $note ?: null, 'meta' => $credit ? [] : ['pos' => true], 'client_ref' => $ref,
-            ] + ($offline ? ['date' => $offline->format('Y-m-d')] : []), array_map(fn ($l) => collect($l)->except('product', 'tax', 'server')->all(), $lines));
+            ] + ($offline ? ['date' => $offline->format('Y-m-d')] : []), array_map(fn ($l) => collect($l)->except('product', 'tax', 'server')->all(), [...$lines, ...static::fees($fees, $lines)]));
             $names = $offline ? [] : DocumentService::applyPromo($doc, 'pos');
             if ($points > 0) {
                 $doc->refresh()->update(['discount_amount' => $doc->discount_amount + static::pointValue($partner, $points)]);

@@ -3,6 +3,7 @@
 use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\CetakController;
+use App\Http\Controllers\LapanganController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PublikController;
@@ -22,7 +23,8 @@ Route::get('marketplace/{platform}/kembali', [MarketplaceController::class, 'kem
 
 Route::middleware('auth')->prefix('cetak')->controller(CetakController::class)->group(function () {
     Route::get('label', 'label')->name('cetak.label');
-    foreach (['dokumen' => 'dokumen', 'struk' => 'struk', 'kuitansi' => 'kuitansi', 'tanda-terima' => 'tandaTerima', 'stok' => 'stok', 'gudang' => 'gudang', 'spk' => 'spk', 'slip' => 'slip', 'slip-semua' => 'slipSemua', 'kontrak' => 'kontrak'] as $path => $method) {
+    Route::get('meja/{id?}', 'meja')->name('cetak.meja');
+    foreach (['dapur' => 'dapur', 'kiriman' => 'kiriman', 'dokumen' => 'dokumen', 'struk' => 'struk', 'kuitansi' => 'kuitansi', 'tanda-terima' => 'tandaTerima', 'stok' => 'stok', 'gudang' => 'gudang', 'spk' => 'spk', 'slip' => 'slip', 'slip-semua' => 'slipSemua', 'kontrak' => 'kontrak'] as $path => $method) {
         Route::get($path.'/{id}', $method)->name('cetak.'.$path);
     }
 });
@@ -33,6 +35,7 @@ Route::middleware('auth')->prefix('berkas')->controller(BerkasController::class)
     Route::get('absen/{id}/{kapan}', 'absen')->whereIn('kapan', ['masuk', 'pulang'])->name('berkas.absen');
     Route::get('ttd/{id}', 'ttd')->name('berkas.ttd');
     Route::get('faktur-pemasok/{id}', 'fakturPemasok')->name('berkas.faktur-pemasok');
+    Route::get('antar/{id}', 'antar')->name('berkas.antar');
 });
 
 Route::controller(PublikController::class)->group(function () {
@@ -65,6 +68,18 @@ Route::controller(PublikController::class)->group(function () {
     Route::post('webhook/bank/{slug}', 'webhookBank')->middleware('throttle:300,1,webhook')->name('webhook.bank');
     Route::post('webhook/mekari/{token}', 'webhookMekari')->middleware('throttle:300,1,webhook')->name('webhook.mekari');
     Route::post('webhook/bayar/{slug}/{provider}', 'webhook')->middleware('throttle:300,1,webhook')->name('webhook.bayar');
+});
+
+Route::controller(LapanganController::class)->whereNumber('id')->group(function () {
+    Route::middleware('throttle:120,1,lihat')->group(function () {
+        Route::get('meja/{token}', 'meja')->name('meja');
+        Route::get('antar/{token}', 'antar')->name('antar');
+    });
+    Route::middleware('throttle:30,1,kirim')->group(function () {
+        Route::post('meja/{token}', 'pesanMeja');
+        Route::post('meja/{token}/panggil', 'panggil')->name('meja.panggil');
+        Route::post('antar/{token}/{id}', 'laporAntar')->name('antar.lapor');
+    });
 });
 
 Route::prefix('pemasok/{slug}')->controller(PemasokController::class)->whereNumber('id')->group(function () {

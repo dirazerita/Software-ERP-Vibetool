@@ -82,6 +82,8 @@ use Illuminate\Support\Facades\DB;
 /** Perusahaan contoh dengan transaksi enam bulan lewat jalur yang sama seperti dipakai pengguna. */
 class DemoSeeder extends Seeder
 {
+    use DemoPerluasan;
+
     protected array $user = [];
 
     protected array $product = [];
@@ -118,6 +120,7 @@ class DemoSeeder extends Seeder
             $this->service();
             $this->crm();
             $this->together();
+            $this->perluasan();
         });
         Tenant::set(null);
         auth()->logout();

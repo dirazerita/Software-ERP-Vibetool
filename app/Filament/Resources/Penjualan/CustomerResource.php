@@ -45,6 +45,8 @@ class CustomerResource extends ErpResource
             F::text('email', 'Email')->search()->tune(fn ($c) => $c->email()),
             F::text('city', 'Kota')->search(),
             F::area('address', 'Alamat'),
+            F::num('lat', 'Lintang')->form()->help('Titik peta untuk rute kirim. Klik kanan lokasinya di Google Maps untuk menyalin angkanya.'),
+            F::num('lng', 'Bujur')->form(),
             F::text('npwp', 'NPWP (16 digit)')->form()->section('Pajak dan syarat'),
             F::text('nik', 'NIK')->form()->section('Pajak dan syarat'),
             F::num('term_days', 'Tempo (hari)')->default(0)->section('Pajak dan syarat'),

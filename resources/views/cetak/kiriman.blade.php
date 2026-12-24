@@ -1,0 +1,5 @@
+@php($t = \App\Support\Tenant::get())
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Label {{ $s->number }}</title><style>@page{size:100mm 150mm;margin:4mm}body{width:92mm;margin:0 auto;font:13px/1.45 system-ui,sans-serif;color:#000}section{border:1px solid #000;padding:3mm;margin-bottom:-1px}h1{font-size:18px;margin:0}small{color:#444}.resi{text-align:center}.resi svg{width:100%;height:18mm}a{color:#000}</style></head><body onload="print()">
+<section><h1>{{ $s->courier_name ?: 'Kurir' }} {{ $s->service }}</h1><small>{{ $s->number }}, {{ $s->date->format('d/m/Y') }}, {{ \App\Support\Rp::n($s->weight) }} kg</small></section>
+@if ($s->tracking_no)<section class="resi">{!! \App\Support\Barcode::svg($s->tracking_no) !!}<b>{{ $s->tracking_no }}</b></section>@endif
+<section><small>Penerima</small><br><b>{{ $s->recipient }}</b> {{ $s->phone }}<br>{{ $s->address }}<br>{{ $s->city }}</section><section><small>Pengirim</small><br><b>{{ $t->name }}</b> {{ $t->phone }}<br>{{ $t->address }} {{ $t->city }}</section>@if ($s->document)<section>Surat jalan {{ $s->document->number }}</section>@endif<small>@include('bagian.merek')</small></body></html>

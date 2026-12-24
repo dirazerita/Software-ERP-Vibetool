@@ -16,6 +16,7 @@ class Vehicle extends BaseModel
     protected $casts = [
         'year' => 'integer',
         'odometer' => 'integer',
+        'capacity' => 'float',
         'tax_due' => 'date',
         'kir_due' => 'date',
         'insurance_due' => 'date',

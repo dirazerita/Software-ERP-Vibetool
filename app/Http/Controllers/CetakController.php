@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\BaseModel;
 use App\Models\BillingReceipt;
+use App\Models\Company;
 use App\Models\Contract;
+use App\Models\DiningOrder;
+use App\Models\DiningTable;
 use App\Models\Document;
 use App\Models\Payment;
 use App\Models\PayrollRun;
@@ -12,6 +15,7 @@ use App\Models\Payslip;
 use App\Models\Picking;
 use App\Models\Product;
 use App\Models\ProductionOrder;
+use App\Models\Shipment;
 use App\Models\StockEntry;
 use App\Services\DocumentService;
 use App\Services\PosService;
@@ -82,6 +86,35 @@ class CetakController extends Controller
         $t = $this->open(Picking::class, $id, 'persediaan');
 
         return $this->pdf('cetak.gudang', ['t' => $t->load('lines.product.unit', 'lines.location', 'document.partner', 'warehouse', 'assignee')], $t->number);
+    }
+
+    /** Kartu QR untuk satu meja atau semua meja. */
+    public function meja(?string $id = null)
+    {
+        if ($id) {
+            $tables = collect([$this->open(DiningTable::class, $id, 'pos')]);
+        } else {
+            $c = Company::where('slug', (string) request()->query('perusahaan'))->firstOrFail();
+            abort_unless(request()->user()->canAccessTenant($c), 404);
+            Tenant::set($c);
+            Perm::authorize('pos');
+            $tables = DiningTable::where('is_active', true)->orderBy('code')->get();
+        }
+
+        return view('cetak.meja', ['meja' => $tables]);
+    }
+
+    /** Tiket untuk ditempel di dapur. */
+    public function dapur(string $id)
+    {
+        $o = $this->open(DiningOrder::class, $id, 'pos');
+
+        return view('cetak.dapur', ['o' => $o->load('diningTable'), 'items' => $o->items()->with('kitchenStation')->whereIn('status', ['antre', 'dimasak'])->orderBy('kitchen_station_id')->orderBy('id')->get()]);
+    }
+
+    public function kiriman(string $id)
+    {
+        return view('cetak.kiriman', ['s' => $this->open(Shipment::class, $id, 'penjualan')->load('document')]);
     }
 
     public function spk(string $id)

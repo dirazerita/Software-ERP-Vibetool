@@ -5,6 +5,7 @@ namespace App\Erp\Pages;
 use App\Erp\Act;
 use App\Erp\DocumentResource;
 use App\Erp\Pick;
+use App\Filament\Resources\Penjualan\ShipmentResource;
 use App\Filament\Resources\Persediaan\PickingResource;
 use App\Jobs\SendOutbox;
 use App\Models\Document;
@@ -16,7 +17,9 @@ use App\Services\AccountingService;
 use App\Services\ApprovalService;
 use App\Services\AutomationService;
 use App\Services\CoretaxService;
+use App\Services\CourierService;
 use App\Services\DocumentService;
+use App\Services\DropshipService;
 use App\Services\GatewayService;
 use App\Services\MekariService;
 use App\Services\PaymentService;
@@ -73,6 +76,21 @@ abstract class DocumentView extends ViewRecord
         }
         foreach (['pesanan_jual' => ['ambil' => 'Tugas ambil barang'], 'pengiriman' => ['kemas' => 'Tugas kemas'], 'penerimaan' => ['simpan' => 'Tugas simpan ke rak']][$doc()->type] ?? [] as $kind => $label) {
             $next[] = Act::make('gudang_'.$kind, $label, 'heroicon-m-clipboard-document-list', fn (Document $record) => redirect(PickingResource::getUrl('view', ['record' => WarehouseService::createFrom($record, $kind)])))->visible(fn () => $open() && Perm::can('persediaan', 'buat'));
+        }
+
+        if ($doc()->type === 'pesanan_jual') {
+            $next[] = Act::make('dropship', 'Dropship ke pemasok', 'heroicon-m-truck', function (Document $record) {
+                $made = DropshipService::order($record);
+
+                return redirect($made->count() === 1 ? DocumentResource::for('pesanan_beli')::getUrl('edit', ['record' => $made[0]]) : DocumentResource::for('pesanan_beli')::getUrl('index'));
+            }, null, 'gray', [], 'Pesanan pembelian dibuat untuk tiap pemasok, dengan alamat kirim pelanggan.')->visible(fn () => $doc()->status === 'terbuka' && Perm::can('pembelian', 'buat'));
+        }
+        if ($doc()->type === 'pesanan_beli' && ! empty($doc()->meta['dropship'])) {
+            $next[] = Act::make('dropship_kirim', 'Sudah dikirim pemasok', 'heroicon-m-check-badge', fn (Document $record, array $data) => 'Surat jalan '.DropshipService::shipped($record, $data['kurir'] ?? null, $data['resi'] ?? null)->number.' dibuat.', null, 'success', [TextInput::make('kurir')->label('Kurir')->maxLength(60), TextInput::make('resi')->label('No. resi')->maxLength(60)])
+                ->visible(fn () => $doc()->status === 'terbuka' && $can());
+        }
+        if ($doc()->type === 'pengiriman') {
+            $next[] = Act::make('kurir', 'Kirim lewat kurir', 'heroicon-m-paper-airplane', fn (Document $record) => redirect(ShipmentResource::getUrl('view', ['record' => CourierService::fromDocument($record)])))->visible(fn () => $open() && Perm::can('penjualan', 'buat'));
         }
 
         return array_values(array_filter([

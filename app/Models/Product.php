@@ -71,6 +71,12 @@ class Product extends BaseModel
         return $this->belongsTo(Tax::class, 'purchase_tax_id');
     }
 
+    /** Pemilik barang titipan (konsinyasi masuk). */
+    public function consignor(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class, 'consignor_id');
+    }
+
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Partner::class, 'vendor_id');

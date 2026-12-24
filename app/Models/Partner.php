@@ -25,6 +25,8 @@ class Partner extends BaseModel
         'term_days' => 'integer',
         'credit_limit' => 'float',
         'points' => 'integer',
+        'lat' => 'float',
+        'lng' => 'float',
         'is_blocked' => 'boolean',
         'custom' => 'array',
     ];

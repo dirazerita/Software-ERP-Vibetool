@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\BizException;
+use App\Http\Controllers\Concerns\HalamanPublik;
 use App\Models\Applicant;
-use App\Models\BaseModel;
 use App\Models\Company;
 use App\Models\CourseEnrollment;
 use App\Models\Document;
@@ -26,44 +26,14 @@ use App\Services\PurchaseService;
 use App\Services\StockService;
 use App\Support\Pdf;
 use App\Support\Tenant;
-use Closure;
 use Filament\Notifications\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpFoundation\Response;
 
 /** Halaman tanpa login: dibuka lewat tautan bertoken atau alamat perusahaan. */
 class PublikController extends Controller
 {
-    protected function byToken(string $class, string $token, string $column = 'token'): BaseModel
-    {
-        abort_if(strlen($token) < 20, 404);
-        $record = $class::withoutGlobalScopes()->where($column, $token)->firstOrFail();
-        abort_unless($record->company?->is_active, 404);
-        Tenant::set($record->company);
-
-        return $record;
-    }
-
-    protected function company(string $slug): Company
-    {
-        $c = Company::where('slug', $slug)->where('is_active', true)->firstOrFail();
-        Tenant::set($c);
-
-        return $c;
-    }
-
-    /** Aturan bisnis yang dilanggar tampil sebagai pesan di halaman yang sama. */
-    protected function attempt(Closure $do, string $ok)
-    {
-        try {
-            $result = $do();
-        } catch (BizException $e) {
-            return back()->withInput()->with('galat', $e->getMessage());
-        }
-
-        return $result instanceof Response ? $result : back()->with('ok', $ok);
-    }
+    use HalamanPublik;
 
     public function portal(string $token)
     {

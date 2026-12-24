@@ -193,6 +193,9 @@ class DocumentService
             if ($line->qty <= 0) {
                 throw new BizException('Jumlah barang harus lebih dari nol.');
             }
+            if ($line->product?->consignor_id && in_array($doc->type, ['pesanan_beli', 'penerimaan', 'faktur_beli'], true)) {
+                throw new BizException("{$line->product->name} adalah barang titipan. Catat lewat Persediaan > Konsinyasi.");
+            }
             $min = (float) ($line->product->min_price ?? 0) * $line->factor;
             if ($min > 0 && in_array($doc->type, ['pesanan_jual', 'faktur_jual'], true) && ! $doc->is_dp
                 && round($line->subtotal / $line->qty, 2) < $min && ! Tenant::setting('sales.allow_below_min', false)) {

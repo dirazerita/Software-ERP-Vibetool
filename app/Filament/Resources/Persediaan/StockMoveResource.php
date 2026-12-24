@@ -30,7 +30,7 @@ class StockMoveResource extends ErpResource
             F::rel('warehouse_id', 'Gudang', 'warehouse')->filter(),
             F::rel('location_id', 'Rak', 'location', 'code')->more(),
             F::rel('lot_id', 'Lot/seri', 'lot', 'number'),
-            F::select('kind', 'Jenis', ['kirim' => 'Kirim', 'terima' => 'Terima', 'transfer' => 'Pindah', 'opname' => 'Opname', 'masuk' => 'Masuk', 'keluar' => 'Keluar', 'retur_jual' => 'Retur jual', 'retur_beli' => 'Retur beli', 'produksi_pakai' => 'Bahan produksi', 'produksi_hasil' => 'Hasil produksi', 'mutu' => 'Gagal mutu', 'batal' => 'Pembatalan'])->filter(),
+            F::select('kind', 'Jenis', ['kirim' => 'Kirim', 'terima' => 'Terima', 'transfer' => 'Pindah', 'opname' => 'Opname', 'masuk' => 'Masuk', 'keluar' => 'Keluar', 'retur_jual' => 'Retur jual', 'retur_beli' => 'Retur beli', 'produksi_pakai' => 'Bahan produksi', 'produksi_hasil' => 'Hasil produksi', 'mutu' => 'Gagal mutu', 'titip' => 'Konsinyasi', 'bongkar' => 'Bongkar barang', 'batal' => 'Pembatalan'])->filter(),
             F::num('qty', 'Jumlah')->total()->column(fn ($c) => $c->color(fn ($state) => $state < 0 ? 'danger' : 'success')),
             F::money('unit_cost', 'Modal'),
             F::money('value', 'Nilai')->total(),

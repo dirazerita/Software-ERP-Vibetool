@@ -1,0 +1,1 @@
+@if ($r->history)<section class="erp-bidang"><div class="erp-kepala"><h2>Perjalanan kiriman</h2></div><div class="erp-gulung"><table class="erp-tabel"><tbody>@foreach (array_reverse($r->history) as $h)<tr><td>{{ $h['waktu'] }}</td><td>{{ $h['ket'] }}</td></tr>@endforeach</tbody></table></div></section>@endif

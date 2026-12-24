@@ -8,6 +8,7 @@ use App\Models\ChatMember;
 use App\Models\ChatMessage;
 use App\Models\CourseEnrollment;
 use App\Models\CourseLesson;
+use App\Models\DeliveryStop;
 use App\Models\Employee;
 use App\Models\SignRequest;
 use App\Models\VendorInvoice;
@@ -76,5 +77,14 @@ class BerkasController extends Controller
         abort_unless(Perm::can('pembelian'), 403);
 
         return $this->send($v->file);
+    }
+
+    public function antar(int $id)
+    {
+        $s = DeliveryStop::with(['deliveryRoute' => fn ($q) => $q->withoutGlobalScopes()])->findOrFail($id);
+        $this->open($s->deliveryRoute);
+        abort_unless(Perm::can('penjualan'), 403);
+
+        return $this->send($s->photo);
     }
 }
