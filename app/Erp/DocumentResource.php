@@ -177,11 +177,11 @@ abstract class DocumentResource extends ErpResource
             static::$type === 'penerimaan' || static::$type === 'faktur_beli' ? TableColumn::make('Kedaluwarsa')->width('145px') : null,
         ]));
         $schema = array_values(array_filter([
-            Select::make('product_id')->options(fn () => static::productOptions())->searchable()
+            Select::make('product_id')->label('Produk')->options(fn () => static::productOptions())->searchable()
                 ->getSearchResultsUsing(fn (string $search) => static::productOptions($search))->getOptionLabelUsing(fn ($value) => ($p = Product::find($value)) ? $p->sku.' · '.$p->name : null)
                 ->live()->afterStateUpdated(fn ($state, Set $set, Get $get) => static::fillFromProduct($state, $set, $get)),
-            TextInput::make('description')->required()->maxLength(500),
-            TextInput::make('qty')->numeric()->required()->default(1)->minValue(0.0001)->live(onBlur: true)
+            TextInput::make('description')->label('Keterangan')->required()->maxLength(500),
+            TextInput::make('qty')->label('Jumlah')->numeric()->required()->default(1)->minValue(0.0001)->live(onBlur: true)
                 ->afterStateUpdated(function ($state, Set $set, Get $get) use ($sell, $priced) {
                     // Harga bertingkat mengikuti jumlah.
                     if ($sell && $priced && $get('product_id') && ($product = Product::find($get('product_id')))) {
@@ -194,7 +194,7 @@ abstract class DocumentResource extends ErpResource
                         }
                     }
                 }),
-            Select::make('unit_id')->options(fn (Get $get) => static::unitOptions($get('product_id')))->live()
+            Select::make('unit_id')->label('Satuan')->placeholder('-')->options(fn (Get $get) => static::unitOptions($get('product_id')))->live()
                 ->afterStateUpdated(function ($state, Set $set, Get $get) {
                     if ($product = Product::find($get('product_id'))) {
                         $old = (float) ($get('factor') ?: 1);
@@ -203,12 +203,12 @@ abstract class DocumentResource extends ErpResource
                         $set('price', round((float) $get('price') / $old * $new, 2));
                     }
                 }),
-            $priced ? TextInput::make('price')->numeric()->default(0)->live(onBlur: true) : null,
-            $priced ? TextInput::make('discount')->numeric()->default(0)->minValue(0)->maxValue(100)->live(onBlur: true) : null,
-            $priced ? Select::make('tax_id')->options(fn () => Tax::where('is_active', true)->pluck('code', 'id'))->live() : null,
+            $priced ? TextInput::make('price')->label('Harga')->numeric()->default(0)->live(onBlur: true) : null,
+            $priced ? TextInput::make('discount')->label('Diskon %')->numeric()->default(0)->minValue(0)->maxValue(100)->live(onBlur: true) : null,
+            $priced ? Select::make('tax_id')->label('Pajak')->placeholder('-')->options(fn () => Tax::where('is_active', true)->pluck('code', 'id'))->live() : null,
             ! $sell ? Pick::accounts('account_id', 'Akun', ['beban', 'aset']) : null,
-            $moves ? TextInput::make('lot_number')->maxLength(100) : null,
-            static::$type === 'penerimaan' || static::$type === 'faktur_beli' ? DatePicker::make('expired_at') : null,
+            $moves ? TextInput::make('lot_number')->label('Lot/seri')->maxLength(100) : null,
+            static::$type === 'penerimaan' || static::$type === 'faktur_beli' ? DatePicker::make('expired_at')->label('Kedaluwarsa') : null,
             Hidden::make('factor')->default(1),
             Hidden::make('source_line_id'),
         ]));

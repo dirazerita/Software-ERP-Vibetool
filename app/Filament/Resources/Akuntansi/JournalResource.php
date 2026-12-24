@@ -78,12 +78,12 @@ class JournalResource extends ErpResource
                 ->table([Repeater\TableColumn::make('Akun')->markAsRequired(), Repeater\TableColumn::make('Debit')->width('160px'), Repeater\TableColumn::make('Kredit')->width('160px'), Repeater\TableColumn::make('Mitra')->width('190px'), Repeater\TableColumn::make('Pusat biaya')->width('150px'), Repeater\TableColumn::make('Proyek')->width('150px'), Repeater\TableColumn::make('Keterangan')])
                 ->schema([
                     Pick::accounts('account_id', 'Akun')->required(),
-                    TextInput::make('debit')->numeric()->default(0)->live(onBlur: true),
-                    TextInput::make('credit')->numeric()->default(0)->live(onBlur: true),
-                    Select::make('partner_id')->options(fn () => Partner::orderBy('name')->limit(500)->pluck('name', 'id'))->searchable(),
-                    Select::make('cost_center_id')->options(fn () => CostCenter::pluck('name', 'id')),
-                    Select::make('project_id')->options(fn () => Project::pluck('name', 'id')),
-                    TextInput::make('description')->maxLength(200),
+                    TextInput::make('debit')->label('Debit')->numeric()->default(0)->live(onBlur: true),
+                    TextInput::make('credit')->label('Kredit')->numeric()->default(0)->live(onBlur: true),
+                    Select::make('partner_id')->label('Mitra')->options(fn () => Partner::orderBy('name')->limit(500)->pluck('name', 'id'))->searchable(),
+                    Select::make('cost_center_id')->label('Pusat biaya')->options(fn () => CostCenter::pluck('name', 'id')),
+                    Select::make('project_id')->label('Proyek')->options(fn () => Project::pluck('name', 'id')),
+                    TextInput::make('description')->maxLength(200)->label('Keterangan'),
                 ]),
             Text::make(function (Get $get) {
                 $d = collect($get('baris'))->sum(fn ($b) => (float) ($b['debit'] ?? 0));

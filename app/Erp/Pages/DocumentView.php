@@ -35,11 +35,17 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Contracts\Support\Htmlable;
 
 /** Halaman satu dokumen: isi, tindakan lanjutan, dokumen terkait, jurnal, dan diskusi. */
 abstract class DocumentView extends ViewRecord
 {
     protected string $view = 'erp.dokumen';
+
+    public function getTitle(): string|Htmlable
+    {
+        return $this->record->number;
+    }
 
     protected function getHeaderActions(): array
     {
@@ -119,8 +125,8 @@ abstract class DocumentView extends ViewRecord
                 Act::make('salin', 'Salin jadi draf baru', 'heroicon-m-document-duplicate', fn (Document $record) => redirect($r::getUrl('edit', ['record' => AccountingService::copyDocument($record->load('lines'))])))->visible(fn () => $can('buat')),
                 Act::make('batal', 'Batalkan dokumen', 'heroicon-m-x-circle', fn (Document $record, array $data) => DocumentService::cancel($record, $data['alasan']), 'Dokumen dibatalkan. Stok dan jurnalnya dikembalikan.', 'danger', [TextInput::make('alasan')->label('Alasan')->required()])->visible(fn () => in_array($doc()->status, ['terbuka', 'selesai', 'menunggu'], true) && $can()),
             ])))->label('Lainnya')->icon('heroicon-m-ellipsis-horizontal')->button()->color('gray')->outlined(),
-            EditAction::make()->visible(fn () => $r::canEdit($this->record)),
-            DeleteAction::make()->visible(fn () => $r::canDelete($this->record))->using(fn ($record) => $r::remove($record))->successRedirectUrl($r::getUrl('index')),
+            EditAction::make()->color('gray')->visible(fn () => $r::canEdit($this->record)),
+            DeleteAction::make()->outlined()->visible(fn () => $r::canDelete($this->record))->using(fn ($record) => $r::remove($record))->successRedirectUrl($r::getUrl('index')),
         ]));
     }
 

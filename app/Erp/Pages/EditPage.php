@@ -5,9 +5,15 @@ namespace App\Erp\Pages;
 use App\Erp\Act;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
+use Illuminate\Contracts\Support\Htmlable;
 
 abstract class EditPage extends EditRecord
 {
+    public function getTitle(): string|Htmlable
+    {
+        return 'Ubah '.$this->record->label();
+    }
+
     protected function mutateFormDataBeforeFill(array $data): array
     {
         return static::getResource()::filling($data);

@@ -16,11 +16,17 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Contracts\Support\Htmlable;
 
 /** Halaman rincian: data, baris, lalu diskusi, lampiran, aktivitas, dan jejak audit. */
 abstract class ViewPage extends ViewRecord
 {
     protected string $view = 'erp.rincian';
+
+    public function getTitle(): string|Htmlable
+    {
+        return $this->record->label();
+    }
 
     protected function getHeaderActions(): array
     {
@@ -28,8 +34,8 @@ abstract class ViewPage extends ViewRecord
 
         return [
             ...$r::viewActions(),
-            EditAction::make()->visible(fn () => $r::canEdit($this->record)),
-            DeleteAction::make()->visible(fn () => $r::canDelete($this->record))->using(fn ($record) => $r::remove($record))->successRedirectUrl($r::getUrl('index')),
+            EditAction::make()->color('gray')->visible(fn () => $r::canEdit($this->record)),
+            DeleteAction::make()->outlined()->visible(fn () => $r::canDelete($this->record))->using(fn ($record) => $r::remove($record))->successRedirectUrl($r::getUrl('index')),
         ];
     }
 

@@ -11,7 +11,6 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -230,9 +229,7 @@ abstract class ErpResource extends Resource
         }
         $pages = static::getPages();
         $actions = [];
-        if (isset($pages['view'])) {
-            $actions[] = ViewAction::make()->iconButton();
-        }
+        // Klik barisnya sudah membuka rincian, jadi tidak perlu tombol lihat.
         $actions = array_merge($actions, static::rowActions());
         if (static::$editable) {
             $actions[] = EditAction::make()->iconButton()->slideOver(! isset($pages['edit']))->visible(fn (Model $record) => static::canEdit($record))->authorize(fn (Model $record) => static::canEdit($record))

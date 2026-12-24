@@ -7,8 +7,15 @@
 @source '../../../../resources/views/**/*';
 
 /* Panel dibuat rapat: orang bekerja berjam-jam di tabel, bukan di kartu besar. */
+body {
+    word-spacing: 0.06em;
+}
 .fi-main {
+    padding-block: 0;
+}
+.fi-page-header-main-ctn {
     padding-block: 1.25rem;
+    row-gap: 1rem;
 }
 .fi-header-heading {
     font-size: 1.375rem;
@@ -18,7 +25,15 @@
     padding-block: 0.4rem;
 }
 .fi-ta-cell .fi-ta-text {
+    padding-inline: 0.625rem;
     padding-block: 0.6rem;
+}
+.fi-ta-header-cell {
+    padding-inline: 0.625rem;
+}
+.fi-ta-actions {
+    padding-inline: 0.625rem;
+    gap: 0.5rem;
 }
 .fi-ta-table {
     font-variant-numeric: tabular-nums;

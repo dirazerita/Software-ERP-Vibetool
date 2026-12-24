@@ -38,10 +38,10 @@ class AppPanelProvider extends PanelProvider
             ->tenant(Company::class, slugAttribute: 'slug')
             ->tenantMiddleware([SetTenant::class], isPersistent: true)
             ->brandName(config('erp.name'))
-            ->colors(['primary' => Color::Teal, 'gray' => Color::Stone, 'info' => Color::Sky, 'warning' => Color::Amber, 'success' => Color::Emerald, 'danger' => Color::Rose])
+            ->colors(['primary' => static::deeper(Color::Teal), 'gray' => Color::Stone, 'info' => Color::Sky, 'warning' => Color::Amber, 'success' => static::deeper(Color::Emerald), 'danger' => Color::Rose])
             ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/app/theme.css')
-            ->maxContentWidth(Width::Full)
+            ->maxContentWidth(Width::Full)->sidebarWidth('16.5rem')
             ->sidebarCollapsibleOnDesktop()
             ->databaseTransactions()->databaseNotifications()->databaseNotificationsPolling('60s')
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
@@ -83,5 +83,11 @@ class AppPanelProvider extends PanelProvider
         }
 
         return $builder->groups($groups);
+    }
+
+    /** Warna digeser satu tingkat lebih tua supaya tombol utama gelap dengan tulisan putih. */
+    protected static function deeper(array $c): array
+    {
+        return [500 => $c[600], 600 => $c[700], 700 => $c[800], 800 => $c[900]] + $c;
     }
 }
