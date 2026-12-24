@@ -1,0 +1,3916 @@
+{
+ "produk": [
+  {
+   "nama": "HashMicro ERP",
+   "vendor": "HashMicro",
+   "situs": "https://www.hashmicro.com/id/sistem-erp",
+   "target": "Menengah hingga enterprise, banyak industri",
+   "harga": null,
+   "harga_url": null,
+   "halaman_dibaca": [
+    "https://www.hashmicro.com/id/sistem-erp",
+    "https://www.hashmicro.com/id/sistem-akuntansi",
+    "https://www.hashmicro.com/id/inventaris",
+    "https://www.hashmicro.com/id/hash-manufacturing-software",
+    "https://www.hashmicro.com/id/manajemen-human-resource",
+    "https://www.hashmicro.com/id/crm",
+    "https://www.hashmicro.com/id/sistem-pembelian",
+    "https://www.hashmicro.com/id/penjualan",
+    "https://www.hashmicro.com/id/pos",
+    "https://www.hashmicro.com/id/warehouse-management-system",
+    "https://www.hashmicro.com/id/hash-construction-software",
+    "https://www.hashmicro.com/id/contract-management"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Bagan akun dan jurnal umum"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Laba rugi, neraca, arus kas, neraca saldo"
+    },
+    "multi_mata_uang": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Termasuk revaluasi mata uang asing"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Otomatis, rekening koran dipetakan ke akun"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Tagihan jatuh tempo dan jadwal pembayaran hutang"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Anggaran bertingkat per departemen/proyek vs realisasi"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Penyusutan, pelepasan, revaluasi lewat modul Aset"
+    },
+    "pusat_biaya": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Alokasi dan laporan pusat biaya"
+    },
+    "konsolidasi": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Konsolidasi multi entitas disebut di halaman ERP"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/pos",
+     "c": "e-Faktur Coretax/DJP; PPh di halaman akuntansi"
+    },
+    "payment_gateway": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Lewat integrasi API terbuka"
+    },
+    "crm_pipeline": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/crm",
+     "c": "Penilaian lead AI, pembagian lead otomatis"
+    },
+    "aktivitas_crm": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/crm",
+     "c": "Jadwal tindak lanjut, KPI panggilan dan pertemuan"
+    },
+    "penawaran": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/crm",
+     "c": "Templat penawaran, konversi ke pesanan"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/crm",
+     "c": "Konversi dari penawaran"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Templat faktur, faktur berulang, nota kredit"
+    },
+    "retur_jual": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Nota kredit dan pengembalian dana"
+    },
+    "langganan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi",
+     "c": "Faktur berulang otomatis"
+    },
+    "pos": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/pos",
+     "c": "Mode luring, banyak pembayaran, konsinyasi, EDC"
+    },
+    "ecommerce": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/pos",
+     "c": "Integrasi situs e-commerce dan stok waktu nyata"
+    },
+    "wa_email": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/crm",
+     "c": "Integrasi WhatsApp dan email di CRM"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "PR dengan cek ketersediaan anggaran"
+    },
+    "rfq_vendor": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "Banyak vendor, banding harga dan waktu kirim"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "PO otomatis, kirim sebagian, perubahan PO"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "Penerimaan otomatis memperbarui stok"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "Pencocokan tiga arah sebelum bayar"
+    },
+    "landed_cost": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Alokasi ongkos kirim dan bea masuk"
+    },
+    "evaluasi_vendor": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "Kartu nilai ketepatan, mutu, harga"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Lokasi rak dan bin"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Antar lokasi dengan persetujuan"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Ada aplikasi seluler untuk opname"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/warehouse-management-system",
+     "c": "Lot, seri, dan kedaluwarsa"
+    },
+    "barcode": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/warehouse-management-system",
+     "c": "Cetak label barcode dan QR, pindai kamera"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Pemicu otomatis memperhitungkan waktu kirim"
+    },
+    "varian": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Kategori dan varian produk"
+    },
+    "wms": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/warehouse-management-system",
+     "c": "Aturan putaway, ambil, kemas, peta 3D gudang"
+    },
+    "prediksi_stok": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Prakiraan permintaan berbasis AI"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "BoM bertingkat dengan pembatasan akses formula"
+    },
+    "perintah_kerja": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "Pesanan produksi dan jadwal work order"
+    },
+    "routing": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "Routing dan pusat kerja"
+    },
+    "mrp": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "MRP dan jadwal induk produksi"
+    },
+    "kapasitas": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "Perencanaan kapasitas produksi"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "Bahan, tenaga, overhead, analisis selisih"
+    },
+    "subkontrak": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "Pelacakan bahan di subkontraktor"
+    },
+    "mutu": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software",
+     "c": "Inspeksi mutu dan penanganan cacat"
+    },
+    "perawatan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Pemeliharaan prediktif lewat modul aset"
+    },
+    "shop_floor": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Pantauan lantai produksi waktu nyata"
+    },
+    "data_karyawan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Riwayat karier, kontrak, masa percobaan"
+    },
+    "absensi": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Pengenalan wajah dan GPS"
+    },
+    "cuti": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Saldo, sisa cuti, kalender tim"
+    },
+    "lembur": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Aturan lembur fleksibel"
+    },
+    "payroll_id": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "PPh 21; BPJS dan TER tidak disebut"
+    },
+    "reimburse": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Klaim biaya dan kasbon"
+    },
+    "rekrutmen": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Produk Recruitment Management"
+    },
+    "kinerja": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "KPI dan integrasi manajemen talenta"
+    },
+    "pinjaman": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Pengelolaan pinjaman karyawan"
+    },
+    "pelatihan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Produk e-Learning"
+    },
+    "ess": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Cuti, klaim, slip gaji mandiri"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Manajemen proyek"
+    },
+    "timesheet": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-construction-software",
+     "c": "Timesheet dan perhitungan upah lapangan"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-construction-software",
+     "c": "Kurva S, EAC/ETC, profitabilitas proyek"
+    },
+    "rab_termin": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/hash-construction-software",
+     "c": "BoQ, penagihan per milestone, retensi"
+    },
+    "helpdesk": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Produk help desk dan tiket"
+    },
+    "armada": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Produk manajemen armada"
+    },
+    "rental": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "ERP rental"
+    },
+    "kontrak": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/contract-management",
+     "c": "Pengingat perpanjangan, versi, pemeriksa risiko AI"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/inventaris",
+     "c": "Dasbor stok multi lokasi"
+    },
+    "ekspor": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/crm",
+     "c": "Ekspor laporan; impor data dari spreadsheet"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "Matriks menurut nilai, departemen, kategori"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Kontrol akses berbasis peran"
+    },
+    "audit_trail": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian",
+     "c": "Mencatat tiap persetujuan dan perubahan"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Multi perusahaan"
+    },
+    "api": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Arsitektur API terbuka"
+    },
+    "otomasi": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Alur kerja dapat disesuaikan"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Hashy: asisten, agen AI, dan rekan kerja AI"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/manajemen-human-resource",
+     "c": "Aplikasi absensi, cuti, dan opname"
+    },
+    "dokumen": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Produk manajemen dokumen"
+    },
+    "multi_bahasa": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Multi bahasa"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/penjualan",
+     "c": "Surat jalan, pelacakan, bukti terima, kirim sebagian"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/penjualan",
+     "c": "Harga bertingkat dan persetujuan diskon"
+    },
+    "komisi": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/penjualan",
+     "c": "Komisi otomatis menurut produk, wilayah, level"
+    },
+    "loyalti": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/penjualan",
+     "c": "Poin, hadiah, keanggotaan bertingkat"
+    },
+    "marketplace": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/penjualan",
+     "c": "Sinkron pesanan toko web, marketplace, toko fisik"
+    },
+    "bundel": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/pos",
+     "c": "Paket dan varian di POS"
+    },
+    "metode_hpp": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/warehouse-management-system",
+     "c": "FIFO, LIFO, FEFO"
+    },
+    "tanda_tangan": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/contract-management",
+     "c": "Alur tanda tangan elektronik pada kontrak"
+    },
+    "chat_internal": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/contract-management",
+     "c": "Komentar pada kontrak; obrolan umum tidak disebut"
+    },
+    "laporan_kustom": {
+     "s": "ya",
+     "u": "https://www.hashmicro.com/id/sistem-erp",
+     "c": "Format laporan dapat disesuaikan"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Agen AI per divisi (keuangan, HR, sales, pengadaan, konstruksi, dll.)",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Deteksi anomali dan indikasi kecurangan transaksi",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Prediksi peluang menang penjualan",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Pencarian lead otomatis dari kanal online (Voyage)",
+     "u": "https://www.hashmicro.com/id/crm"
+    },
+    {
+     "n": "Tender otomatis dan bantuan negosiasi harga oleh AI",
+     "u": "https://www.hashmicro.com/id/sistem-pembelian"
+    },
+    {
+     "n": "Integrasi sensor IoT pada lini produksi",
+     "u": "https://www.hashmicro.com/id/hash-manufacturing-software"
+    },
+    {
+     "n": "Prediksi hasil dan sisa produksi (yield/scrap)",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Proyeksi arus kas 30 hari",
+     "u": "https://www.hashmicro.com/id/sistem-akuntansi"
+    },
+    {
+     "n": "IT Inventory kawasan berikat",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Modul khusus tambang (biaya per ton)",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Kitchen display, e-menu, dan dapur pusat",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Pengelolaan pengunjung, acara, dan survei",
+     "u": "https://www.hashmicro.com/id/sistem-erp"
+    },
+    {
+     "n": "Peta gudang 3D",
+     "u": "https://www.hashmicro.com/id/warehouse-management-system"
+    },
+    {
+     "n": "Pemeriksa risiko dan saran klausul kontrak oleh AI",
+     "u": "https://www.hashmicro.com/id/contract-management"
+    },
+    {
+     "n": "Kurva S biaya dan progres, retensi, punch list",
+     "u": "https://www.hashmicro.com/id/hash-construction-software"
+    },
+    {
+     "n": "Konsinyasi dengan bagi hasil otomatis",
+     "u": "https://www.hashmicro.com/id/pos"
+    },
+    {
+     "n": "Analisis lalu lintas toko dari CCTV",
+     "u": "https://www.hashmicro.com/id/pos"
+    }
+   ]
+  },
+  {
+   "nama": "Mekari Jurnal ERP",
+   "vendor": "Mekari",
+   "situs": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+   "target": "UKM hingga menengah-besar",
+   "harga": "Essentials Rp399.000/bln (promo Rp299.250), Plus Rp899.000/bln (promo Rp674.250), Jurnal 360 hubungi penjual; belum PPN",
+   "harga_url": "https://www.jurnal.id/en/pricing-plans/",
+   "halaman_dibaca": [
+    "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+    "https://www.jurnal.id/en/pricing-plans/",
+    "https://www.jurnal.id/en/features/supply-chain-management/production-management/",
+    "https://www.jurnal.id/en/features/inventory-software/",
+    "https://www.jurnal.id/en/features/accounting-application/",
+    "https://www.jurnal.id/en/features/online-invoice/",
+    "https://mekari.com/en/product/talenta/",
+    "https://mekari.com/en/",
+    "https://www.jurnal.id/en/features/accounting-application/bookkeeping/",
+    "https://www.talenta.co/en/",
+    "https://www.jurnal.id/en/features/pos-e-commerce/"
+   ],
+   "fitur": {
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "40+ laporan keuangan dan bisnis"
+    },
+    "multi_mata_uang": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "20+ mata uang asing"
+    },
+    "kas_bank": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Cashlink bank dan mutasi rekening"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+     "c": "Lewat fitur Cashlink bank"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Pengingat faktur dan pemantauan pembayaran"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Termasuk di 360; add-on di Essentials dan Plus"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/accounting-application/",
+     "c": "Penyusutan tercatat otomatis"
+    },
+    "pusat_biaya": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/accounting-application/",
+     "c": "Tag dan anggaran per departemen"
+    },
+    "tutup_buku": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Alur kerja tutup buku"
+    },
+    "pajak_id": {
+     "s": "addon",
+     "u": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+     "c": "e-Faktur, e-Bupot, e-Billing lewat Mekari Klikpajak"
+    },
+    "payment_gateway": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Pembayaran lewat Mekari Pay"
+    },
+    "crm_pipeline": {
+     "s": "addon",
+     "u": "https://mekari.com/en/",
+     "c": "Mekari Qontak"
+    },
+    "penawaran": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Templat penawaran dan persetujuan bertingkat"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Terhubung stok dan harga"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Surat jalan dan status pengiriman"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Uang muka, faktur progres, faktur gabungan"
+    },
+    "retur_jual": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Retur penjualan"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Harga per pelanggan, wilayah, kanal; promo"
+    },
+    "langganan": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Faktur berulang"
+    },
+    "pos": {
+     "s": "addon",
+     "u": "https://www.jurnal.id/en/features/pos-e-commerce/",
+     "c": "Mekari POS dan integrasi 10 POS lain"
+    },
+    "marketplace": {
+     "s": "addon",
+     "u": "https://mekari.com/en/",
+     "c": "Mekari Desty omnichannel"
+    },
+    "wa_email": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Kirim faktur lewat WhatsApp; kampanye via Qontak"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Alur pembelian penuh dari permintaan"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Dibuat otomatis dari permintaan"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Tanda terima barang"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Dari permintaan sampai pembayaran"
+    },
+    "retur_beli": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/online-invoice/",
+     "c": "Retur pembelian"
+    },
+    "landed_cost": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Termasuk di paket Jurnal 360"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Lokasi baris, rak, bin"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Transfer antar gudang"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/inventory-software/",
+     "c": "Opname dan penyesuaian"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/inventory-software/",
+     "c": "Batch, seri, kedaluwarsa; add-on di paket bawah"
+    },
+    "barcode": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/inventory-software/",
+     "c": "Pemindaian barcode"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/inventory-software/",
+     "c": "Titik pesan ulang dan isi ulang otomatis"
+    },
+    "metode_hpp": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/inventory-software/",
+     "c": "Rata-rata, FIFO, LIFO"
+    },
+    "varian": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Varian produk"
+    },
+    "bundel": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Paket produk"
+    },
+    "wms": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+     "c": "Ambil, kemas, kirim; fulfillment di paket 360"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "BOM bertingkat"
+    },
+    "perintah_kerja": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/supply-chain-management/production-management/",
+     "c": "Work order"
+    },
+    "routing": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/supply-chain-management/production-management/",
+     "c": "Routing dan pelacakan produksi"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Perhitungan HPP dan biaya standar"
+    },
+    "data_karyawan": {
+     "s": "addon",
+     "u": "https://mekari.com/en/product/talenta/",
+     "c": "Mekari Talenta"
+    },
+    "absensi": {
+     "s": "addon",
+     "u": "https://www.talenta.co/en/",
+     "c": "Talenta: absensi daring dan jadwal shift"
+    },
+    "cuti": {
+     "s": "addon",
+     "u": "https://mekari.com/en/product/talenta/",
+     "c": "Mekari Talenta"
+    },
+    "lembur": {
+     "s": "addon",
+     "u": "https://mekari.com/en/product/talenta/",
+     "c": "Mekari Talenta"
+    },
+    "payroll_id": {
+     "s": "addon",
+     "u": "https://www.talenta.co/en/",
+     "c": "Talenta: PPh 21 dan BPJS; TER tidak disebut"
+    },
+    "reimburse": {
+     "s": "addon",
+     "u": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+     "c": "Mekari Expense"
+    },
+    "rekrutmen": {
+     "s": "addon",
+     "u": "https://mekari.com/en/product/talenta/",
+     "c": "Rekrutmen dan orientasi karyawan"
+    },
+    "kinerja": {
+     "s": "addon",
+     "u": "https://mekari.com/en/product/talenta/",
+     "c": "Penetapan tujuan dan penilaian"
+    },
+    "ess": {
+     "s": "addon",
+     "u": "https://mekari.com/en/product/talenta/",
+     "c": "Mekari Talenta"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Dasbor kustom di paket 360"
+    },
+    "laporan_kustom": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+     "c": "Pembuat laporan kustom di paket 360"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Persetujuan bertingkat"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+     "c": "Peran kustom"
+    },
+    "audit_trail": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Log audit"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Pengelolaan multi perusahaan"
+    },
+    "api": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "API terbuka dan webhook, ada kuota"
+    },
+    "kolom_kustom": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Plus 1 kolom, 360 3 kolom; no-code via Officeless"
+    },
+    "otomasi": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/jurnal-erp/",
+     "c": "Alur kerja kustom dan event webhook"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Airene; 100 kueri, tak terbatas di 360"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/pricing-plans/",
+     "c": "Aplikasi Jurnal seluler"
+    },
+    "tanda_tangan": {
+     "s": "addon",
+     "u": "https://mekari.com/en/",
+     "c": "Mekari Sign, termasuk e-Meterai"
+    },
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/accounting-application/bookkeeping/",
+     "c": "Bagan akun dapat disesuaikan, jurnal otomatis"
+    },
+    "konsolidasi": {
+     "s": "ya",
+     "u": "https://www.jurnal.id/en/features/accounting-application/",
+     "c": "Hanya laporan konsolidasi outlet yang disebut"
+    },
+    "pelatihan": {
+     "s": "addon",
+     "u": "https://www.talenta.co/en/",
+     "c": "Talenta: LMS"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Pembukuan otomatis dari mutasi bank",
+     "u": "https://www.jurnal.id/en/pricing-plans/"
+    },
+    {
+     "n": "Laporan profitabilitas produk",
+     "u": "https://www.jurnal.id/en/pricing-plans/"
+    },
+    {
+     "n": "Analisis fill rate",
+     "u": "https://www.jurnal.id/en/pricing-plans/"
+    },
+    {
+     "n": "Backdate costing",
+     "u": "https://www.jurnal.id/en/features/inventory-software/"
+    },
+    {
+     "n": "Biaya kustom per batch atau job order",
+     "u": "https://www.jurnal.id/en/features/inventory-software/"
+    },
+    {
+     "n": "Akses gaji lebih awal (EWA) lewat Flex",
+     "u": "https://mekari.com/en/"
+    },
+    {
+     "n": "Pembiayaan usaha lewat Mekari Capital",
+     "u": "https://mekari.com/en/"
+    },
+    {
+     "n": "Pembuat aplikasi low-code Officeless",
+     "u": "https://mekari.com/en/"
+    },
+    {
+     "n": "e-Meterai lewat Mekari Sign",
+     "u": "https://mekari.com/en/"
+    },
+    {
+     "n": "Pemisahan stok fisik dan stok tersedia",
+     "u": "https://www.jurnal.id/en/pricing-plans/"
+    },
+    {
+     "n": "Penilaian CV otomatis (Talenta)",
+     "u": "https://www.talenta.co/en/"
+    }
+   ]
+  },
+  {
+   "nama": "Accurate Online",
+   "vendor": "CPSSoft (PT Cipta Piranti Sejahtera)",
+   "situs": "https://accurate.id/online/",
+   "target": "UMKM hingga menengah",
+   "harga": "Rp333.000/bln termasuk PPN (1 data usaha, 1 pengguna); Manufaktur Rp2.220.000, POS Rp222.000, cabang Rp99.900, pengguna Rp22.200 per bln",
+   "harga_url": "https://accurate.id/harga/",
+   "halaman_dibaca": [
+    "https://accurate.id/online/",
+    "https://accurate.id/harga/",
+    "https://help.accurate.id/product/fitur-aol/",
+    "https://help.accurate.id/product/penjualan",
+    "https://help.accurate.id/product/persediaan",
+    "https://help.accurate.id/product/perusahaan",
+    "https://help.accurate.id/product/pembelian",
+    "https://help.accurate.id/product/Manufaktur",
+    "https://help.accurate.id/product/kas-bank",
+    "https://help.accurate.id/product/buku-besar",
+    "https://help.accurate.id/product/pengaturan",
+    "https://help.accurate.id/product/accurate-pos/pengaturan-utama/persediaan/barang-jasa/mengelola-produk-berdasarkan-grup/",
+    "https://help.accurate.id/product/laporan",
+    "https://accurate.id/akuntansi/apa-itu-accurate/",
+    "https://accurate.id/solusi/manufaktur/",
+    "https://accurate.id/online/fitur/persediaan/"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/buku-besar",
+     "c": "Akun perkiraan dan jurnal umum"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://accurate.id/online/",
+     "c": "200+ laporan"
+    },
+    "multi_mata_uang": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/perusahaan",
+     "c": "Mata uang; pelunasan beda mata uang"
+    },
+    "kas_bank": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/kas-bank",
+     "c": "Pembayaran, penerimaan, transfer bank"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/kas-bank",
+     "c": "Impor mutasi lewat SmartLink e-Banking"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Penerimaan dan pembayaran, tukar faktur"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/buku-besar",
+     "c": "Anggaran, transfer, dan monitor anggaran"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/fitur-aol/",
+     "c": "Kategori Aset Tetap di pusat bantuan"
+    },
+    "pusat_biaya": {
+     "s": "addon",
+     "u": "https://accurate.id/harga/",
+     "c": "Add-on Cost & Profit Center Rp111.000/bln"
+    },
+    "tutup_buku": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/perusahaan",
+     "c": "Proses akhir bulan"
+    },
+    "jurnal_berulang": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/perusahaan",
+     "c": "Transaksi berulang"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://accurate.id/online/",
+     "c": "SmartLink Tax; PPN 12% dan PPh 23"
+    },
+    "payment_gateway": {
+     "s": "ya",
+     "u": "https://accurate.id/online/",
+     "c": "SmartLink e-Payment, tautan bayar, akun virtual"
+    },
+    "aktivitas_crm": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Check-in kunjungan pelanggan"
+    },
+    "penawaran": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Penawaran penjualan"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Pesanan penjualan"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Pengiriman pesanan"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Faktur, proforma, uang muka"
+    },
+    "retur_jual": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Retur dan klaim pelanggan"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Harga grosir, diskon bertingkat"
+    },
+    "komisi": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Komisi dan target penjualan"
+    },
+    "pos": {
+     "s": "addon",
+     "u": "https://accurate.id/harga/",
+     "c": "Accurate POS Rp222.000/bln"
+    },
+    "marketplace": {
+     "s": "ya",
+     "u": "https://accurate.id/online/",
+     "c": "SmartLink e-Commerce, impor penjualan"
+    },
+    "loyalti": {
+     "s": "addon",
+     "u": "https://accurate.id/online/",
+     "c": "Aplikasi Bliss"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/pembelian",
+     "c": "Pesanan pembelian"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/pembelian",
+     "c": "Penerimaan barang"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/pembelian",
+     "c": "Faktur; pencocokan tiga arah tidak disebut"
+    },
+    "retur_beli": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/pembelian",
+     "c": "Retur dan klaim pemasok"
+    },
+    "landed_cost": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/pembelian",
+     "c": "Alokasi biaya tambahan ke harga pokok"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/persediaan",
+     "c": "Multi gudang; rak tidak disebut"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/persediaan",
+     "c": "Pemindahan barang"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/persediaan",
+     "c": "Perintah dan hasil opname"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/persediaan",
+     "c": "Pengisian nomor seri"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/persediaan",
+     "c": "Stok minimum memicu PO otomatis"
+    },
+    "metode_hpp": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/persediaan",
+     "c": "FIFO dan rata-rata"
+    },
+    "multi_satuan": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/persediaan",
+     "c": "Satuan barang"
+    },
+    "wms": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/penjualan",
+     "c": "Hanya pengepakan dan pemenuhan pesanan"
+    },
+    "bom": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/Manufaktur",
+     "c": "Formula produksi, add-on Manufaktur"
+    },
+    "perintah_kerja": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/Manufaktur",
+     "c": "Perintah kerja dan pemantauannya"
+    },
+    "routing": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/Manufaktur",
+     "c": "Tahapan proses"
+    },
+    "mrp": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/Manufaktur",
+     "c": "Rencana produksi dan pemenuhan bahan"
+    },
+    "kapasitas": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/Manufaktur",
+     "c": "Jadwal produksi"
+    },
+    "biaya_produksi": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/Manufaktur",
+     "c": "Biaya standar, alokasi, selisih"
+    },
+    "subkontrak": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/Manufaktur",
+     "c": "Subkon biaya produksi"
+    },
+    "data_karyawan": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/perusahaan",
+     "c": "Data karyawan"
+    },
+    "payroll_id": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/laporan",
+     "c": "Bukti potong 1721 dan SPT PPh 21; BPJS tidak disebut"
+    },
+    "pinjaman": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/buku-besar",
+     "c": "Pinjaman karyawan"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://accurate.id/online/",
+     "c": "Proyek Kontraktor (beta)"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/fitur-aol/",
+     "c": "Dasbor"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/perusahaan",
+     "c": "Approval dan penyetuju transaksi"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/pengaturan",
+     "c": "Akses grup dan pengguna"
+    },
+    "audit_trail": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/perusahaan",
+     "c": "Log aktivitas"
+    },
+    "multi_cabang": {
+     "s": "addon",
+     "u": "https://accurate.id/harga/",
+     "c": "Rp99.900/bln per tambahan cabang"
+    },
+    "api": {
+     "s": "ya",
+     "u": "https://accurate.id/online/",
+     "c": "Integrasi API"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/fitur-aol/",
+     "c": "Ailita menganalisis laporan keuangan"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://accurate.id/online/",
+     "c": "Accurate Lite"
+    },
+    "dua_faktor": {
+     "s": "ya",
+     "u": "https://help.accurate.id/product/fitur-aol/",
+     "c": "Verifikasi dua langkah"
+    },
+    "bundel": {
+     "s": "addon",
+     "u": "https://help.accurate.id/product/accurate-pos/pengaturan-utama/persediaan/barang-jasa/mengelola-produk-berdasarkan-grup/",
+     "c": "Lewat Accurate POS, beberapa produk jadi satu paket"
+    },
+    "luring": {
+     "s": "addon",
+     "u": "https://accurate.id/akuntansi/apa-itu-accurate/",
+     "c": "Lewat Accurate 5 Desktop, produk terpisah"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "e-Meterai terintegrasi",
+     "u": "https://accurate.id/online/"
+    },
+    {
+     "n": "Trade Portal pesanan antar pengguna (beta)",
+     "u": "https://accurate.id/online/"
+    },
+    {
+     "n": "Tukar faktur",
+     "u": "https://help.accurate.id/product/penjualan"
+    },
+    {
+     "n": "Klaim pelanggan dan klaim pemasok",
+     "u": "https://help.accurate.id/product/penjualan"
+    },
+    {
+     "n": "Pencatatan pinjaman, angsuran, dan pelunasan",
+     "u": "https://help.accurate.id/product/kas-bank"
+    },
+    {
+     "n": "Transaksi favorit",
+     "u": "https://help.accurate.id/product/perusahaan"
+    },
+    {
+     "n": "Desain cetakan dokumen sendiri",
+     "u": "https://help.accurate.id/product/pengaturan"
+    },
+    {
+     "n": "Penjualan voucher hadiah",
+     "u": "https://help.accurate.id/product/penjualan"
+    },
+    {
+     "n": "Peringatan harga tidak wajar",
+     "u": "https://help.accurate.id/product/penjualan"
+    },
+    {
+     "n": "Toko aplikasi pihak ketiga Accurate Store",
+     "u": "https://accurate.id/online/"
+    }
+   ]
+  },
+  {
+   "nama": "ScaleOcean Atlas",
+   "vendor": "ScaleOcean",
+   "situs": "https://scaleocean.com/id/solusi/",
+   "target": "Menengah hingga enterprise",
+   "harga": null,
+   "harga_url": null,
+   "halaman_dibaca": [
+    "https://scaleocean.com/id/solusi/",
+    "https://scaleocean.com/id/manufacturing-erp-software",
+    "https://scaleocean.com/id/solusi/software-akuntansi",
+    "https://scaleocean.com/id/warehouse-management-system",
+    "https://scaleocean.com/id/software-hris",
+    "https://scaleocean.com/id/solusi/aplikasi-penjualan",
+    "https://scaleocean.com/id/solusi/software-purchasing",
+    "https://scaleocean.com/id/solusi/manajemen-proyek",
+    "https://scaleocean.com/id/customized-solutions"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Buku besar dan jurnal otomatis"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Laporan keuangan otomatis"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Alat rekonsiliasi bank"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Kontrol AR/AP"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Integrasi e-budgeting"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Penyusutan dan perawatan aset"
+    },
+    "tutup_buku": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Mempercepat tutup buku"
+    },
+    "konsolidasi": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Data banyak cabang digabung"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Faktur pajak; e-Faktur/Coretax tidak disebut"
+    },
+    "crm_pipeline": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Lead, nurturing, pipeline"
+    },
+    "aktivitas_crm": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan",
+     "c": "Pengingat aktivitas sales"
+    },
+    "penawaran": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan",
+     "c": "Penawaran dengan margin dan persetujuan"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan",
+     "c": "Pesanan penjualan"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan",
+     "c": "Status pemenuhan dan pengiriman"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Faktur dan penagihan"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan",
+     "c": "Diskon dan kontrol margin penawaran"
+    },
+    "komisi": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan",
+     "c": "Aturan komisi dan pantauan target"
+    },
+    "pos": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "POS multi cabang"
+    },
+    "ecommerce": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Katalog dan pesanan e-commerce"
+    },
+    "marketplace": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Integrasi marketplace"
+    },
+    "portal_pelanggan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Pemesanan, bayar, tanda tangan penawaran"
+    },
+    "loyalti": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Bagian dari POS"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-purchasing",
+     "c": "Diurutkan menurut urgensi dan nilai"
+    },
+    "rfq_vendor": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-purchasing",
+     "c": "Banding harga, waktu kirim, mutu"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-purchasing",
+     "c": "Termasuk PO payung"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Penerimaan di gudang"
+    },
+    "retur_beli": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-purchasing",
+     "c": "Retur pembelian dipantau AI"
+    },
+    "evaluasi_vendor": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-purchasing",
+     "c": "Penilaian harga, mutu, pengiriman"
+    },
+    "portal_vendor": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "e-Procurement: tender dan penawaran"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Zona, rak, bin"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Transfer antar gudang"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Opname dan penyesuaian"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Lot dan seri; kedaluwarsa tidak disebut"
+    },
+    "barcode": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Barcode"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Titik pesan ulang, stok pengaman"
+    },
+    "wms": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/warehouse-management-system",
+     "c": "Putaway, picking batch/wave/zona, packing"
+    },
+    "prediksi_stok": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/manufacturing-erp-software",
+     "c": "Dari data historis dan tren pasar"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/manufacturing-erp-software",
+     "c": "Pembuatan BOM otomatis"
+    },
+    "perintah_kerja": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/manufacturing-erp-software",
+     "c": "Work order dan WIP terpusat"
+    },
+    "mrp": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/manufacturing-erp-software",
+     "c": "Hitung kebutuhan bahan otomatis"
+    },
+    "kapasitas": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/manufacturing-erp-software",
+     "c": "Jadwal dinamis, utilisasi mesin, OEE"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/manufacturing-erp-software",
+     "c": "HPP dan overhead per tahap"
+    },
+    "mutu": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Riwayat inspeksi"
+    },
+    "perawatan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Lewat manajemen aset dan fasilitas"
+    },
+    "data_karyawan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "Basis data karyawan"
+    },
+    "absensi": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "GPS dan pengecekan AI; shift di modul Absensi"
+    },
+    "cuti": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "Pengajuan dan persetujuan"
+    },
+    "lembur": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "Pengajuan, cek kepatuhan AI"
+    },
+    "payroll_id": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "BPJS dan PPh 21; TER tidak disebut"
+    },
+    "reimburse": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "Pindai struk otomatis"
+    },
+    "rekrutmen": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "ATS dan pencocokan kandidat AI"
+    },
+    "kinerja": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "Pelacak KPI"
+    },
+    "pelatihan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "e-Learning dengan kuis"
+    },
+    "ess": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/software-hris",
+     "c": "Layanan mandiri karyawan"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Tugas, linimasa, anggaran"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/manajemen-proyek",
+     "c": "Biaya terikat, aktual, dan selisih anggaran"
+    },
+    "helpdesk": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Tiket internal dan layanan pelanggan"
+    },
+    "rental": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Edisi Atlas untuk rental"
+    },
+    "kontrak": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Templat, pengingat, perpanjangan"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Dasbor KPI per pengguna"
+    },
+    "laporan_kustom": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Laporan otomatis dan dasbor yang disesuaikan"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-purchasing",
+     "c": "Menurut nilai, cabang, departemen, jabatan"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Akses berbasis peran"
+    },
+    "audit_trail": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Jejak audit"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi",
+     "c": "Data multi cabang dalam satu basis data"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "ScaleMind"
+    },
+    "dokumen": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Arsip, hak akses, riwayat"
+    },
+    "tanda_tangan": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/",
+     "c": "Produk e-Signature"
+    },
+    "gantt": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/solusi/manajemen-proyek",
+     "c": "Kanban, Gantt, ketergantungan tugas"
+    },
+    "api": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/customized-solutions",
+     "c": "Integrasi API terbuka"
+    },
+    "kolom_kustom": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/customized-solutions",
+     "c": "Kolom data dapat disesuaikan"
+    },
+    "otomasi": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/customized-solutions",
+     "c": "Alur proses dan aturan bisnis kustom"
+    },
+    "luring": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/customized-solutions",
+     "c": "Cloud, hybrid, atau on-premise"
+    },
+    "multi_bahasa": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/customized-solutions",
+     "c": "Lokalisasi bahasa"
+    },
+    "multi_mata_uang": {
+     "s": "ya",
+     "u": "https://scaleocean.com/id/customized-solutions",
+     "c": "Lokalisasi mata uang; selisih kurs tidak disebut"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "e-Voting internal",
+     "u": "https://scaleocean.com/id/solusi/"
+    },
+    {
+     "n": "Validasi penggajian oleh AI",
+     "u": "https://scaleocean.com/id/software-hris"
+    },
+    {
+     "n": "Deteksi komisi mencurigakan",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan"
+    },
+    {
+     "n": "Manajemen fasilitas dan pemesanan ruang",
+     "u": "https://scaleocean.com/id/solusi/"
+    },
+    {
+     "n": "Perencanaan suksesi dan jalur karier",
+     "u": "https://scaleocean.com/id/software-hris"
+    },
+    {
+     "n": "Prakiraan kas dengan AI",
+     "u": "https://scaleocean.com/id/solusi/software-akuntansi"
+    },
+    {
+     "n": "Prediksi keterlambatan pemasok",
+     "u": "https://scaleocean.com/id/solusi/software-purchasing"
+    },
+    {
+     "n": "Pengelolaan backorder",
+     "u": "https://scaleocean.com/id/solusi/aplikasi-penjualan"
+    },
+    {
+     "n": "Pengguna tanpa biaya per user",
+     "u": "https://scaleocean.com/id/manufacturing-erp-software"
+    },
+    {
+     "n": "Edisi khusus salon, properti, pendidikan",
+     "u": "https://scaleocean.com/id/solusi/"
+    },
+    {
+     "n": "Peta ketergantungan subtugas dan beban kerja tim",
+     "u": "https://scaleocean.com/id/solusi/manajemen-proyek"
+    }
+   ]
+  },
+  {
+   "nama": "Impact ERP",
+   "vendor": "Impact (Impactfirst)",
+   "situs": "https://www.impactfirst.co/id/sistem-erp",
+   "target": "UKM hingga enterprise",
+   "harga": null,
+   "harga_url": null,
+   "halaman_dibaca": [
+    "https://www.impactfirst.co/id/sistem-erp",
+    "https://www.impactfirst.co/id/scm-software",
+    "https://www.impactfirst.co/id/software-mrp-manufaktur",
+    "https://www.impactfirst.co/id/hr-software",
+    "https://www.impactfirst.co/id/erp-software",
+    "https://www.impactfirst.co/id/omnichannel-software",
+    "https://www.impactfirst.co/product/mrp-manufacturing-software",
+    "https://www.impactfirst.co/product/purchase",
+    "https://www.impactfirst.co/id/odoo",
+    "https://www.impactfirst.co/id/construction-management-software",
+    "https://www.impactfirst.co/solutions/manufacture"
+   ],
+   "fitur": {
+    "kas_bank": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Posisi kas dan bank"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/erp-software",
+     "c": "Agen AI mencocokkan mutasi bank"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Faktur jatuh tempo, rata-rata hari tagih"
+    },
+    "crm_pipeline": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Dari lead sampai pesanan"
+    },
+    "aktivitas_crm": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/omnichannel-software",
+     "c": "Tindak lanjut otomatis"
+    },
+    "penawaran": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/erp-software",
+     "c": "Agen AI menyusun draf penawaran"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/erp-software",
+     "c": "Manajemen penjualan"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/scm-software",
+     "c": "Jadwal kirim dan ketepatan waktu"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/scm-software",
+     "c": "Pembuatan faktur"
+    },
+    "pos": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Tunai, QRIS, kartu, e-wallet"
+    },
+    "ecommerce": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Pembuat situs web"
+    },
+    "marketplace": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Tokopedia sebagai kanal kotak masuk terpadu"
+    },
+    "loyalti": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/erp-software",
+     "c": "Program loyalitas dan promo"
+    },
+    "wa_email": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/omnichannel-software",
+     "c": "Kotak masuk WhatsApp dan email, kampanye"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/product/purchase",
+     "c": "Pemesanan otomatis; istilah PO tidak disebut"
+    },
+    "evaluasi_vendor": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/scm-software",
+     "c": "Kinerja, biaya, dan kepatuhan pemasok"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Stok per gudang"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/scm-software",
+     "c": "Muncul pada contoh alur kerja AI"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Peringatan stok minimum"
+    },
+    "varian": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/scm-software",
+     "c": "Matriks gaya, ukuran, warna"
+    },
+    "wms": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/software-mrp-manufaktur",
+     "c": "Sistem manajemen gudang"
+    },
+    "prediksi_stok": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/scm-software",
+     "c": "Dari data historis"
+    },
+    "perintah_kerja": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/software-mrp-manufaktur",
+     "c": "Work order harian"
+    },
+    "mrp": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/software-mrp-manufaktur",
+     "c": "Perencanaan kebutuhan material"
+    },
+    "mutu": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/software-mrp-manufaktur",
+     "c": "Sistem manajemen mutu"
+    },
+    "perawatan": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/software-mrp-manufaktur",
+     "c": "CMMS"
+    },
+    "shop_floor": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/software-mrp-manufaktur",
+     "c": "Manufacturing Execution System"
+    },
+    "absensi": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/hr-software",
+     "c": "Waktu, kehadiran, dan shift"
+    },
+    "cuti": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/hr-software",
+     "c": "Bagian dari modul kehadiran"
+    },
+    "lembur": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/hr-software",
+     "c": "Hanya terlihat pada contoh tampilan"
+    },
+    "payroll_id": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/hr-software",
+     "c": "Gaji dan pajak; BPJS/PPh 21 tidak disebut"
+    },
+    "rekrutmen": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/hr-software",
+     "c": "Kandidat dan orientasi"
+    },
+    "kinerja": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/hr-software",
+     "c": "Tujuan dan umpan balik"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Linimasa proyek"
+    },
+    "timesheet": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Jam kerja tercatat per proyek"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Margin proyek"
+    },
+    "helpdesk": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "SLA, basis pengetahuan, agen AI"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Dasbor penjualan, beli, stok, akuntansi"
+    },
+    "ekspor": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Impor data lewat spreadsheet"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/product/purchase",
+     "c": "Alur persetujuan bertingkat"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Kontrol akses per lokasi"
+    },
+    "audit_trail": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Jejak audit"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Multi entitas dan lokasi"
+    },
+    "otomasi": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Pemicu, persetujuan, riwayat jalannya alur"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Ask AI, AI Coworker, agen AI"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/erp-software",
+     "c": "Aplikasi mobile"
+    },
+    "chat_internal": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/construction-management-software",
+     "c": "Obrolan tim di modul konstruksi"
+    },
+    "dua_faktor": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "SSO dan multi faktor"
+    },
+    "luring": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/sistem-erp",
+     "c": "Cloud atau on-premise"
+    },
+    "limit_kredit": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/product/mrp-manufacturing-software",
+     "c": "Batas kredit per pelanggan"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/product/purchase",
+     "c": "Pelacakan pengeluaran dan anggaran pembelian"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/omnichannel-software",
+     "c": "Agen AI mencocokkan faktur dan PO"
+    },
+    "pajak_id": {
+     "s": "addon",
+     "u": "https://www.impactfirst.co/id/odoo",
+     "c": "Lewat Odoo lokalisasi: e-Faktur Coretax, PPh"
+    },
+    "dokumen": {
+     "s": "ya",
+     "u": "https://www.impactfirst.co/id/construction-management-software",
+     "c": "Gambar, kontrak, izin proyek"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Tanya jawab data bisnis dengan bahasa sehari-hari",
+     "u": "https://www.impactfirst.co/id/sistem-erp"
+    },
+    {
+     "n": "Agen AI akuntansi: mutasi bank menjadi jurnal",
+     "u": "https://www.impactfirst.co/id/sistem-erp"
+    },
+    {
+     "n": "Kotak masuk omnichannel WhatsApp, marketplace, email, web",
+     "u": "https://www.impactfirst.co/id/sistem-erp"
+    },
+    {
+     "n": "AI Command Centre dengan daftar tindakan",
+     "u": "https://www.impactfirst.co/id/sistem-erp"
+    },
+    {
+     "n": "Basis data terpisah per klien",
+     "u": "https://www.impactfirst.co/id/sistem-erp"
+    },
+    {
+     "n": "Optimasi rute pengiriman",
+     "u": "https://www.impactfirst.co/id/scm-software"
+    },
+    {
+     "n": "Basis pengetahuan yang bisa dicari",
+     "u": "https://www.impactfirst.co/id/sistem-erp"
+    },
+    {
+     "n": "Perutean pesanan menurut lokasi dan stok",
+     "u": "https://www.impactfirst.co/id/omnichannel-software"
+    },
+    {
+     "n": "Manufacturing Execution System dan OEE",
+     "u": "https://www.impactfirst.co/id/erp-software"
+    },
+    {
+     "n": "Pilihan langganan atau bayar sekali",
+     "u": "https://www.impactfirst.co/id/sistem-erp"
+    }
+   ],
+   "catatan": "Vendor juga mitra dan konsultan Odoo; halaman tidak menjelaskan apakah Impact ERP berbasis Odoo."
+  },
+  {
+   "nama": "Equip ERP",
+   "vendor": "EQUIP",
+   "situs": "https://www.equiperp.com/sistem-erp/",
+   "target": "UKM hingga enterprise",
+   "harga": null,
+   "harga_url": null,
+   "halaman_dibaca": [
+    "https://www.equiperp.com/sistem-erp/",
+    "https://www.equiperp.com/sistem-akuntansi/",
+    "https://www.equiperp.com/inventaris/",
+    "https://www.equiperp.com/software-hris/",
+    "https://www.equiperp.com/crm/",
+    "https://www.equiperp.com/software-manufaktur/",
+    "https://www.equiperp.com/sistem-pembelian/",
+    "https://www.equiperp.com/software-konstruksi/",
+    "https://www.equiperp.com/sistem-pos/"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "Struktur akun dapat disesuaikan"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "Laba rugi, neraca, arus kas"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "Rekonsiliasi otomatis"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "Pengelolaan tagihan"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pembelian/",
+     "c": "Kontrol anggaran pembelian, tahan yang melebihi"
+    },
+    "pusat_biaya": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "Analitik per proyek, cabang, divisi"
+    },
+    "konsolidasi": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "Laporan konsolidasi lintas cabang"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "e-Faktur DJP, PPN dan PPh"
+    },
+    "crm_pipeline": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/crm/",
+     "c": "Pipeline, penilaian lead AI"
+    },
+    "aktivitas_crm": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/crm/",
+     "c": "Pantau aktivitas harian dan tindak lanjut"
+    },
+    "pos": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pos/",
+     "c": "Mode luring, bayar terpisah, 10+ metode"
+    },
+    "wa_email": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/crm/",
+     "c": "Otomasi pemasaran; kanal tidak dirinci"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pembelian/",
+     "c": "Permintaan dengan sisa anggaran"
+    },
+    "rfq_vendor": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pembelian/",
+     "c": "Tender vendor otomatis"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pembelian/",
+     "c": "Pesanan pembelian"
+    },
+    "evaluasi_vendor": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pembelian/",
+     "c": "Harga, mutu, ketepatan waktu"
+    },
+    "portal_vendor": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-erp/",
+     "c": "e-Procurement disebut di halaman ERP"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/inventaris/",
+     "c": "Stok per gudang dan cabang"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/inventaris/",
+     "c": "Distribusi stok antar lokasi"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/inventaris/",
+     "c": "Dengan barcode atau RFID"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/inventaris/",
+     "c": "Kedaluwarsa; lot/seri tidak disebut"
+    },
+    "barcode": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/inventaris/",
+     "c": "Cetak label otomatis"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/inventaris/",
+     "c": "Titik pesan ulang saran AI"
+    },
+    "wms": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/inventaris/",
+     "c": "Ambil, kemas, kirim; putaway tidak disebut"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-manufaktur/",
+     "c": "Manajemen BOM"
+    },
+    "mrp": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-manufaktur/",
+     "c": "Perencanaan material"
+    },
+    "kapasitas": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-manufaktur/",
+     "c": "Penjadwalan produksi otomatis"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-manufaktur/",
+     "c": "Pantau anggaran produksi"
+    },
+    "mutu": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-manufaktur/",
+     "c": "Pencatatan QC otomatis"
+    },
+    "perawatan": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-manufaktur/",
+     "c": "Pemantauan mesin pabrik"
+    },
+    "data_karyawan": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "Data dan dokumen karyawan, struktur organisasi"
+    },
+    "absensi": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "Kehadiran harian; GPS/selfie tidak disebut"
+    },
+    "cuti": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "Pengajuan dan kebijakan cuti"
+    },
+    "payroll_id": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "PPh 21, BPJS, THR; TER tidak disebut"
+    },
+    "rekrutmen": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "Rekrutmen karyawan"
+    },
+    "kinerja": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "Penilaian kinerja, tanpa rincian"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-erp/",
+     "c": "Modul manajemen proyek"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-erp/",
+     "c": "KPI dan analisis metrik bisnis"
+    },
+    "laporan_kustom": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-erp/",
+     "c": "Variabel dapat disesuaikan, laporan lintas departemen"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pembelian/",
+     "c": "Bertingkat menurut biaya, cabang, divisi"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "Akses berbasis peran"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-akuntansi/",
+     "c": "Sinkronisasi data antar cabang"
+    },
+    "otomasi": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-erp/",
+     "c": "Operasi otomatis"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-erp/",
+     "c": "Ringkasan kinerja dan deteksi anomali"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-erp/",
+     "c": "Akses seluler"
+    },
+    "dokumen": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-hris/",
+     "c": "Penyimpanan dokumen karyawan"
+    },
+    "rab_termin": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-konstruksi/",
+     "c": "BQ, RAB, RAP; termin tidak disebut"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-konstruksi/",
+     "c": "Kendali biaya dan kurva S"
+    },
+    "kontrak": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/software-konstruksi/",
+     "c": "Kontrak proyek terpusat"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://www.equiperp.com/sistem-pos/",
+     "c": "Hanya promo dan diskon POS yang disebut"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Daftar hitam vendor",
+     "u": "https://www.equiperp.com/sistem-pembelian/"
+    },
+    {
+     "n": "Identifikasi risiko vendor",
+     "u": "https://www.equiperp.com/sistem-pembelian/"
+    },
+    {
+     "n": "RFID untuk persediaan",
+     "u": "https://www.equiperp.com/inventaris/"
+    },
+    {
+     "n": "Deteksi anomali dengan AI",
+     "u": "https://www.equiperp.com/sistem-erp/"
+    },
+    {
+     "n": "Perhitungan THR",
+     "u": "https://www.equiperp.com/software-hris/"
+    },
+    {
+     "n": "Estimasi pendapatan otomatis dari pipeline",
+     "u": "https://www.equiperp.com/crm/"
+    },
+    {
+     "n": "Permintaan diblokir bila melebihi anggaran",
+     "u": "https://www.equiperp.com/sistem-pembelian/"
+    },
+    {
+     "n": "Analisis perputaran persediaan",
+     "u": "https://www.equiperp.com/inventaris/"
+    },
+    {
+     "n": "Kurva S proyek",
+     "u": "https://www.equiperp.com/software-konstruksi/"
+    },
+    {
+     "n": "Catatan insiden dan inspeksi K3",
+     "u": "https://www.equiperp.com/software-konstruksi/"
+    }
+   ]
+  },
+  {
+   "nama": "Total ERP",
+   "vendor": "Total ERP",
+   "situs": "https://www.total-erp.com/",
+   "target": "UKM hingga enterprise",
+   "harga": null,
+   "harga_url": null,
+   "halaman_dibaca": [
+    "https://www.total-erp.com/",
+    "https://www.total-erp.com/software-akuntansi/",
+    "https://www.total-erp.com/software-inventory/",
+    "https://www.total-erp.com/software-hrm/",
+    "https://www.total-erp.com/software-manufaktur/",
+    "https://www.total-erp.com/software-procurement/",
+    "https://www.total-erp.com/software-konstruksi/",
+    "https://www.total-erp.com/software-sales/",
+    "https://www.total-erp.com/software-erp/"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-akuntansi/",
+     "c": "Pembuatan jurnal otomatis"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-akuntansi/",
+     "c": "Neraca, laba rugi, arus kas"
+    },
+    "kas_bank": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-akuntansi/",
+     "c": "Multi bank, mutasi, transfer"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-akuntansi/",
+     "c": "Transfer dan rekonsiliasi instan"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-procurement/",
+     "c": "Batas anggaran per divisi dan peringatan"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/",
+     "c": "Sistem manajemen aset; penyusutan tidak disebut"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-akuntansi/",
+     "c": "Manajemen e-Faktur; Coretax tidak disebut"
+    },
+    "crm_pipeline": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-sales/",
+     "c": "Dasbor pipeline"
+    },
+    "aktivitas_crm": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-sales/",
+     "c": "Laporan aktivitas dan jadwal"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-sales/",
+     "c": "Diskon, kupon, hadiah"
+    },
+    "komisi": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-sales/",
+     "c": "Komisi dan target per sales"
+    },
+    "pos": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/",
+     "c": "POS retail dan F&B"
+    },
+    "marketplace": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-sales/",
+     "c": "Lazada, Shopee, Tokopedia"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-procurement/",
+     "c": "Permintaan pembelian daring"
+    },
+    "rfq_vendor": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-procurement/",
+     "c": "RFQ; pemilihan vendor AI"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-procurement/",
+     "c": "PO dan PO payung"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "Penerimaan barang otomatis"
+    },
+    "evaluasi_vendor": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-procurement/",
+     "c": "Rating vendor menurut kinerja"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "Stok semua gudang waktu nyata"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "Permintaan stok cabang dengan persetujuan"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-konstruksi/",
+     "c": "Opname material lintas lokasi via ponsel"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "Lot dan kedaluwarsa; seri tidak disebut"
+    },
+    "barcode": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "Barcode dan RFID"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "Peringatan stok menipis dan isi ulang"
+    },
+    "metode_hpp": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "FIFO/FEFO"
+    },
+    "wms": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/",
+     "c": "Produk manajemen gudang tersendiri"
+    },
+    "prediksi_stok": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-inventory/",
+     "c": "Prediksi permintaan per SKU"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "BOM bertingkat"
+    },
+    "perintah_kerja": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "Work order dengan waktu produksi"
+    },
+    "routing": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "Routing otomatis"
+    },
+    "mrp": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "Alokasi bahan terpusat"
+    },
+    "kapasitas": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "Penjadwalan mesin dan sumber daya"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "HPP otomatis"
+    },
+    "mutu": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "Kontrol mutu manufaktur"
+    },
+    "perawatan": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-manufaktur/",
+     "c": "Perawatan aset berkala"
+    },
+    "absensi": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-hrm/",
+     "c": "Pengenalan wajah, cek GPS palsu, jadwal dinamis"
+    },
+    "cuti": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-hrm/",
+     "c": "Manajemen cuti"
+    },
+    "payroll_id": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-hrm/",
+     "c": "PPh 21 diverifikasi AI; BPJS/TER tidak disebut"
+    },
+    "rekrutmen": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-hrm/",
+     "c": "Portal lowongan, asesmen, wawancara video"
+    },
+    "kinerja": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-hrm/",
+     "c": "OKR, penilaian, nine box"
+    },
+    "pelatihan": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-hrm/",
+     "c": "LMS internal"
+    },
+    "ess": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-hrm/",
+     "c": "Lewat aplikasi seluler"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-konstruksi/",
+     "c": "Banyak proyek dalam satu dasbor"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-konstruksi/",
+     "c": "Realisasi anggaran terhadap RAB"
+    },
+    "rab_termin": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-konstruksi/",
+     "c": "RAB dibantu AI; termin tidak disebut"
+    },
+    "armada": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/",
+     "c": "Manajemen transportasi"
+    },
+    "rental": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/",
+     "c": "Solusi industri rental"
+    },
+    "kontrak": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-konstruksi/",
+     "c": "Kontrak proyek"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-akuntansi/",
+     "c": "Dasbor interaktif"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-procurement/",
+     "c": "Persetujuan multi cabang"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-sales/",
+     "c": "Akses berbasis peran"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-procurement/",
+     "c": "Multi cabang"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-akuntansi/",
+     "c": "Deteksi anomali, prediksi, verifikasi gaji"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-sales/",
+     "c": "Android dan iOS"
+    },
+    "multi_satuan": {
+     "s": "ya",
+     "u": "https://www.total-erp.com/software-erp/",
+     "c": "Pengelolaan multi satuan"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Deteksi GPS palsu saat absensi",
+     "u": "https://www.total-erp.com/software-hrm/"
+    },
+    {
+     "n": "Wawancara video digital otomatis",
+     "u": "https://www.total-erp.com/software-hrm/"
+    },
+    {
+     "n": "Analisis nine box talenta",
+     "u": "https://www.total-erp.com/software-hrm/"
+    },
+    {
+     "n": "Pantauan cuaca untuk proyek",
+     "u": "https://www.total-erp.com/software-konstruksi/"
+    },
+    {
+     "n": "Pelacakan garansi barang",
+     "u": "https://www.total-erp.com/software-inventory/"
+    },
+    {
+     "n": "Analisis stok mati dan umur stok",
+     "u": "https://www.total-erp.com/software-inventory/"
+    },
+    {
+     "n": "Rekomendasi upselling",
+     "u": "https://www.total-erp.com/software-sales/"
+    },
+    {
+     "n": "IT Inventory kawasan berikat (DJBC)",
+     "u": "https://www.total-erp.com/"
+    },
+    {
+     "n": "Analisis rasio keuangan",
+     "u": "https://www.total-erp.com/software-akuntansi/"
+    },
+    {
+     "n": "Pengguna tak terbatas",
+     "u": "https://www.total-erp.com/"
+    }
+   ],
+   "catatan": "Formulir demo di situsnya menyebut 'Hash Core ERP', nama yang juga dipakai HashMicro; dua produk ini mungkin berkaitan."
+  },
+  {
+   "nama": "Beecloud",
+   "vendor": "Bee.id",
+   "situs": "https://www.bee.id/beecloud/",
+   "target": "UMKM dagang, ritel, F&B",
+   "harga": "Gratis; UKM Rp130.900/bln, Gold Rp260.700/bln, Platinum Rp421.300/bln; plugin Rp40.000-100.000/bln",
+   "harga_url": "https://www.bee.id/harga-beecloud/",
+   "halaman_dibaca": [
+    "https://www.bee.id/harga-beecloud/",
+    "https://www.bee.id/beecloud/",
+    "https://www.bee.id/ba-vs-bc-vs-bp/",
+    "https://www.bee.id/harga-plugin-beecloud/",
+    "https://www.bee.id/software-akuntansi-online/"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Buku besar dan modul akuntansi"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Laba rugi, neraca, arus kas"
+    },
+    "multi_mata_uang": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Gold maks 2, Platinum tak terbatas"
+    },
+    "kas_bank": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Pembayaran, penerimaan, transfer kas"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Rekonsiliasi bank"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Laporan hutang dan piutang"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Proyek/budgeting; mulai paket UKM terbatas"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Paket Gold dan Platinum"
+    },
+    "pusat_biaya": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Multi departemen dan divisi, paket Platinum"
+    },
+    "pajak_id": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Plugin gratis ekspor e-Faktur PPN"
+    },
+    "giro": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Cek dan giro, paket Gold dan Platinum"
+    },
+    "payment_gateway": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Plugin gratis QRIS Midtrans di POS"
+    },
+    "penawaran": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Penawaran penjualan"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Order penjualan, ada aplikasi salesman"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Pengiriman penjualan"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Nota penjualan dan uang muka"
+    },
+    "retur_jual": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Retur penjualan"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Level harga; harga per jumlah lewat plugin"
+    },
+    "pos": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Beepos"
+    },
+    "marketplace": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Plugin Rp80.000/bln"
+    },
+    "loyalti": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Plugin poin Rp80.000/bln"
+    },
+    "wa_email": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Kirim faktur lewat email, ada kuota"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Permintaan pembelian"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Order pembelian"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Penerimaan pembelian"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Pembelian; pencocokan tiga arah tidak disebut"
+    },
+    "retur_beli": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Retur pembelian"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Maks 2 di paket bawah"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Transfer stok; barang transit lewat plugin"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Opname, juga lewat aplikasi BIM"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "PID dan nomor seri"
+    },
+    "barcode": {
+     "s": "ya",
+     "u": "https://www.bee.id/software-akuntansi-online/",
+     "c": "Pindai via BIM; cetak lewat plugin"
+    },
+    "varian": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Plugin Varian & Addon Rp40.000/bln"
+    },
+    "bundel": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Bundling lewat plugin Promosi gratis"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Produksi/perakitan dengan BOM"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://www.bee.id/software-akuntansi-online/",
+     "c": "HPP otomatis, banding rencana dan aktual"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Proyek; paket UKM maks 5"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Omzet, nota, piutang, hutang"
+    },
+    "ekspor": {
+     "s": "addon",
+     "u": "https://www.bee.id/harga-plugin-beecloud/",
+     "c": "Impor transaksi Excel lewat plugin"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://www.bee.id/software-akuntansi-online/",
+     "c": "Setujui PO dan perubahan transaksi via ponsel"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://www.bee.id/software-akuntansi-online/",
+     "c": "Hak akses per karyawan"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Jumlah cabang tergantung paket"
+    },
+    "api": {
+     "s": "ya",
+     "u": "https://www.bee.id/beecloud/",
+     "c": "Open API"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://www.bee.id/software-akuntansi-online/",
+     "c": "Dasbor Android/iOS, BIM, Sales Order Mobile"
+    },
+    "dokumen": {
+     "s": "ya",
+     "u": "https://www.bee.id/harga-beecloud/",
+     "c": "Penyimpanan lampiran 100-300 MB"
+    },
+    "luring": {
+     "s": "addon",
+     "u": "https://www.bee.id/ba-vs-bc-vs-bp/",
+     "c": "Lewat Beeaccounting, produk desktop terpisah"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Paket gratis selamanya",
+     "u": "https://www.bee.id/harga-beecloud/"
+    },
+    {
+     "n": "Riwayat perubahan harga jual",
+     "u": "https://www.bee.id/harga-plugin-beecloud/"
+    },
+    {
+     "n": "Tukar tanda terima faktur untuk penagihan",
+     "u": "https://www.bee.id/harga-plugin-beecloud/"
+    },
+    {
+     "n": "Pelacakan salesman lewat Sales Order Mobile",
+     "u": "https://www.bee.id/software-akuntansi-online/"
+    },
+    {
+     "n": "Mode restoran: meja, lantai, dapur",
+     "u": "https://www.bee.id/harga-plugin-beecloud/"
+    },
+    {
+     "n": "Produk berbeda per cabang",
+     "u": "https://www.bee.id/harga-plugin-beecloud/"
+    },
+    {
+     "n": "Analisis perputaran persediaan",
+     "u": "https://www.bee.id/harga-plugin-beecloud/"
+    },
+    {
+     "n": "Persetujuan penghapusan transaksi dari ponsel",
+     "u": "https://www.bee.id/software-akuntansi-online/"
+    },
+    {
+     "n": "Server privat VIP",
+     "u": "https://www.bee.id/harga-beecloud/"
+    },
+    {
+     "n": "Pustaka plugin berbayar satuan",
+     "u": "https://www.bee.id/harga-plugin-beecloud/"
+    }
+   ]
+  },
+  {
+   "nama": "Zahir (Accounting / ERP)",
+   "vendor": "Zahir Internasional",
+   "situs": "https://zahirerp.com/id/",
+   "target": "UMKM hingga menengah",
+   "harga": "Small Business Rp150.000/bln, Professional Rp878.750/bln, ZahirERP Rp17 juta/thn (5 pengguna); beli putus mulai Rp2,5 juta",
+   "harga_url": "https://zahiraccounting.com/id/harga/",
+   "halaman_dibaca": [
+    "https://zahiraccounting.com/id/harga/",
+    "https://zahirerp.com/id/",
+    "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+    "https://zahiraccounting.com/id/zahir-crm/",
+    "https://zahirerp.com/id/zahirerp/",
+    "https://zahirerp.com/id/zahir-hr/",
+    "https://zahirerp.com/id/zahir-manufacturing/"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Bagan akun dan jurnal umum"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Laporan keuangan instan"
+    },
+    "multi_mata_uang": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Add-on pada paket dasar"
+    },
+    "kas_bank": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Kas masuk, keluar, transfer"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Add-on pada paket dasar"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Skema umur piutang dapat diatur"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Add-on; anggaran operasional di ZahirERP"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Add-on pada paket dasar"
+    },
+    "pusat_biaya": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Laba rugi per proyek atau departemen"
+    },
+    "konsolidasi": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahirerp/",
+     "c": "Zahir Consolidation: laporan gabungan multi perusahaan"
+    },
+    "jurnal_berulang": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Transaksi berulang"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Faktur pajak; e-Faktur/Coretax tidak disebut"
+    },
+    "giro": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Giro masuk dan keluar"
+    },
+    "crm_pipeline": {
+     "s": "addon",
+     "u": "https://zahiraccounting.com/id/zahir-crm/",
+     "c": "Zahir CRM: prospek dan status peluang"
+    },
+    "aktivitas_crm": {
+     "s": "addon",
+     "u": "https://zahiraccounting.com/id/zahir-crm/",
+     "c": "Zahir CRM: jadwal tindak lanjut"
+    },
+    "penawaran": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Penawaran penjualan"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Pesanan penjualan"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Banyak surat jalan per pesanan"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Faktur dan uang muka"
+    },
+    "retur_jual": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Retur penjualan"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Multi harga dan multi diskon"
+    },
+    "komisi": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Multi komisi penjualan"
+    },
+    "pos": {
+     "s": "addon",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Zahir POSX Rp2,5 juta/thn"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Permintaan pembelian"
+    },
+    "rfq_vendor": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Quotation request; perbandingan tidak disebut"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Termasuk PO otomatis"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Penerimaan bertahap"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Faktur; pencocokan tiga arah tidak disebut"
+    },
+    "retur_beli": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Retur pembelian"
+    },
+    "landed_cost": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Distribusi biaya impor"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Add-on pada paket dasar"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Pindah gudang dan barang transit"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Opname dan penyesuaian"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Nomor seri dan lot"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "PO otomatis"
+    },
+    "metode_hpp": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "FIFO, LIFO; rata-rata di halaman harga"
+    },
+    "multi_satuan": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Multi satuan"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Formula produksi / BOM"
+    },
+    "perintah_kerja": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-manufacturing/",
+     "c": "ERP Manufacturing: perintah produksi"
+    },
+    "mrp": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-manufacturing/",
+     "c": "ERP Manufacturing: rencana produksi dan ketersediaan bahan"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Biaya standar, banyak hasil per proses"
+    },
+    "data_karyawan": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-hr/",
+     "c": "ZahirHR; rincian tidak disebut"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Proyek bertahap dan status proyek"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Laba rugi per proyek"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Proyeksi kas, rasio, titik impas"
+    },
+    "laporan_kustom": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Perancang laporan"
+    },
+    "ekspor": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/",
+     "c": "Ekspor laporan"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Approval Management, hanya ZahirERP"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Biaya multi cabang, add-on"
+    },
+    "api": {
+     "s": "ya",
+     "u": "https://zahirerp.com/id/",
+     "c": "Integrasi API"
+    },
+    "kolom_kustom": {
+     "s": "ya",
+     "u": "https://zahiraccounting.com/id/harga/",
+     "c": "Multi Field, hanya ZahirERP"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://zahirerp.com/id/",
+     "c": "Asisten AI 24 jam"
+    },
+    "absensi": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-hr/",
+     "c": "ZahirHR; rincian tidak disebut"
+    },
+    "payroll_id": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-hr/",
+     "c": "ZahirHR; BPJS/PPh 21 tidak disebut"
+    },
+    "routing": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-manufacturing/",
+     "c": "ERP Manufacturing: fase produksi"
+    },
+    "kapasitas": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-manufacturing/",
+     "c": "ERP Manufacturing: kapasitas mesin, jadwal operator"
+    },
+    "shop_floor": {
+     "s": "addon",
+     "u": "https://zahirerp.com/id/zahir-manufacturing/",
+     "c": "ERP Manufacturing: progres per fase dan operator"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Barang konsinyasi masuk dan keluar",
+     "u": "https://zahiraccounting.com/id/harga/"
+    },
+    {
+     "n": "Amortisasi biaya dan pendapatan (akrual)",
+     "u": "https://zahiraccounting.com/id/harga/"
+    },
+    {
+     "n": "Permintaan pengeluaran dan alokasi uang muka",
+     "u": "https://zahiraccounting.com/id/harga/"
+    },
+    {
+     "n": "Pembongkaran barang (disassembly)",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/"
+    },
+    {
+     "n": "Analisis titik impas dan rasio keuangan",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/"
+    },
+    {
+     "n": "ERP kawasan berikat",
+     "u": "https://zahirerp.com/id/"
+    },
+    {
+     "n": "Daftar kemas persediaan",
+     "u": "https://zahiraccounting.com/id/harga/"
+    },
+    {
+     "n": "Laporan yang bisa diklik sampai transaksi",
+     "u": "https://zahiraccounting.com/id/produk/zahir-enterprise/"
+    },
+    {
+     "n": "Pengembangan produk",
+     "u": "https://zahirerp.com/id/"
+    },
+    {
+     "n": "Pilihan beli putus",
+     "u": "https://zahiraccounting.com/id/harga/"
+    },
+    {
+     "n": "Data mesin dan operator dengan jadwal shift",
+     "u": "https://zahirerp.com/id/zahir-manufacturing/"
+    }
+   ]
+  },
+  {
+   "nama": "Ukirama ERP",
+   "vendor": "Ukirama",
+   "situs": "https://ukirama.com/en",
+   "target": "Menengah: distribusi, manufaktur, kontraktor, F&B",
+   "harga": null,
+   "harga_url": null,
+   "halaman_dibaca": [
+    "https://ukirama.com/en",
+    "https://ukirama.com/fitur/inventory-management-software",
+    "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+    "https://ukirama.com/fitur/pembelian-dan-penjualan",
+    "https://ukirama.com/fitur/manufaktur",
+    "https://ukirama.com/fitur/manajemen-proyek",
+    "https://ukirama.com/en/ukirama-vs-accounting-software"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Buku besar dan jurnal otomatis"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Neraca, laba rugi, arus kas"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Umur 30 sampai di atas 120 hari"
+    },
+    "anggaran": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manajemen-proyek",
+     "c": "Anggaran proyek vs realisasi"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Garis lurus dan saldo menurun"
+    },
+    "pusat_biaya": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Laba rugi per cabang, gudang, proyek, pelanggan"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "PPN, PPh 23, ekspor berkas e-Faktur"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Dasbor siklus pesanan"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Otomatis; kirim sebagian atau lebih"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Uang muka bertingkat dan cicilan"
+    },
+    "retur_jual": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Retur dan pengembalian dana"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Diskon bertingkat dan per jumlah"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Permintaan pembelian"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Dokumen pesanan"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Pencatatan otomatis waktu nyata"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Terhubung ke hutang; pencocokan tidak disebut"
+    },
+    "landed_cost": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Ongkos kirim, bea masuk, asuransi"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Multi lokasi dan gudang"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Dengan pelacakan barang transit"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Impor lewat Excel, barcode, atau API"
+    },
+    "barcode": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Barcode berbeda per satuan"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Stok penyangga dan peringatan"
+    },
+    "multi_satuan": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Konversi satuan otomatis"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manufaktur",
+     "c": "Bill of Materials"
+    },
+    "perintah_kerja": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manufaktur",
+     "c": "SPK dan pesanan manufaktur"
+    },
+    "mrp": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manufaktur",
+     "c": "PPIC dan cek kecukupan bahan"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manufaktur",
+     "c": "Bahan, overhead, per batch"
+    },
+    "absensi": {
+     "s": "ya",
+     "u": "https://ukirama.com/en",
+     "c": "Sinkron ke laporan keuangan"
+    },
+    "payroll_id": {
+     "s": "ya",
+     "u": "https://ukirama.com/en",
+     "c": "Modul HR & Payroll; rincian tidak ada"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manajemen-proyek",
+     "c": "Dasbor tugas dan progres"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manajemen-proyek",
+     "c": "Laba rugi dan sisa anggaran per proyek"
+    },
+    "rab_termin": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manajemen-proyek",
+     "c": "Uang muka bertahap sesuai progres; RAB tidak disebut"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Penjualan, pembelian, stok"
+    },
+    "ekspor": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manajemen-proyek",
+     "c": "Excel, CSV, PDF"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/manajemen-proyek",
+     "c": "Bertingkat menurut nominal"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Pembatasan akses per pengguna"
+    },
+    "audit_trail": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Riwayat pembelian dan penjualan"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Laba rugi per cabang"
+    },
+    "api": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/inventory-management-software",
+     "c": "Hanya disebut untuk impor opname"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/keuangan-dan-akuntansi",
+     "c": "Notifikasi dan akses lewat ponsel"
+    },
+    "dokumen": {
+     "s": "ya",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan",
+     "c": "Lampiran gambar, audio, video"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Skema dropship, konsinyasi, ekspor-impor",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan"
+    },
+    {
+     "n": "Pindah uang muka antar pesanan",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan"
+    },
+    {
+     "n": "Nilai produk sampingan dihitung otomatis",
+     "u": "https://ukirama.com/fitur/manufaktur"
+    },
+    {
+     "n": "Barcode berbeda untuk tiap satuan dalam satu SKU",
+     "u": "https://ukirama.com/fitur/inventory-management-software"
+    },
+    {
+     "n": "HPP berubah mengikuti harga bahan",
+     "u": "https://ukirama.com/fitur/manufaktur"
+    },
+    {
+     "n": "Lampiran audio dan video pada dokumen",
+     "u": "https://ukirama.com/fitur/pembelian-dan-penjualan"
+    },
+    {
+     "n": "Penyesuaian harga jual saat HPP berubah",
+     "u": "https://ukirama.com/fitur/inventory-management-software"
+    },
+    {
+     "n": "Peringatan stok berlebih",
+     "u": "https://ukirama.com/fitur/inventory-management-software"
+    }
+   ]
+  },
+  {
+   "nama": "MASERP",
+   "vendor": "MAS Software",
+   "situs": "https://www.mas-software.com/software-akuntansi",
+   "target": "Menengah: distribusi dan manufaktur",
+   "harga": null,
+   "harga_url": null,
+   "halaman_dibaca": [
+    "https://www.mas-software.com/software-akuntansi",
+    "https://www.mas-software.com/daftar-fitur-maserp",
+    "https://www.mas-software.com/harga",
+    "https://www.mas-software.com/software-akuntansi/fitur",
+    "https://www.mas-software.com/software-distributor",
+    "https://www.mas-software.com/software-retail",
+    "https://www.mas-software.com/software-akuntansi/manufaktur"
+   ],
+   "fitur": {
+    "coa_jurnal": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/daftar-fitur-maserp",
+     "c": "Buku besar, penyesuaian, saldo awal"
+    },
+    "lap_keuangan": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "300+ laporan"
+    },
+    "multi_mata_uang": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Selisih kurs internal dan kurs pajak"
+    },
+    "kas_bank": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/daftar-fitur-maserp",
+     "c": "Modul kas dan bank"
+    },
+    "rekonsiliasi_bank": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Pencocokan dengan transaksi tercatat"
+    },
+    "piutang_hutang": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Umur piutang dan peringatan jatuh tempo"
+    },
+    "aset_tetap": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Penyusutan bulanan otomatis"
+    },
+    "pajak_id": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi",
+     "c": "Pajak disebut umum; e-Faktur tidak dirinci"
+    },
+    "surat_jalan": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/daftar-fitur-maserp",
+     "c": "Surat jalan"
+    },
+    "faktur": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Dari surat jalan, bisa sebagian"
+    },
+    "komisi": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/daftar-fitur-maserp",
+     "c": "Komisi penjualan"
+    },
+    "purchase_order": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "PO dan pelacakan tagihan per PO"
+    },
+    "faktur_beli": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/daftar-fitur-maserp",
+     "c": "Konversi PO menjadi faktur"
+    },
+    "multi_gudang": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Stok per gudang waktu nyata"
+    },
+    "lot_serial": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Nomor seri dan batch"
+    },
+    "bom": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi",
+     "c": "BOM untuk pesanan"
+    },
+    "biaya_produksi": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/manufaktur",
+     "c": "HPP sementara dan final dengan jurnal otomatis"
+    },
+    "proyek": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi",
+     "c": "Solusi kontraktor"
+    },
+    "biaya_proyek": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi",
+     "c": "Aktual vs anggaran, laba rugi per proyek"
+    },
+    "rab_termin": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi",
+     "c": "Anggaran awal proyek; termin tidak disebut"
+    },
+    "data_karyawan": {
+     "s": "addon",
+     "u": "https://www.mas-software.com/software-akuntansi",
+     "c": "HRIS lewat situs terpisah"
+    },
+    "dashboard": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Grafik dan dasbor"
+    },
+    "persetujuan": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Aturan persetujuan"
+    },
+    "hak_akses": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Hak akses pengguna"
+    },
+    "multi_cabang": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/harga",
+     "c": "Multi perusahaan"
+    },
+    "kolom_kustom": {
+     "s": "addon",
+     "u": "https://www.mas-software.com/harga",
+     "c": "Modul kustom paket Enterprise"
+    },
+    "ai": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/harga",
+     "c": "Tanya data sistem seperti penjualan dan stok"
+    },
+    "mobile": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur",
+     "c": "Akses web dari ponsel dan tablet"
+    },
+    "luring": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/harga",
+     "c": "On-premise lisensi seumur hidup atau cloud"
+    },
+    "sales_order": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Otomatis dari pesanan sampai faktur"
+    },
+    "permintaan_beli": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Purchase request"
+    },
+    "penerimaan": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Bukti terima barang"
+    },
+    "transfer_stok": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Antar cabang dan gudang"
+    },
+    "stok_opname": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Stok opname"
+    },
+    "reorder": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Hanya notifikasi stok hampir habis"
+    },
+    "pos": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-distributor",
+     "c": "Tunai, kartu, e-wallet"
+    },
+    "harga_bertingkat": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-retail",
+     "c": "Set harga berbeda per outlet"
+    },
+    "mrp": {
+     "s": "ya",
+     "u": "https://www.mas-software.com/software-akuntansi/manufaktur",
+     "c": "Kebutuhan bahan dan peringatan bahan kurang"
+    }
+   },
+   "fitur_khas": [
+    {
+     "n": "Perakitan dan pembongkaran barang",
+     "u": "https://www.mas-software.com/software-akuntansi"
+    },
+    {
+     "n": "Kurs pajak terpisah dari kurs internal",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur"
+    },
+    {
+     "n": "Live chat bantuan di dalam program",
+     "u": "https://www.mas-software.com/daftar-fitur-maserp"
+    },
+    {
+     "n": "Lisensi on-premise sekali bayar",
+     "u": "https://www.mas-software.com/harga"
+    },
+    {
+     "n": "Modul kustom sesuai konsultasi",
+     "u": "https://www.mas-software.com/software-akuntansi/fitur"
+    },
+    {
+     "n": "Sales canvassing: faktur langsung di lokasi",
+     "u": "https://www.mas-software.com/software-distributor"
+    },
+    {
+     "n": "HPP sementara dan HPP final",
+     "u": "https://www.mas-software.com/software-akuntansi/manufaktur"
+    }
+   ]
+  }
+ ],
+ "lainnya": [
+  {
+   "nama": "SystemEver Indonesia (pengembang Korea Selatan, kantor lokal)",
+   "u": "https://www.systemever.co.id/solutions/cloud-erp"
+  },
+  {
+   "nama": "RUN System",
+   "u": "https://runsystem.id/en/"
+  },
+  {
+   "nama": "Orlansoft ERP",
+   "u": "https://orlansoft.com/en/home/"
+  },
+  {
+   "nama": "Koneksi",
+   "u": "https://www.koneksi.co/blog/software-erp/"
+  },
+  {
+   "nama": "Prieds ERP",
+   "u": "https://www.koneksi.co/blog/software-erp/"
+  },
+  {
+   "nama": "RedERP",
+   "u": "https://www.mas-software.com/blog/software-erp-indonesia-terbaik"
+  },
+  {
+   "nama": "Kledo",
+   "u": "https://app.kledo.com/"
+  },
+  {
+   "nama": "SunFish",
+   "u": "https://www.hashmicro.com/id/sistem-erp"
+  },
+  {
+   "nama": "Krishand Software",
+   "u": "https://elioplus.com/markdown/profiles/channel-partners/223548/krishand-software"
+  }
+ ],
+ "gagal_dibaca": [
+  {
+   "url": "https://accurate.id/fitur/",
+   "sebab": "Galat server saat dibuka; dipakai halaman lain milik Accurate"
+  },
+  {
+   "url": "https://zahir.co.id/hr/",
+   "sebab": "robots.txt tidak dapat dibaca sehingga tidak dibuka; dipakai zahirerp.com/id/zahir-hr/"
+  }
+ ]
+}

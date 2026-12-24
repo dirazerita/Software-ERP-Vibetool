@@ -1,0 +1,52 @@
+{
+  "sebagian": {
+    "pajak_id": "PPN dan PPh dihitung, faktur diekspor ke XML Coretax. Mengirimnya ke DJP masih manual; berkasnya belum dicoba di Coretax asli",
+    "payment_gateway": "Midtrans dan Xendit sudah ditulis dan diuji dengan layanan tiruan, belum dengan akun asli",
+    "marketplace": "Impor berkas pesanan CSV. Belum tersambung langsung ke API Tokopedia, Shopee, dan lainnya",
+    "wa_email": "Email, WhatsApp (Fonnte atau Cloud API), dan kampanye sudah ditulis, belum dicoba dengan akun asli",
+    "portal_vendor": "Pemasok mengisi harga RFQ lewat tautan, belum ada akun vendor untuk melihat PO dan faktur",
+    "pelatihan": "Jadwal, peserta, dan nilai. Belum ada materi e-learning",
+    "absensi": "Absen dengan batas lokasi GPS dan shift. Belum ada selfie dan tarikan mesin sidik jari",
+    "mobile": "Bisa dipasang di layar utama ponsel sebagai aplikasi web (PWA). Belum ada aplikasi Android/iOS dan mode luring",
+    "ai": "Tanya data perusahaan dengan kunci API sendiri, ditambah pemeriksa transaksi janggal dan ramalan tanpa AI. Tanya data belum dicoba dengan kunci asli",
+    "dua_faktor": "Kode dari aplikasi autentikator sudah ada, SSO belum",
+    "tanda_tangan": "Tanda tangan gambar dengan sidik dokumen, waktu, dan IP. Bukan tanda tangan tersertifikasi PSrE dan belum ada e-Meterai",
+    "rekonsiliasi_bank": "Impor mutasi CSV dan pencocokan otomatis. Belum tersambung langsung ke bank",
+    "chat_internal": "Diskusi, lampiran, dan jejak per data. Belum ada obrolan umum antar pengguna"
+  },
+  "belum": {
+    "multi_bahasa": "Layar hanya berbahasa Indonesia"
+  },
+  "catatan": {
+    "konsolidasi": "Neraca dan laba rugi gabungan dengan eliminasi antar perusahaan",
+    "ecommerce": "Katalog, keranjang, dan pesan; belum ada hitung ongkir kurir otomatis",
+    "wms": "Tugas ambil, kemas, dan simpan ke rak",
+    "barcode": "Cetak label Code 128 dan pemindai USB/Bluetooth di kasir",
+    "payroll_id": "BPJS, PPh 21 TER, hitung ulang setahun, THR. Tarif bisa diubah di Pengaturan",
+    "luring": "Dipasang di server sendiri, VPS, atau hosting bersama",
+    "kolom_kustom": "Kolom tambahan per jenis data; belum ada pembuat layar",
+    "prediksi_stok": "Ramalan dari riwayat penjualan dengan tren",
+    "dua_faktor": "",
+    "bom": "Bertingkat, dengan versi dan subkontrak"
+  },
+  "belum_khas": [
+    "Aplikasi Android/iOS asli dan kasir yang tetap jalan tanpa internet",
+    "Sinkron langsung stok dan pesanan ke Tokopedia, Shopee, TikTok Shop, Lazada, Blibli",
+    "Kirim faktur pajak langsung ke Coretax lewat PJAP, dan e-Meterai",
+    "Mutasi bank langsung (open banking) dan pembayaran massal dari aplikasi",
+    "SSO (Google, Microsoft, SAML)",
+    "Pilihan bahasa selain Indonesia",
+    "Konfigurator produk (CPQ) dan jadwal produksi berkapasitas terbatas (APS) otomatis",
+    "IoT mesin, digital twin, RFID, dan timbangan",
+    "Agen AI yang mengerjakan tugas sendiri, seperti membaca faktur pemasok dari foto (OCR) atau membuat pesanan dari email",
+    "Kotak masuk omnichannel WhatsApp dan marketplace",
+    "Konsinyasi, dropship, dan pembongkaran barang sebagai alur khusus",
+    "Mode restoran: meja, dapur, dan pesan lewat QR",
+    "Beberapa standar akuntansi sekaligus dan pengakuan pendapatan PSAK 72 otomatis",
+    "Akuntansi emisi karbon dan K3 (EHS)",
+    "Optimasi rute kirim, perbandingan tarif kurir, dan pelacakan resi otomatis",
+    "Selfie absensi, deteksi GPS palsu, dan tarikan mesin sidik jari",
+    "Kawasan berikat (IT Inventory DJBC)",
+    "Studio tanpa kode untuk membuat layar dan modul baru"
+  ]
+}
