@@ -56,7 +56,7 @@ Data contohnya perusahaan kopi dengan transaksi enam bulan. Halaman tanpa login:
    * * * * * cd /lokasi/aplikasi && php artisan schedule:run >> /dev/null 2>&1
    ```
 
-   Cron ini mengirim email, WhatsApp, dan webhook, serta menjalankan transaksi berulang, penyusutan, dan pengingat harian.
+   Cron ini mengirim email, WhatsApp, dan webhook, menarik pesanan marketplace dan mutasi bank, serta menjalankan transaksi berulang, penyusutan, dan pengingat harian.
 
 Di hosting bersama seperti Hostinger, langkahnya sama lewat SSH dan menu Cron Jobs. Simpan cadangan database dan folder `storage/app` setiap hari, dan simpan `APP_KEY`: kunci itu dipakai untuk membuka data rahasia yang dienkripsi.
 
@@ -66,23 +66,31 @@ Memperbarui: `git pull`, `composer install --no-dev --optimize-autoloader`, `php
 
 | Modul | Isi |
 |---|---|
-| Akuntansi | Jurnal, buku besar, neraca, laba rugi, arus kas, kas/bank, giro, rekonsiliasi mutasi, aset, amortisasi, anggaran, pusat biaya, multi mata uang, tutup buku, konsolidasi, PPN, ekspor XML Coretax |
-| Penjualan & CRM | Prospek, kalender, kampanye, penawaran, pesanan, surat jalan, faktur, uang muka, retur, daftar harga, promo, limit kredit, komisi, langganan, toko online, impor pesanan marketplace |
-| Kasir | Shift, pindai barcode, bayar campuran, tahan transaksi, poin, struk |
-| Pembelian | Permintaan, RFQ dan perbandingan harga, pesanan, penerimaan, pencocokan tiga arah, retur, biaya masuk, penilaian pemasok |
+| Akuntansi | Jurnal, buku besar, neraca, laba rugi, arus kas, kas/bank, giro, rekonsiliasi dan mutasi bank otomatis, aset, amortisasi, anggaran, pusat biaya, multi mata uang, tutup buku, konsolidasi, PPN, bukti potong PPh, XML Coretax, e-Faktur lewat Klikpajak |
+| Penjualan & CRM | Prospek, kalender, kampanye, penawaran, pesanan, surat jalan, faktur, uang muka, retur, daftar harga, promo, limit kredit, komisi, langganan, toko online, sinkron Shopee, Tokopedia & Shop, dan Lazada |
+| Kasir | Shift, pindai barcode, bayar campuran, tahan transaksi, poin, struk, kasir luring |
+| Pembelian | Permintaan, RFQ dan perbandingan harga, pesanan, penerimaan, pencocokan tiga arah, retur, biaya masuk, penilaian dan portal pemasok |
 | Persediaan | Multi gudang dan rak, transfer, opname, lot, nomor seri, kedaluwarsa, FIFO/rata-rata, varian, paket, label barcode, tugas ambil/kemas/simpan, ramalan |
 | Manufaktur | BOM bertingkat, SPK, pusat kerja, MRP, kapasitas, lantai produksi, biaya, subkontrak, mutu, perawatan, perubahan rekayasa, OEE |
-| SDM & penggajian | Karyawan, absensi GPS, cuti, lembur, klaim, rekrutmen, penilaian, pelatihan, kasbon, gaji, BPJS, PPh 21 TER, THR, slip, ruang karyawan |
+| SDM & penggajian | Karyawan, absensi GPS, foto, dan mesin sidik jari, cuti, lembur, klaim, rekrutmen, penilaian, kursus online, kasbon, gaji, BPJS, PPh 21 TER, THR, slip, ruang karyawan |
 | Proyek & layanan | Tugas, Gantt, RAB, termin, retensi, timesheet, tiket dan SLA, servis lapangan, armada, sewa, kontrak, basis pengetahuan |
-| Platform | Multi perusahaan dan cabang, peran, persetujuan bertingkat, jejak audit, verifikasi dua langkah, kolom kustom, otomasi, laporan buatan sendiri, REST API, webhook, tanda tangan, portal pelanggan |
+| Platform | Multi perusahaan dan cabang, peran, persetujuan bertingkat, jejak audit, verifikasi dua langkah, SSO, bahasa Indonesia dan Inggris, obrolan, kolom kustom, otomasi, laporan buatan sendiri, REST API, webhook, tanda tangan, segel digital PDF, portal pelanggan |
+
+### Di ponsel dan tanpa internet
+
+- **Android:** aplikasi asli di folder [android](android/README.md), berisi kasir yang tetap jalan tanpa internet, absen, cuti, persetujuan, dan cek stok.
+- **iPhone, tablet, dan laptop:** buka `/kasir/index.html` sekali saat tersambung, lalu pasang ke layar utama. Kasirnya tetap bisa berjualan tanpa internet dan mengirim penjualannya saat tersambung lagi.
 
 Status tiap fitur dan perbandingannya dengan 23 ERP lain, lengkap dengan sumbernya, ada di [docs/riset/perbandingan-fitur.md](docs/riset/perbandingan-fitur.md).
 
 ## Perlu diketahui sebelum dipakai
 
-- **Belum dicoba dengan akun asli:** Midtrans, Xendit, WhatsApp (Fonnte dan Cloud API), pengiriman email, asisten AI, dan impor XML ke Coretax. Kodenya diuji dengan layanan tiruan.
+- **Belum dicoba dengan akun asli:** Midtrans, Xendit, WhatsApp, asisten AI, Shopee, Tokopedia & Shop, Lazada, Moota, Klikpajak, Mekari Sign, dan impor XML ke Coretax. Kodenya diuji dengan layanan tiruan. Kunci semuanya diisi di **Pengaturan > Perusahaan > Integrasi**.
+- **Moota** membaca mutasi dengan akses internet banking yang didaftarkan di layanan mereka. Pertimbangkan dulu, atau pakai impor CSV/MT940.
+- **SSO** diatur di `.env`; contohnya ada di `.env.example`. Hanya pengguna yang sudah ditambahkan pemilik yang bisa masuk.
+- **SQLite** cocok untuk mencoba. Bila tetap dipakai, buat cadangannya dengan `sqlite3 database/database.sqlite ".backup cadangan.sqlite"`, bukan menyalin berkasnya langsung.
 - **Tarif pajak dan BPJS** diisi dari aturan yang diketahui saat dibuat dan bisa diubah di Pengaturan. Minta akuntan memeriksanya sebelum gaji dan pajak pertama.
-- **Impor marketplace** membaca berkas CSV dan mengenali banyak nama kolom, tetapi belum dicoba dengan berkas unduhan asli dari tiap marketplace.
+- **Impor berkas marketplace** membaca berkas CSV dan mengenali banyak nama kolom, tetapi belum dicoba dengan berkas unduhan asli dari tiap marketplace.
 - **Asisten AI** memakai kunci API milik perusahaan sendiri dan mengirim ringkasan angka yang boleh dilihat penanya ke layanan Claude API. Model bawaannya mensyaratkan penyimpanan data 30 hari di penyedia; modelnya bisa diganti di Pengaturan.
 
 ## Untuk pengembang
@@ -94,4 +102,4 @@ php artisan test                 # tes dengan SQLite di memori
 npm install && npm run build     # setelah mengubah resources/css
 ```
 
-GitHub Actions menjalankan tes yang sama di SQLite, MySQL, dan PostgreSQL, lalu membuka layar utamanya di browser.
+GitHub Actions menjalankan tes yang sama di SQLite, MySQL, dan PostgreSQL, membuka layar utamanya di browser, menguji kasir luring di Chromium dan WebKit, menguji SSO dan email dengan Keycloak dan Mailpit, serta menguji aplikasi Android di emulator.

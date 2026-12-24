@@ -10,8 +10,8 @@ semua = lokal['produk'] + luar['produk']
 PENDEK = {'Microsoft Dynamics 365 Business Central': 'Business Central', 'Infor CloudSuite Industrial (SyteLine & Enterprise/LN)': 'Infor CSI/LN', 'SAP S/4HANA Cloud Public Edition': 'S/4HANA Public', 'Zahir (Accounting / ERP)': 'Zahir', 'Oracle NetSuite': 'NetSuite', 'Acumatica Cloud ERP': 'Acumatica', 'SAP Business One': 'SAP B1', 'Mekari Jurnal ERP': 'Mekari Jurnal', 'ScaleOcean Atlas': 'ScaleOcean'}
 nama = lambda p: PENDEK.get(p['nama'], p['nama'])
 sel = lambda t: str(t).replace('|', '/').replace('\n', ' ')
-ours = {k: 'belum' if k in st['belum'] else 'sebagian' if k in st['sebagian'] else 'jadi' for k in keys}
-TANDA = {'jadi': '✅', 'sebagian': '🟡', 'belum': '❌'}
+ours = {k: 'belum' if k in st['belum'] else 'menunggu' if k in st['menunggu'] else 'sebagian' if k in st['sebagian'] else 'jadi' for k in keys}
+TANDA = {'jadi': '✅', 'menunggu': '🔑', 'sebagian': '🟡', 'belum': '❌'}
 n = {s: sum(v == s for v in ours.values()) for s in TANDA}
 o = []
 w = o.append
@@ -22,11 +22,11 @@ w('- Tanda di kolom pesaing menaut ke halaman resmi tempat fiturnya disebut. **�
 w('- Kosong berarti **tidak ditemukan di halaman yang dibaca**, bukan berarti produknya pasti tidak punya.')
 w('- Halaman dibaca sebagai teks. Beberapa situs panjang terpotong dan beberapa tidak bisa dibuka; daftarnya ada di bagian akhir.')
 w('- Yang dibandingkan adalah ada atau tidaknya fitur, bukan kedalaman, kinerja, atau dukungannya. Produk seperti SAP, NetSuite, dan Odoo jauh lebih matang di banyak fitur yang sama-sama bertanda ada.')
-w(f'- Kolom **Kami** menilai aplikasi di repo ini: ✅ jadi ({n["jadi"]}), 🟡 sebagian ({n["sebagian"]}), ❌ belum ({n["belum"]}).\n')
+w(f'- Kolom **Kami** menilai aplikasi di repo ini: ✅ jadi ({n["jadi"]}), 🔑 jadi dan diuji dengan layanan tiruan, tetapi perlu akun resmi untuk dipakai dan diuji sungguhan ({n["menunggu"]}), 🟡 sebagian ({n["sebagian"]}), ❌ belum ({n["belum"]}).\n')
 w('## Ringkasan\n')
 w('| Produk | Asal | Fitur ditemukan | Sasaran | Harga di situsnya |\n|---|---|---:|---|---|')
 rows = sorted([(len([k for k in p['fitur'] if k in keys]), p, a) for a, d in (('Indonesia', lokal), ('Luar', luar)) for p in d['produk']], key=lambda r: -r[0])
-w(f'| **ERP Vibetool (repo ini)** | Indonesia | **{n["jadi"]} jadi + {n["sebagian"]} sebagian** | UMKM sampai menengah | Kode sendiri |')
+w(f'| **ERP Vibetool (repo ini)** | Indonesia | **{n["jadi"]} jadi + {n["menunggu"]} menunggu akun** | UMKM sampai menengah | Kode sendiri |')
 for c, p, a in rows:
     harga = sel(p.get('harga') or 'Tidak dicantumkan')
     w(f'| [{sel(p["nama"])}]({p["situs"]}) | {a} | {c} | {sel(p.get("target") or "")} | ' + (f'[{harga}]({p["harga_url"]})' if p.get('harga_url') else harga) + ' |')
@@ -47,7 +47,7 @@ for g, fs in tax.items():
                 c.append(f'[{"✓" if f["s"] == "ya" else "+"}]({f["u"]})' if f else '')
             w(f'| {sel(label)} | {TANDA[ours[k]]} | ' + ' | '.join(c) + ' |')
         w('')
-    notes = [(fs[k], st['sebagian'].get(k) or st['belum'].get(k) or st['catatan'].get(k)) for k in fs]
+    notes = [(fs[k], st['menunggu'].get(k) or st['sebagian'].get(k) or st['belum'].get(k) or st['catatan'].get(k)) for k in fs]
     notes = [x for x in notes if x[1]]
     if notes:
         w('Catatan tentang aplikasi ini:\n')

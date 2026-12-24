@@ -1,0 +1,8 @@
+{
+  "realm": "uji", "enabled": true, "sslRequired": "none",
+  "clients": [{ "clientId": "erp", "secret": "rahasia-uji", "enabled": true, "protocol": "openid-connect", "publicClient": false, "standardFlowEnabled": true, "redirectUris": ["http://127.0.0.1:8000/masuk/oidc/kembali"], "attributes": { "pkce.code.challenge.method": "S256" } }],
+  "users": [
+    { "username": "keuangan", "email": "keuangan@demo.test", "emailVerified": true, "enabled": true, "firstName": "Uji", "lastName": "Keuangan", "credentials": [{ "type": "password", "value": "sandi-uji", "temporary": false }] },
+    { "username": "orang", "email": "orang@luar.test", "emailVerified": true, "enabled": true, "firstName": "Orang", "lastName": "Luar", "credentials": [{ "type": "password", "value": "sandi-uji", "temporary": false }] }
+  ]
+}

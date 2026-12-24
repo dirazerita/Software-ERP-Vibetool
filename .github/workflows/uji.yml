@@ -46,6 +46,34 @@ jobs:
           if [ "${{ matrix.db }}" = pgsql ]; then echo -e "DB_CONNECTION=pgsql\nDB_HOST=127.0.0.1\nDB_PORT=5432\nDB_DATABASE=erp\nDB_USERNAME=postgres\nDB_PASSWORD=uji" >> "$GITHUB_ENV"; fi
       - run: php artisan test
 
+  luar:
+    name: SSO dan email sungguhan
+    runs-on: ubuntu-latest
+    services:
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite', coverage: none }
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: docker run -d --name keycloak -p 8080:8080 -v "$PWD/tests/luar/keycloak.json:/opt/keycloak/data/import/uji.json" quay.io/keycloak/keycloak:26.0 start-dev --import-realm
+      - run: composer install --no-interaction --prefer-dist --no-progress || (sleep 30 && composer install --no-interaction --no-progress)
+      - name: Pasang dengan data contoh
+        run: |
+          cp .env.example .env
+          sed -i 's/^MAIL_MAILER=.*/MAIL_MAILER=smtp/; s/^MAIL_PORT=.*/MAIL_PORT=1025/; s#^APP_URL=.*#APP_URL=http://127.0.0.1:8000#; s/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
+          printf 'ERP_DEMO=true\nSSO_OIDC_NAMA="akun kantor"\nSSO_OIDC_ISSUER=http://127.0.0.1:8080/realms/uji\nSSO_OIDC_ID=erp\nSSO_OIDC_SECRET=rahasia-uji\n' >> .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --seed --force
+          php artisan tinker --execute 'App\Support\Tenant::run(App\Models\Company::where("slug", "kopi-nusantara-jaya")->first(), fn () => App\Services\AutomationService::queue("email", "pelanggan@contoh.test", "Uji kirim", "Faktur Anda sudah siap."));'
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8080/realms/uji/.well-known/openid-configuration > /dev/null && break; sleep 2; done
+          PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload > server.log 2>&1 &
+          sleep 3
+      - run: node tests/luar/luar.mjs || (grep -m5 'ERROR:' storage/logs/laravel.log | cut -c1-600; docker logs keycloak | tail -30; tail -10 server.log; exit 1)
+
   layar:
     name: Foto layar
     runs-on: ubuntu-latest

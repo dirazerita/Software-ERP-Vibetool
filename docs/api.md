@@ -7,7 +7,7 @@ curl https://domain-anda/api/v1/produk?cari=kopi \
   -H "Authorization: Bearer erp_xxx" -H "Accept: application/json"
 ```
 
-Batasnya 120 permintaan per menit. Galat berbentuk `{"pesan": "..."}` atau, untuk isian yang salah, `{"message": "...", "errors": {...}}` dengan status 422.
+Isi header `Accept-Language: en` untuk pesan galat berbahasa Inggris. Batasnya 120 permintaan per menit. Galat berbentuk `{"pesan": "..."}` atau, untuk isian yang salah, `{"message": "...", "errors": {...}}` dengan status 422.
 
 ## Data
 
@@ -55,3 +55,26 @@ Isi alamat ini di dasbor payment gateway. Alamat lengkapnya tampil di **Pengatur
 
 - Midtrans: `/webhook/bayar/{slug}/midtrans`, diperiksa dengan `signature_key`.
 - Xendit: `/webhook/bayar/{slug}/xendit`, diperiksa dengan `x-callback-token`.
+
+## Aplikasi ponsel dan kasir luring
+
+Alamat di bawah `/ponsel` dipakai aplikasi Android dan `/kasir/index.html`. Masuknya memakai email dan kata sandi, bukan token dari Pengaturan.
+
+| Alamat | Isi |
+|---|---|
+| `POST /ponsel/masuk` | `email`, `sandi`, `perangkat`, dan `kode` bila akunnya memakai dua langkah (balasan 409 dengan `butuh_kode`) |
+| `POST /ponsel/pindah`, `POST /ponsel/keluar` | Ganti perusahaan, cabut token |
+| `GET /ponsel/beranda` | Angka utama dan pengumuman |
+| `GET /ponsel/persetujuan`, `POST /ponsel/persetujuan/{id}` | Daftar dan keputusan persetujuan |
+| `GET /ponsel/absen`, `POST /ponsel/absen`, `POST /ponsel/cuti` | Absen dengan lokasi dan foto, ajukan cuti |
+| `GET /ponsel/stok` | Cari stok per gudang |
+| `GET /ponsel/kasir`, `GET /ponsel/kasir/katalog` | Shift, pengaturan, dan katalog untuk disimpan di perangkat |
+| `POST /ponsel/kasir/buka`, `/hitung`, `/jual`, `/tutup` | Shift dan penjualan |
+
+`/ponsel/kasir/jual` memerlukan `ref` yang dibuat perangkat. Kiriman ulang dengan `ref` yang sama membalas struk yang sudah ada. Penjualan luring mengirim `luring: true` dan `waktu`, dan dicatat dengan harga saat barang dijual.
+
+## Pemberitahuan masuk lain
+
+- Moota: `/webhook/bank/{slug}`, diperiksa dengan header `Signature`.
+- Mekari: `/webhook/mekari/{token}`, lalu statusnya dibaca ulang dari Mekari.
+- Mesin absensi protokol ADMS: `/iclock/cdata`. Hanya nomor seri yang didaftarkan di **SDM > Mesin absensi** yang diterima.
