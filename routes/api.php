@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlatController;
 use App\Http\Controllers\ApiController;
 use App\Http\Controllers\PonselController;
 use App\Http\Middleware\ApiAuth;
@@ -23,6 +24,8 @@ Route::prefix('v1/ponsel')->middleware(['throttle:300,1,ponsel', ApiAuth::class]
     Route::post('kasir/hitung', 'hitung');
     Route::post('kasir/jual', 'jual');
 });
+
+Route::post('alat', AlatController::class)->middleware('throttle:alat');
 
 Route::prefix('v1')->middleware(['throttle:120,1,api', ApiAuth::class])->controller(ApiController::class)->group(function () {
     Route::get('stok', 'stock');

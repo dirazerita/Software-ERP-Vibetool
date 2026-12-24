@@ -2,24 +2,37 @@
 
 namespace Database\Seeders;
 
+use App\Models\Bom;
+use App\Models\Configurator;
 use App\Models\Consignment;
 use App\Models\CourierRate;
 use App\Models\DeliveryRoute;
 use App\Models\DiningTable;
 use App\Models\Disassembly;
 use App\Models\Document;
+use App\Models\IotDevice;
+use App\Models\IotReading;
 use App\Models\KitchenStation;
+use App\Models\Machine;
 use App\Models\ModifierGroup;
+use App\Models\Partner;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\RfidTag;
 use App\Models\TableBooking;
 use App\Models\Vehicle;
+use App\Models\Warehouse;
+use App\Models\WorkCenter;
+use App\Services\ConfiguratorService;
 use App\Services\ConsignmentService;
 use App\Services\CourierService;
 use App\Services\DisassemblyService;
+use App\Services\IotService;
+use App\Services\ProductionService;
 use App\Services\RestaurantService;
 use App\Services\RouteService;
 use App\Services\StockService;
+use App\Services\WeighService;
 use App\Support\Tenant;
 
 /** Contoh untuk restoran, konsinyasi, kiriman, dan fitur khusus lain. */
@@ -29,6 +42,53 @@ trait DemoPerluasan
     {
         $this->restoran();
         $this->perdagangan();
+        $this->pabrik();
+    }
+
+    protected function pabrik(): void
+    {
+        $roast = WorkCenter::where('code', 'SGR')->first();
+        $pack = WorkCenter::where('code', 'KMS')->first();
+        $gu = Warehouse::where('code', 'GU')->value('id');
+        foreach ([['KOP-GAYO200', 250, 4], ['KOP-TOR200', 180, 3], ['KOP-GAYO200', 400, 9]] as [$sku, $qty, $due]) {
+            if ($bom = isset($this->product[$sku]) ? Bom::where('product_id', $this->product[$sku]->id)->value('id') : null) {
+                ProductionService::create(['product_id' => $this->product[$sku]->id, 'bom_id' => $bom, 'qty' => $qty, 'planned_start' => now(), 'due_date' => now()->addDays($due), 'warehouse_id' => $gu]);
+            }
+        }
+        $box = Product::create(['sku' => 'HMP-KHUSUS', 'name' => 'Hampers kopi', 'type' => 'stok', 'unit_id' => $this->product['MNM-LATTE']->unit_id, 'sale_price' => 185000, 'is_manufactured' => true]);
+        $coffee = collect(['KOP-GAYO200', 'KOP-TOR200'])->map(fn ($s) => $this->product[$s] ?? null)->filter()->values();
+        $c = Configurator::create(['name' => 'Hampers kopi', 'product_id' => $box->id, 'base_price' => 85000, 'description' => 'Rancang isi hampers bersama pelanggan. Harga dan bahannya langsung terhitung.', 'price_formula' => 'harga_dasar + harga_pilihan + isi * 78000'] + ConfiguratorService::check([
+            'questions' => [['kode' => 'isi', 'tanya' => 'Isi kopi (bungkus)', 'jenis' => 'angka', 'min' => 1, 'maks' => 12, 'awal' => 3], ['kode' => 'kotak', 'tanya' => 'Kotak', 'jenis' => 'pilihan'], ['kode' => 'kartu', 'tanya' => 'Kartu ucapan', 'jenis' => 'ya']],
+            'options' => [['kode' => 'kotak', 'nama' => 'Karton', 'harga' => 0], ['kode' => 'kotak', 'nama' => 'Kayu', 'harga' => 65000], ['kode' => 'kartu', 'nama' => 'Kartu', 'harga' => 7500]],
+            'rules' => [['bila' => "kotak = 'karton' dan isi > 8", 'pesan' => 'Kotak karton paling banyak memuat 8 bungkus.']],
+            'price_formula' => 'harga_dasar + harga_pilihan + isi * 78000',
+            'components' => [['product_id' => $coffee[0]->id, 'jumlah' => 'isi', 'bila' => null]],
+            'operations' => [['nama' => 'Rangkai hampers', 'work_center_id' => $pack->id, 'menit' => '6 + isi * 1.5', 'bila' => null]],
+        ]));
+        ConfiguratorService::quote($c, ['isi' => 6, 'kotak' => 'Kayu', 'kartu' => true], 25, Partner::where('is_customer', true)->orderBy('id')->value('id'));
+
+        $machine = Machine::where('code', 'MSN-001')->value('id');
+        $oven = IotDevice::create(['code' => 'SNS-SGR', 'name' => 'Sensor roaster 15 kg', 'kind' => 'mesin', 'machine_id' => $machine, 'work_center_id' => $roast->id, 'limits' => [['ukuran' => 'suhu', 'min' => 150, 'maks' => 225, 'tindakan' => 'beri_tahu']]]);
+        for ($i = 24; $i > 0; $i--) {
+            foreach (['suhu' => 196 + 9 * sin($i / 2), 'getaran' => 2.1 + 0.3 * cos($i)] as $metric => $value) {
+                IotReading::create(['iot_device_id' => $oven->id, 'metric' => $metric, 'value' => round($value, 1), 'at' => now()->subMinutes($i * 5)]);
+            }
+        }
+        IotService::ingest($oven, ['data' => ['status' => 'jalan', 'suhu' => 204.5, 'getaran' => 2.2]]);
+        IotService::ingest($oven, ['data' => ['suhu' => 231.4]]);
+        IotDevice::create(['code' => 'SNS-GDG', 'name' => 'Suhu gudang bahan', 'kind' => 'sensor', 'warehouse_id' => $gu, 'limits' => [['ukuran' => 'suhu', 'min' => null, 'maks' => 30, 'tindakan' => 'beri_tahu']]]);
+        IotDevice::create(['code' => 'RFD-01', 'name' => 'Pembaca RFID gudang', 'kind' => 'rfid', 'mode' => 'hitung', 'warehouse_id' => $gu]);
+        $scale = IotDevice::create(['code' => 'TMB-01', 'name' => 'Timbangan gudang', 'kind' => 'timbangan', 'warehouse_id' => $gu]);
+        IotService::ingest($scale, ['baris' => 'ST,GS,+0024.60kg']);
+        foreach (range(1, 6) as $i) {
+            RfidTag::create(['epc' => sprintf('E28011700000020F6A8B%04X', $i), 'product_id' => $coffee[0]->id, 'qty' => 24, 'warehouse_id' => $gu]);
+        }
+        $green = Product::where('type', 'stok')->where('is_manufactured', false)->orderBy('id')->first();
+        $vendor = Partner::where('is_vendor', true)->orderBy('id')->value('id');
+        WeighService::once(['product_id' => $green->id, 'partner_id' => $vendor, 'iot_device_id' => $scale->id], 61.4, 1.2);
+        $truck = WeighService::first(['vehicle_plate' => 'D 8812 KH', 'driver' => 'Asep', 'product_id' => $green->id, 'partner_id' => $vendor], 6420);
+        WeighService::second($truck, 3180);
+        WeighService::first(['vehicle_plate' => 'B 9077 TX', 'driver' => 'Joko', 'product_id' => $green->id, 'partner_id' => $vendor], 7150);
     }
 
     protected function restoran(): void

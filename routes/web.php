@@ -24,7 +24,7 @@ Route::get('marketplace/{platform}/kembali', [MarketplaceController::class, 'kem
 Route::middleware('auth')->prefix('cetak')->controller(CetakController::class)->group(function () {
     Route::get('label', 'label')->name('cetak.label');
     Route::get('meja/{id?}', 'meja')->name('cetak.meja');
-    foreach (['dapur' => 'dapur', 'kiriman' => 'kiriman', 'dokumen' => 'dokumen', 'struk' => 'struk', 'kuitansi' => 'kuitansi', 'tanda-terima' => 'tandaTerima', 'stok' => 'stok', 'gudang' => 'gudang', 'spk' => 'spk', 'slip' => 'slip', 'slip-semua' => 'slipSemua', 'kontrak' => 'kontrak'] as $path => $method) {
+    foreach (['dapur' => 'dapur', 'timbang' => 'timbang', 'kiriman' => 'kiriman', 'dokumen' => 'dokumen', 'struk' => 'struk', 'kuitansi' => 'kuitansi', 'tanda-terima' => 'tandaTerima', 'stok' => 'stok', 'gudang' => 'gudang', 'spk' => 'spk', 'slip' => 'slip', 'slip-semua' => 'slipSemua', 'kontrak' => 'kontrak'] as $path => $method) {
         Route::get($path.'/{id}', $method)->name('cetak.'.$path);
     }
 });

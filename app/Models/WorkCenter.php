@@ -12,6 +12,8 @@ class WorkCenter extends BaseModel
         'overhead_per_hour' => 0,
         'efficiency' => 100,
         'is_active' => true,
+        'shift_start' => '08:00',
+        'slots' => 1,
     ];
 
     protected $casts = [
@@ -19,6 +21,7 @@ class WorkCenter extends BaseModel
         'cost_per_hour' => 'float',
         'overhead_per_hour' => 'float',
         'efficiency' => 'float',
+        'slots' => 'integer',
         'is_active' => 'boolean',
     ];
 }

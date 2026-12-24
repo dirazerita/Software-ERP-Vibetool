@@ -40,6 +40,7 @@ class ProductionOrderResource extends ErpResource
             F::num('qty_scrap', 'Gagal')->list(),
             F::date('planned_start', 'Mulai')->req()->default(fn () => now())->filter(),
             F::date('planned_end', 'Perkiraan selesai')->list(),
+            F::date('due_date', 'Tenggat')->help('Dipakai jadwal otomatis. Kosongkan untuk mengikuti tanggal pesanan.'),
             F::rel('warehouse_id', 'Gudang bahan', 'warehouse')->form()->default(fn () => StockService::defaultWarehouse()),
             F::rel('output_warehouse_id', 'Gudang hasil', 'outputWarehouse')->form()->default(fn () => StockService::defaultWarehouse()),
             F::select('priority', 'Prioritas', [1 => 'Mendesak', 2 => 'Tinggi', 3 => 'Normal', 4 => 'Rendah'])->default(3),

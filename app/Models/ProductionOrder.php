@@ -28,6 +28,7 @@ class ProductionOrder extends BaseModel
         'qty_scrap' => 'float',
         'planned_start' => 'date',
         'planned_end' => 'date',
+        'due_date' => 'date',
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
         'priority' => 'integer',

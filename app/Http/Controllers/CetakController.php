@@ -17,6 +17,7 @@ use App\Models\Product;
 use App\Models\ProductionOrder;
 use App\Models\Shipment;
 use App\Models\StockEntry;
+use App\Models\Weighing;
 use App\Services\DocumentService;
 use App\Services\PosService;
 use App\Support\Pdf;
@@ -115,6 +116,11 @@ class CetakController extends Controller
     public function kiriman(string $id)
     {
         return view('cetak.kiriman', ['s' => $this->open(Shipment::class, $id, 'penjualan')->load('document')]);
+    }
+
+    public function timbang(string $id)
+    {
+        return view('cetak.timbang', ['w' => $this->open(Weighing::class, $id, 'persediaan')->load('partner', 'product', 'document')]);
     }
 
     public function spk(string $id)

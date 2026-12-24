@@ -26,6 +26,8 @@ class WorkCenterResource extends ErpResource
             F::text('code', 'Kode')->req(),
             F::text('name', 'Nama')->req()->search(),
             F::num('hours_per_day', 'Jam per hari')->default(8)->req(),
+            F::text('shift_start', 'Jam mulai')->default('08:00')->req()->form()->tune(fn ($f) => $f->type('time')),
+            F::num('slots', 'Jumlah mesin')->default(1)->req()->help('Berapa pekerjaan yang bisa berjalan bersamaan.'),
             F::money('cost_per_hour', 'Upah per jam')->default(0),
             F::money('overhead_per_hour', 'Overhead per jam')->default(0),
             F::pct('efficiency', 'Efisiensi')->default(100),

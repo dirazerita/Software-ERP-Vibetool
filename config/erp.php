@@ -55,6 +55,8 @@ return [
         'employee_loans' => $n('PJM/{YYYY}/{####}'),
         'tickets' => $n('TKT/{YYYY}/{#####}'),
         'service_orders' => $n('SRV/{YYYY}/{MM}/{####}'),
+        'configurations' => $n('KFG/{YYYY}/{MM}/{####}'),
+        'weighings' => $n('TMB/{YYYY}/{MM}/{####}'),
         'dining_orders' => $n('MJ/{YYYY}{MM}/{#####}'),
         'consignments' => $n('KNS/{YYYY}/{MM}/{####}'),
         'disassemblies' => $n('BKR/{YYYY}/{MM}/{####}'),

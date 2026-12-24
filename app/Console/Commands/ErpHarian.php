@@ -9,6 +9,7 @@ use App\Models\Contract;
 use App\Models\Document;
 use App\Models\Role;
 use App\Services\AccountingService;
+use App\Services\IotService;
 use App\Services\MarketingService;
 use App\Services\ProductionService;
 use App\Support\Rp;
@@ -35,6 +36,7 @@ class ErpHarian extends Command
                     'amortisasi' => fn () => now()->day <= 5 ? AccountingService::amortize(now()->subMonthNoOverflow()->format('Y-m')) : 0,
                     'perawatan' => fn () => ProductionService::planMaintenance(),
                     'kampanye' => fn () => Campaign::where('status', 'draft')->whereNotNull('scheduled_at')->where('scheduled_at', '<=', now())->get()->sum(fn ($c) => MarketingService::send($c)),
+                    'bacaan alat lama dihapus' => fn () => IotService::prune(),
                     'pengingat' => fn () => $this->remind($company),
                 ] as $name => $work) {
                     try {
