@@ -1,0 +1,79 @@
+name: iPhone
+
+on:
+  push:
+    branches: ['**']
+    paths: ['ios/**', 'app/Http/Controllers/PonselController.php', 'app/Services/PosService.php', 'routes/api.php', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aplikasi:
+    name: Bangun dan uji di simulator iPhone
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Teks sama dengan Android
+        run: python3 ios/teks.py --periksa
+      - name: Versi Xcode dan simulator
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          xcodebuild -version
+          SIM=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices']
+          p=[(tuple(map(int,re.findall(r'\d+',k.split('iOS')[-1]))),x['udid'],x['name']) for k,v in d.items() if 'iOS' in k for x in v if re.fullmatch(r'iPhone 1[56]',x['name'])]
+          p.sort(); print(p[-1][1]); print(p[-1],file=sys.stderr)")
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM"
+      - name: Bangun untuk uji
+        run: xcodebuild build-for-testing -quiet -project ios/ERPVibetool.xcodeproj -scheme ERPVibetool -destination "id=$SIM" -derivedDataPath /tmp/bangun
+      - name: Uji hitungan dan antrean
+        run: xcodebuild test-without-building -project ios/ERPVibetool.xcodeproj -scheme ERPVibetool -destination "id=$SIM" -derivedDataPath /tmp/bangun -only-testing:ERPVibetoolTests | grep -E "error:|Test Case|Executed|\*\*" ; exit ${PIPESTATUS[0]}
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite', coverage: none }
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Server contoh
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          echo 'ERP_DEMO=true' >> .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --seed --force
+          PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --no-reload --host=127.0.0.1 > server.log 2>&1 &
+          nohup python3 ios/perantara.py > perantara.log 2>&1 &
+          sleep 5
+          curl -sf http://127.0.0.1:8001/up > /dev/null
+      - name: Uji di simulator
+        run: |
+          mkdir -p foto-ios
+          xcrun simctl status_bar "$SIM" override --time 09:41 --batteryState charged --batteryLevel 100 || true
+          TEST_RUNNER_FOLDER_FOTO="$PWD/foto-ios" xcodebuild test-without-building -project ios/ERPVibetool.xcodeproj -scheme ERPVibetool -destination "id=$SIM" -derivedDataPath /tmp/bangun -only-testing:ERPVibetoolUITests > uji.log 2>&1 || { grep -nE "error:|Test Case|Executed" uji.log | cut -c1-6000 | tail -60; tail -30 perantara.log; exit 1; }
+          grep -E "Test Case|Executed" uji.log
+          ls -la foto-ios
+      - name: Bangun versi rilis untuk iPhone (tanpa tanda tangan)
+        run: |
+          xcodebuild archive -quiet -project ios/ERPVibetool.xcodeproj -scheme ERPVibetool -destination 'generic/platform=iOS' -archivePath /tmp/erp.xcarchive CODE_SIGNING_ALLOWED=NO
+          du -sh /tmp/erp.xcarchive/Products/Applications/ERPVibetool.app
+          plutil -p /tmp/erp.xcarchive/Products/Applications/ERPVibetool.app/Info.plist | grep -E "BundleIdentifier|ShortVersion|MinimumOS|BGTask"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: aplikasi-iphone, path: "foto-ios\nuji.log\nserver.log\nperantara.log", retention-days: 30, if-no-files-found: ignore }
+      - name: Simpan foto
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[ios]')
+        run: |
+          for f in foto-ios/*.png; do sips -s format jpeg -s formatOptions 72 --resampleWidth 540 "$f" --out "docs/gambar/$(basename "${f%.png}").jpg" > /dev/null; done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/gambar
+          git commit -qm 'Perbarui foto aplikasi iPhone [skip ci]' || exit 0
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"

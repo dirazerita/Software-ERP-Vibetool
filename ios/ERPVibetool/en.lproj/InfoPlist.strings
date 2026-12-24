@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "To scan barcodes and take attendance photos.";
+"NSLocationWhenInUseUsageDescription" = "To record where you clock in and out.";

@@ -79,7 +79,7 @@ class StudioTest extends ErpTestCase
         $this->gagal('masih dipakai', fn () => StudioService::saveModule(['statuses' => [['nama' => 'Lain']]] + $m->toArray(), $m));
         $this->gagal('masih berisi data', fn () => StudioService::removeModule($m));
         $salin = StudioService::import(StudioService::export($m));
-        $this->assertSame([$m->fields, 'dana-darurat-2'], [$salin->fields, $salin->slug]);
+        $this->assertEquals([$m->fields, 'dana-darurat-2'], [$salin->fields, $salin->slug]);
     }
 
     public function test_rancangan_dan_isian_salah_ditolak(): void

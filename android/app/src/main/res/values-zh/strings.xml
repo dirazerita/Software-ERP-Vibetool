@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nama_aplikasi">ERP Vibetool</string>
-    <string name="masuk">进</string>
+    <string name="masuk">登录</string>
     <string name="alamat_server">服务器地址</string>
     <string name="contoh_server">erp.your-company.com</string>
     <string name="email">邮箱</string>
@@ -12,14 +12,14 @@
     <string name="absen">打卡</string>
     <string name="persetujuan">审批</string>
     <string name="stok">库存</string>
-    <string name="keluar">出</string>
+    <string name="keluar">退出登录</string>
     <string name="pindah">切换公司</string>
     <string name="versi_lengkap">打开完整版</string>
     <string name="menunggu_anda">%1$d 项待您审批</string>
     <string name="pengumuman">公告</string>
     <string name="luring">离线。显示的是最后保存的数据。</string>
     <string name="coba_lagi">重试</string>
-    <string name="kembali">已归还</string>
+    <string name="kembali">返回</string>
     <string name="tutup">关闭</string>
     <string name="batal">取消</string>
     <string name="kosong">暂无数据。</string>
@@ -42,7 +42,7 @@
     <string name="ajukan_cuti">申请休假</string>
     <string name="jenis">类型</string>
     <string name="mulai">开始</string>
-    <string name="sampai">到</string>
+    <string name="sampai">结束</string>
     <string name="kirim">发送</string>
     <string name="cuti_terkirim">%1$d 天的请假申请已提交。</string>
     <string name="riwayat">历史</string>

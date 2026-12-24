@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="1600" version="1.7">
+   <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
+      <BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="9A4C3C3E052D0AC0B00C5BD3" BuildableName="ERPVibetool.app" BlueprintName="ERPVibetool" ReferencedContainer="container:ERPVibetool.xcodeproj"/></BuildActionEntry></BuildActionEntries>
+   </BuildAction>
+   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+      <Testables>
+         <TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A9D6F31BEF2829AE5C0CCEE7" BuildableName="ERPVibetoolTests.xctest" BlueprintName="ERPVibetoolTests" ReferencedContainer="container:ERPVibetool.xcodeproj"/></TestableReference>
+         <TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="2326997809B5B1B6D15D36BF" BuildableName="ERPVibetoolUITests.xctest" BlueprintName="ERPVibetoolUITests" ReferencedContainer="container:ERPVibetool.xcodeproj"/></TestableReference>
+      </Testables>
+   </TestAction>
+   <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="9A4C3C3E052D0AC0B00C5BD3" BuildableName="ERPVibetool.app" BlueprintName="ERPVibetool" ReferencedContainer="container:ERPVibetool.xcodeproj"/></BuildableProductRunnable></LaunchAction>
+   <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" savedToolIdentifier="" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="9A4C3C3E052D0AC0B00C5BD3" BuildableName="ERPVibetool.app" BlueprintName="ERPVibetool" ReferencedContainer="container:ERPVibetool.xcodeproj"/></BuildableProductRunnable></ProfileAction>
+   <AnalyzeAction buildConfiguration="Debug"/>
+   <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
+</Scheme>

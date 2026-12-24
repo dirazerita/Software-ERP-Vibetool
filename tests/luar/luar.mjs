@@ -3,6 +3,9 @@ import { strict as assert } from 'node:assert';
 
 const erp = 'http://127.0.0.1:8000', surat = 'http://127.0.0.1:8025';
 
+// Server pengembangan PHP kadang menutup sambungan yang dipakai ulang; permintaan itu belum sampai, jadi aman dicoba sekali lagi.
+const ambil = (url, opsi) => fetch(url, opsi).catch((e) => { if (e.cause?.code !== 'UND_ERR_SOCKET') throw e; return fetch(url, opsi); });
+
 // Peramban kecil: menyimpan kuki per alamat dan mengikuti pengalihan.
 function peramban() {
     const kuki = {};
@@ -10,7 +13,7 @@ function peramban() {
         for (let i = 0; i < 12; i++) {
             const asal = new URL(url).origin;
             kuki[asal] ??= {};
-            const r = await fetch(url, { ...opsi, redirect: 'manual', headers: { ...opsi.headers, Cookie: Object.entries(kuki[asal]).map(([k, v]) => `${k}=${v}`).join('; ') } });
+            const r = await ambil(url, { ...opsi, redirect: 'manual', headers: { ...opsi.headers, Cookie: Object.entries(kuki[asal]).map(([k, v]) => `${k}=${v}`).join('; ') } });
             for (const c of r.headers.getSetCookie()) { const [k, ...v] = c.split(';')[0].split('='); kuki[asal][k] = v.join('='); }
             if (r.status < 300 || r.status >= 400) return { url, status: r.status, teks: await r.text() };
             url = new URL(r.headers.get('location'), url).href;

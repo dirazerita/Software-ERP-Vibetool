@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nama_aplikasi">ERP Vibetool</string>
-    <string name="masuk">Masuk</string>
+    <string name="masuk">Log masuk</string>
     <string name="alamat_server">Alamat pelayan</string>
     <string name="contoh_server">erp.syarikat-anda.com</string>
     <string name="email">E-mel</string>
@@ -12,14 +12,14 @@
     <string name="absen">Kehadiran</string>
     <string name="persetujuan">Kelulusan</string>
     <string name="stok">Stok</string>
-    <string name="keluar">Keluar</string>
+    <string name="keluar">Log keluar</string>
     <string name="pindah">Tukar syarikat</string>
     <string name="versi_lengkap">Buka versi penuh</string>
     <string name="menunggu_anda">%1$d menunggu kelulusan anda</string>
     <string name="pengumuman">Pengumuman</string>
     <string name="luring">Luar talian. Yang dipaparkan ialah data terakhir.</string>
     <string name="coba_lagi">Cuba lagi</string>
-    <string name="kembali">Dipulangkan</string>
+    <string name="kembali">Kembali</string>
     <string name="tutup">Tutup</string>
     <string name="batal">Batal</string>
     <string name="kosong">Belum ada data.</string>
