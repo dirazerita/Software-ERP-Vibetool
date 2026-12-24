@@ -5,8 +5,13 @@ namespace App\Erp\Pages;
 use App\Erp\Act;
 use App\Erp\Exporter;
 use App\Erp\F;
+use App\Models\CustomField;
+use App\Models\Document;
+use App\Models\Location;
+use App\Models\Product;
 use App\Services\ApprovalService;
 use App\Support\Rp;
+use Carbon\Carbon;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
@@ -50,7 +55,7 @@ abstract class ViewPage extends ViewRecord
             }
             $out[] = ['label' => $f->label, 'nilai' => $this->show($f, $value), 'lebar' => $f->type === 'area'];
         }
-        foreach (\App\Models\CustomField::where('entity', $this->record->getTable())->get() as $f) {
+        foreach (CustomField::where('entity', $this->record->getTable())->get() as $f) {
             $value = $this->record->custom[$f->key] ?? null;
             $value !== null && $value !== '' && $out[] = ['label' => $f->label, 'nilai' => is_bool($value) ? ($value ? 'Ya' : 'Tidak') : (string) $value, 'lebar' => false];
         }
@@ -64,8 +69,8 @@ abstract class ViewPage extends ViewRecord
             $f->type === 'money' => Rp::f($value, $this->record->currency ?? 'IDR'),
             $f->type === 'num' => Rp::n($value, 4),
             $f->type === 'pct' => Rp::n($value).'%',
-            $f->type === 'date' => \Carbon\Carbon::parse($value)->format('d/m/Y'),
-            $f->type === 'datetime' => \Carbon\Carbon::parse($value)->format('d/m/Y H:i'),
+            $f->type === 'date' => Carbon::parse($value)->format('d/m/Y'),
+            $f->type === 'datetime' => Carbon::parse($value)->format('d/m/Y H:i'),
             default => (string) $value,
         };
     }
@@ -99,9 +104,9 @@ abstract class ViewPage extends ViewRecord
     protected function lookup(string $key, mixed $id): string
     {
         return match ($key) {
-            'location_id', 'to_location_id' => \App\Models\Location::find($id)?->code ?? '',
-            'document_id' => \App\Models\Document::find($id)?->number ?? '',
-            'product_id', 'pengganti_id' => \App\Models\Product::find($id)?->name ?? '',
+            'location_id', 'to_location_id' => Location::find($id)?->code ?? '',
+            'document_id' => Document::find($id)?->number ?? '',
+            'product_id', 'pengganti_id' => Product::find($id)?->name ?? '',
             default => (string) $id,
         };
     }

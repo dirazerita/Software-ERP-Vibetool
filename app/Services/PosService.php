@@ -10,10 +10,11 @@ use App\Models\PosRegister;
 use App\Models\PosSession;
 use App\Models\Product;
 use App\Models\ProductUnit;
-use App\Models\Promotion;
 use App\Support\Perm;
+use App\Support\Rp;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /** Kasir: shift, pencarian barang, hitungan promo, dan pembayaran campuran. */
 class PosService
@@ -82,7 +83,7 @@ class PosService
                 return ['persis' => true, 'barang' => [static::item($exact, $unit)]];
             }
         }
-        $rows = $base()->when($text !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%$text%")->orWhere('sku', 'like', "%$text%")))->when($category, fn ($q) => $q->where('category_id', $category))->orderBy('name')->limit(60)->get();
+        $rows = $base()->when($text !== '', fn ($q) => $q->where(fn ($q) => $q->whereLike('name', "%$text%")->orWhereLike('sku', "%$text%")))->when($category, fn ($q) => $q->where('category_id', $category))->orderBy('name')->limit(60)->get();
 
         return ['persis' => false, 'barang' => $rows->map(fn ($p) => static::item($p))->all()];
     }
@@ -92,7 +93,7 @@ class PosService
         $unitId = $unit->unit_id ?? $p->unit_id;
 
         return ['id' => $p->id, 'sku' => $p->sku, 'nama' => $p->name, 'satuan' => $unitId, 'nama_satuan' => ($unit->unit ?? $p->unit)?->name, 'harga' => $unit && $unit->price ? (float) $unit->price : $p->sale_price * ($unit->factor ?? 1),
-            'stok' => $p->type === 'stok' ? (float) $p->qty_on_hand : null, 'gambar' => $p->image ? \Illuminate\Support\Facades\Storage::disk('public')->url($p->image) : null, 'lacak' => $p->tracking];
+            'stok' => $p->type === 'stok' ? (float) $p->qty_on_hand : null, 'gambar' => $p->image ? Storage::disk('public')->url($p->image) : null, 'lacak' => $p->tracking];
     }
 
     /** Baris keranjang dari layar hanya dipercaya untuk barang, jumlah, satuan, diskon, dan lot. Harga selalu dari server. */
@@ -200,7 +201,7 @@ class PosService
                 $rows[] = ['cara' => self::METHODS[$way], 'jumlah' => $amount];
             }
             if ($due > 0.01 && ! $credit) {
-                throw new BizException('Uang yang diterima masih kurang '.\App\Support\Rp::f($due).'.');
+                throw new BizException('Uang yang diterima masih kurang '.Rp::f($due).'.');
             }
             $session->update(['expected_cash' => static::summary($session)['laci']]);
 

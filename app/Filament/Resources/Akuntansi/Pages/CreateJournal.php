@@ -3,8 +3,9 @@
 namespace App\Filament\Resources\Akuntansi\Pages;
 
 use App\Erp\Pages\CreatePage;
+use App\Filament\Resources\Akuntansi\JournalResource;
 
 class CreateJournal extends CreatePage
 {
-    protected static string $resource = \App\Filament\Resources\Akuntansi\JournalResource::class;
+    protected static string $resource = JournalResource::class;
 }

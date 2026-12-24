@@ -2,16 +2,19 @@
 
 namespace App\Erp;
 
+use App\Models\Branch;
 use App\Models\Document;
 use App\Models\DocumentLine;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\Tax;
 use App\Models\Unit;
+use App\Services\CoretaxService;
 use App\Services\DocumentService;
 use App\Services\PriceService;
 use App\Services\StockService;
 use App\Support\Rp;
+use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -109,7 +112,7 @@ abstract class DocumentResource extends ErpResource
                     $set('currency', $p->currency);
                     $set('rate', PriceService::rate($p->currency, $get('date')));
                     $sell && $p->salesperson_id && $set('salesperson_id', $p->salesperson_id);
-                    in_array(static::$type, ['faktur_jual', 'faktur_beli'], true) && $set('due_date', \Carbon\Carbon::parse($get('date') ?: now())->addDays((int) $p->term_days)->format('Y-m-d'));
+                    in_array(static::$type, ['faktur_jual', 'faktur_beli'], true) && $set('due_date', Carbon::parse($get('date') ?: now())->addDays((int) $p->term_days)->format('Y-m-d'));
                 })
                 ->createOptionForm([TextInput::make('name')->label('Nama')->required(), TextInput::make('phone')->label('Telepon'), TextInput::make('email')->label('Email')->email(), Textarea::make('address')->label('Alamat')])
                 ->createOptionUsing(fn (array $data) => Partner::create($data + ['is_customer' => $sell, 'is_vendor' => ! $sell, 'whatsapp' => $data['phone'] ?? null])->id),
@@ -126,7 +129,7 @@ abstract class DocumentResource extends ErpResource
             Select::make('currency')->label('Mata uang')->options(fn () => PriceService::currencyOptions())->default('IDR')->live()->visible($priced)
                 ->afterStateUpdated(fn ($state, Set $set, Get $get) => $set('rate', PriceService::rate($state ?? 'IDR', $get('date')))),
             TextInput::make('rate')->label('Kurs')->numeric()->default(1)->visible(fn (Get $get) => $priced && ($get('currency') ?? 'IDR') !== 'IDR'),
-            Select::make('branch_id')->label('Cabang')->relationship('branch', 'name')->default(fn () => \App\Models\Branch::orderBy('id')->value('id')),
+            Select::make('branch_id')->label('Cabang')->relationship('branch', 'name')->default(fn () => Branch::orderBy('id')->value('id')),
             Select::make('project_id')->label('Proyek')->relationship('project', 'name')->searchable()->preload(),
             Select::make('cost_center_id')->label('Pusat biaya')->relationship('costCenter', 'name')->visible(! $sell),
             TextInput::make('tax_number')->label('Nomor faktur pajak')->visible(in_array(static::$type, ['faktur_jual', 'faktur_beli', 'retur_jual', 'retur_beli'], true)),
@@ -219,7 +222,7 @@ abstract class DocumentResource extends ErpResource
     protected static function productOptions(string $search = ''): array
     {
         return Product::where('is_active', true)->where(static::sell() ? 'is_sold' : 'is_purchased', true)
-            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%$search%")->orWhere('sku', 'like', "%$search%")->orWhere('barcode', $search)))
+            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->whereLike('name', "%$search%")->orWhereLike('sku', "%$search%")->orWhere('barcode', $search)))
             ->orderBy('name')->limit(50)->get()->mapWithKeys(fn ($p) => [$p->id => $p->sku.' · '.$p->name])->all();
     }
 
@@ -268,7 +271,7 @@ abstract class DocumentResource extends ErpResource
         $bulk = [];
         if (static::$type === 'faktur_jual') {
             $bulk[] = Act::bulk('coretax', 'Ekspor XML Coretax', 'heroicon-m-document-arrow-down', function ($records) {
-                $xml = \App\Services\CoretaxService::invoices($records->whereIn('status', ['terbuka', 'selesai'])->values());
+                $xml = CoretaxService::invoices($records->whereIn('status', ['terbuka', 'selesai'])->values());
 
                 return response()->streamDownload(fn () => print ($xml), 'faktur-keluaran-'.now()->format('Ymd-His').'.xml', ['Content-Type' => 'application/xml']);
             });

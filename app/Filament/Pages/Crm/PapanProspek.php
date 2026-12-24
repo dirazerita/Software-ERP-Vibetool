@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Crm;
 
 use App\Erp\ErpPage;
+use App\Filament\Resources\Crm\LeadResource;
 use App\Models\Lead;
 use App\Models\LeadStage;
 use App\Support\Perm;
@@ -34,7 +35,7 @@ class PapanProspek extends ErpPage
     protected function getViewData(): array
     {
         $leads = Lead::with('user')->where(fn ($q) => $q->whereNull('closed_at')->orWhere('closed_at', '>=', now()->subDays(30)))->orderByDesc('id')->limit(500)->get()->groupBy('lead_stage_id');
-        $r = \App\Filament\Resources\Crm\LeadResource::class;
+        $r = LeadResource::class;
 
         return ['baru' => $r::getUrl('create'), 'kolom' => LeadStage::orderBy('position')->get()->map(fn ($s) => [
             'id' => $s->id, 'nama' => $s->name, 'warna' => $s->color, 'info' => Rp::short(($leads[$s->id] ?? collect())->sum('expected_revenue')),

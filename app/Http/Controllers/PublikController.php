@@ -23,8 +23,10 @@ use App\Services\PurchaseService;
 use App\Services\StockService;
 use App\Support\Tenant;
 use Closure;
+use Filament\Notifications\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Response;
 
 /** Halaman tanpa login: dibuka lewat tautan bertoken atau alamat perusahaan. */
 class PublikController extends Controller
@@ -56,7 +58,7 @@ class PublikController extends Controller
             return back()->withInput()->with('galat', $e->getMessage());
         }
 
-        return $result instanceof \Symfony\Component\HttpFoundation\Response ? $result : back()->with('ok', $ok);
+        return $result instanceof Response ? $result : back()->with('ok', $ok);
     }
 
     public function portal(string $token)
@@ -118,7 +120,7 @@ class PublikController extends Controller
                 // Persetujuan pelanggan menyiapkan draf pesanan; petugas yang mengonfirmasinya.
                 $data['jawaban'] === 'terima' ? DocumentService::convert($doc, 'pesanan_jual') : $doc->update(['status' => 'ditolak']);
                 if ($doc->user) {
-                    \Filament\Notifications\Notification::make()->title('Penawaran '.$doc->number.' '.($data['jawaban'] === 'terima' ? 'disetujui' : 'ditolak').' pelanggan')->body($data['nama'])->sendToDatabase($doc->user);
+                    Notification::make()->title('Penawaran '.$doc->number.' '.($data['jawaban'] === 'terima' ? 'disetujui' : 'ditolak').' pelanggan')->body($data['nama'])->sendToDatabase($doc->user);
                 }
             });
         }, $data['jawaban'] === 'terima' ? 'Terima kasih. Pesanan Anda sedang kami siapkan.' : 'Terima kasih atas jawaban Anda.');
@@ -158,7 +160,7 @@ class PublikController extends Controller
         $c = $this->company($slug);
         $q = mb_substr((string) $request->query('cari'), 0, 100);
 
-        return view('publik.bantuan', ['c' => $c, 'cari' => $q, 'artikel' => KbArticle::where('is_public', true)->when($q, fn ($x) => $x->where(fn ($x) => $x->where('title', 'like', "%$q%")->orWhere('body', 'like', "%$q%")))->orderBy('category')->orderBy('title')->limit(100)->get()]);
+        return view('publik.bantuan', ['c' => $c, 'cari' => $q, 'artikel' => KbArticle::where('is_public', true)->when($q, fn ($x) => $x->where(fn ($x) => $x->whereLike('title', "%$q%")->orWhereLike('body', "%$q%")))->orderBy('category')->orderBy('title')->limit(100)->get()]);
     }
 
     public function artikel(string $slug, string $artikel)
@@ -250,7 +252,7 @@ class PublikController extends Controller
         $cat = (int) $request->query('kategori');
 
         return view('publik.toko', ['c' => $c, 'cari' => $q, 'kat' => $cat, 'kategori' => ProductCategory::whereIn('id', $this->goods()->select('category_id'))->orderBy('name')->pluck('name', 'id'),
-            'barang' => $this->goods()->when($q, fn ($x) => $x->where('name', 'like', "%$q%"))->when($cat, fn ($x) => $x->where('category_id', $cat))->orderBy('name')->paginate(24)->withQueryString(), 'isi' => array_sum(session('keranjang.'.$c->id, []))]);
+            'barang' => $this->goods()->when($q, fn ($x) => $x->whereLike('name', "%$q%"))->when($cat, fn ($x) => $x->where('category_id', $cat))->orderBy('name')->paginate(24)->withQueryString(), 'isi' => array_sum(session('keranjang.'.$c->id, []))]);
     }
 
     public function keranjang(string $slug)

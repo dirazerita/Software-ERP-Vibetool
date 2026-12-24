@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Akuntansi;
 
 use App\Erp\ErpResource;
 use App\Erp\F;
+use App\Filament\Pages\Akuntansi\BukuBesar;
 use App\Models\Account;
 use App\Services\Ledger;
 use Filament\Actions\Action;
@@ -48,7 +49,7 @@ class AccountResource extends ErpResource
 
     public static function rowActions(): array
     {
-        return [Action::make('buku')->label('Buku besar')->icon('heroicon-m-book-open')->visible(fn (Account $record) => ! $record->is_group)->url(fn (Account $record) => \App\Filament\Pages\Akuntansi\BukuBesar::getUrl(['akun' => $record->id]))];
+        return [Action::make('buku')->label('Buku besar')->icon('heroicon-m-book-open')->visible(fn (Account $record) => ! $record->is_group)->url(fn (Account $record) => BukuBesar::getUrl(['akun' => $record->id]))];
     }
 
     public static function getPages(): array

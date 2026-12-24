@@ -20,6 +20,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
@@ -84,7 +85,7 @@ class JournalResource extends ErpResource
                     Select::make('project_id')->options(fn () => Project::pluck('name', 'id')),
                     TextInput::make('description')->maxLength(200),
                 ]),
-            \Filament\Schemas\Components\Text::make(function (Get $get) {
+            Text::make(function (Get $get) {
                 $d = collect($get('baris'))->sum(fn ($b) => (float) ($b['debit'] ?? 0));
                 $c = collect($get('baris'))->sum(fn ($b) => (float) ($b['credit'] ?? 0));
 

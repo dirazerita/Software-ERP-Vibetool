@@ -3,8 +3,9 @@
 namespace App\Filament\Resources\Persediaan\Pages;
 
 use App\Erp\Pages\ListPage;
+use App\Filament\Resources\Persediaan\ProductResource;
 
 class ListProduct extends ListPage
 {
-    protected static string $resource = \App\Filament\Resources\Persediaan\ProductResource::class;
+    protected static string $resource = ProductResource::class;
 }

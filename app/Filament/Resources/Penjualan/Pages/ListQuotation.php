@@ -3,8 +3,9 @@
 namespace App\Filament\Resources\Penjualan\Pages;
 
 use App\Erp\Pages\ListPage;
+use App\Filament\Resources\Penjualan\QuotationResource;
 
 class ListQuotation extends ListPage
 {
-    protected static string $resource = \App\Filament\Resources\Penjualan\QuotationResource::class;
+    protected static string $resource = QuotationResource::class;
 }

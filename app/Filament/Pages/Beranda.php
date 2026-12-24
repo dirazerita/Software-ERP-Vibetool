@@ -4,9 +4,14 @@ namespace App\Filament\Pages;
 
 use App\Erp\DocumentResource;
 use App\Erp\Modules;
+use App\Filament\Resources\Dokumen\ContractResource;
+use App\Filament\Resources\Layanan\VehicleResource;
+use App\Filament\Resources\Sdm\EmployeeResource;
+use App\Models\Account;
 use App\Models\Activity;
 use App\Models\Announcement;
 use App\Models\Approval;
+use App\Models\Attendance;
 use App\Models\Contract;
 use App\Models\Document;
 use App\Models\Employee;
@@ -79,7 +84,7 @@ class Beranda extends Page
         if (Perm::can('akuntansi')) {
             $due = fn ($type) => Document::where('type', $type)->where('status', 'terbuka');
             $sum = fn ($q) => (float) $q->sum(DB::raw('(total - paid) * rate'));
-            $out[] = ['Saldo kas dan bank', Rp::short(Ledger::balance(\App\Models\Account::whereIn('subtype', ['kas', 'bank'])->pluck('id')->all(), $today)), 'Per hari ini', Akuntansi\PrakiraanKas::getUrl()];
+            $out[] = ['Saldo kas dan bank', Rp::short(Ledger::balance(Account::whereIn('subtype', ['kas', 'bank'])->pluck('id')->all(), $today)), 'Per hari ini', Akuntansi\PrakiraanKas::getUrl()];
             $out[] = ['Piutang', Rp::short($sum($due('faktur_jual'))), Rp::short($sum($due('faktur_jual')->where('due_date', '<', $today))).' lewat jatuh tempo', Akuntansi\UmurPiutang::getUrl()];
             $out[] = ['Hutang', Rp::short($sum($due('faktur_beli'))), Rp::short($sum($due('faktur_beli')->where('due_date', '<=', now()->addDays(7)->format('Y-m-d')))).' jatuh tempo 7 hari', Akuntansi\UmurPiutang::getUrl(['pilihan' => 'faktur_beli'])];
             $out[] = ['Laba bulan ini', Rp::short(FinancialReports::income($month, $today)['laba_bersih']), 'Sebelum jurnal penyesuaian', Akuntansi\LabaRugi::getUrl()];
@@ -94,7 +99,7 @@ class Beranda extends Page
             $out[] = ['Tiket terbuka', (string) Ticket::whereNull('resolved_at')->count(), Ticket::whereNull('resolved_at')->where('sla_due_at', '<', now())->count().' lewat batas waktu', Layanan\KinerjaTiket::getUrl()];
         }
         if (Perm::can('sdm')) {
-            $out[] = ['Karyawan aktif', (string) Employee::where('status', 'aktif')->count(), \App\Models\Attendance::where('date', $today)->whereNotNull('check_in')->count().' sudah absen hari ini', Sdm\RekapAbsensi::getUrl()];
+            $out[] = ['Karyawan aktif', (string) Employee::where('status', 'aktif')->count(), Attendance::where('date', $today)->whereNotNull('check_in')->count().' sudah absen hari ini', Sdm\RekapAbsensi::getUrl()];
         }
 
         return $out;
@@ -136,18 +141,18 @@ class Beranda extends Page
         }
         if (Perm::can('dokumen')) {
             foreach (Contract::whereIn('status', ['aktif'])->whereNotNull('ends_at')->where('ends_at', '<=', $soon)->orderBy('ends_at')->limit(3)->get() as $c) {
-                $add('awas', 'Kontrak '.$c->title.' berakhir', $c->ends_at->format('d/m/Y'), \App\Filament\Resources\Dokumen\ContractResource::getUrl('index'));
+                $add('awas', 'Kontrak '.$c->title.' berakhir', $c->ends_at->format('d/m/Y'), ContractResource::getUrl('index'));
             }
         }
         if (Perm::can('sdm')) {
             foreach (Employee::where('status', 'aktif')->whereNotNull('contract_ends_at')->where('contract_ends_at', '<=', $soon)->orderBy('contract_ends_at')->limit(3)->get() as $e) {
-                $add('awas', 'Kontrak kerja '.$e->name.' berakhir', $e->contract_ends_at->format('d/m/Y'), \App\Filament\Resources\Sdm\EmployeeResource::getUrl('view', ['record' => $e]));
+                $add('awas', 'Kontrak kerja '.$e->name.' berakhir', $e->contract_ends_at->format('d/m/Y'), EmployeeResource::getUrl('view', ['record' => $e]));
             }
         }
         if (Perm::can('layanan')) {
             foreach (Vehicle::where('status', 'aktif')->where(fn ($q) => $q->where('tax_due', '<=', $soon)->orWhere('kir_due', '<=', $soon)->orWhere('insurance_due', '<=', $soon))->limit(3)->get() as $v) {
                 $first = collect(['Pajak' => $v->tax_due, 'KIR' => $v->kir_due, 'Asuransi' => $v->insurance_due])->filter()->sort();
-                $add('awas', $first->keys()->first().' kendaraan '.$v->plate, $first->first()->format('d/m/Y'), \App\Filament\Resources\Layanan\VehicleResource::getUrl('index'));
+                $add('awas', $first->keys()->first().' kendaraan '.$v->plate, $first->first()->format('d/m/Y'), VehicleResource::getUrl('index'));
             }
         }
 

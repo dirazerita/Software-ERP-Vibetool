@@ -6,6 +6,7 @@ use App\Erp\Act;
 use App\Erp\ErpResource;
 use App\Erp\F;
 use App\Exceptions\BizException;
+use App\Filament\Resources\Penjualan\QuotationResource;
 use App\Models\Lead;
 use App\Models\LeadStage;
 use App\Models\Partner;
@@ -61,7 +62,7 @@ class LeadResource extends ErpResource
                 }
                 $doc = DocumentService::create('penawaran', ['partner_id' => $record->partner_id, 'reference' => $record->name], [['description' => $record->name, 'qty' => 1, 'price' => $record->expected_revenue]]);
 
-                return redirect(\App\Filament\Resources\Penjualan\QuotationResource::getUrl('edit', ['record' => $doc]));
+                return redirect(QuotationResource::getUrl('edit', ['record' => $doc]));
             })->visible(fn () => Perm::can('penjualan', 'buat')),
             Act::make('menang', 'Tandai menang', 'heroicon-m-trophy', function (Lead $record) {
                 $record->update(['lead_stage_id' => LeadStage::where('kind', 'menang')->value('id'), 'probability' => 100, 'closed_at' => now()]);

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Proyek;
 
 use App\Erp\ReportPage;
+use App\Filament\Resources\Proyek\ProjectResource;
 use App\Models\Project;
 use App\Services\ProjectService;
 
@@ -29,7 +30,7 @@ class LabaProyek extends ReportPage
         $out = Project::with('partner')->where('status', '!=', 'batal')->orderByDesc('id')->get()->map(function ($p) {
             $x = ProjectService::profit($p);
 
-            return static::row([$p->code.' '.$p->name, $p->partner?->name, round($p->progress, 1).'%', $p->contract_value, $x['pendapatan'], $x['biaya'], $x['tenaga'], $x['laba'], $x['margin'] === null ? '' : $x['margin'].'%', $x['sisa_anggaran'], $x['komitmen']], false, \App\Filament\Resources\Proyek\ProjectResource::getUrl('view', ['record' => $p]));
+            return static::row([$p->code.' '.$p->name, $p->partner?->name, round($p->progress, 1).'%', $p->contract_value, $x['pendapatan'], $x['biaya'], $x['tenaga'], $x['laba'], $x['margin'] === null ? '' : $x['margin'].'%', $x['sisa_anggaran'], $x['komitmen']], false, ProjectResource::getUrl('view', ['record' => $p]));
         })->all();
 
         return [['judul' => 'Laba proyek', 'kolom' => ['Proyek', 'Pelanggan', 'Progres', 'Kontrak', 'Pendapatan', 'Biaya', 'Tenaga', 'Laba', 'Margin', 'Sisa anggaran', 'PO berjalan'], 'kanan' => [false, false, true, true, true, true, true, true, true, true, true], 'baris' => $out]];

@@ -8,6 +8,7 @@ use App\Exceptions\BizException;
 use App\Models\Role;
 use App\Services\UserService;
 use App\Support\Perm;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -44,7 +45,7 @@ class RoleResource extends ErpResource
             TextInput::make('name')->label('Nama peran')->required()->maxLength(100),
             Toggle::make('semua')->label('Akses penuh ke semua modul')->live()->inline(false),
         ])->columns(2)];
-        $sections[] = Section::make('Hak akses per modul')->visible(fn (Get $get) => ! $get('semua'))->columns(['default' => 1, 'lg' => 2])->schema(collect(Perm::MODULES)->map(fn ($label, $key) => \Filament\Forms\Components\CheckboxList::make('izin.'.$key)->label($label)->options(Perm::ACTIONS)->columns(3)->bulkToggleable())->values()->all());
+        $sections[] = Section::make('Hak akses per modul')->visible(fn (Get $get) => ! $get('semua'))->columns(['default' => 1, 'lg' => 2])->schema(collect(Perm::MODULES)->map(fn ($label, $key) => CheckboxList::make('izin.'.$key)->label($label)->options(Perm::ACTIONS)->columns(3)->bulkToggleable())->values()->all());
 
         return $schema->columns(1)->components($sections);
     }

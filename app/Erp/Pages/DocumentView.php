@@ -5,16 +5,21 @@ namespace App\Erp\Pages;
 use App\Erp\Act;
 use App\Erp\DocumentResource;
 use App\Erp\Pick;
+use App\Filament\Resources\Persediaan\PickingResource;
+use App\Jobs\SendOutbox;
 use App\Models\Document;
 use App\Models\Journal;
 use App\Models\Partner;
+use App\Models\Payment;
 use App\Models\RfqBid;
 use App\Services\AccountingService;
 use App\Services\ApprovalService;
 use App\Services\AutomationService;
+use App\Services\CoretaxService;
 use App\Services\DocumentService;
 use App\Services\GatewayService;
 use App\Services\PaymentService;
+use App\Services\PriceService;
 use App\Services\PurchaseService;
 use App\Services\WarehouseService;
 use App\Support\Perm;
@@ -28,6 +33,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
 /** Halaman satu dokumen: isi, tindakan lanjutan, dokumen terkait, jurnal, dan diskusi. */
@@ -59,7 +65,7 @@ abstract class DocumentView extends ViewRecord
             ])->visible(fn () => $doc()->status === 'terbuka' && $can('buat'));
         }
         foreach (['pesanan_jual' => ['ambil' => 'Tugas ambil barang'], 'pengiriman' => ['kemas' => 'Tugas kemas'], 'penerimaan' => ['simpan' => 'Tugas simpan ke rak']][$doc()->type] ?? [] as $kind => $label) {
-            $next[] = Act::make('gudang_'.$kind, $label, 'heroicon-m-clipboard-document-list', fn (Document $record) => redirect(\App\Filament\Resources\Persediaan\PickingResource::getUrl('view', ['record' => WarehouseService::createFrom($record, $kind)])))->visible(fn () => $open() && Perm::can('persediaan', 'buat'));
+            $next[] = Act::make('gudang_'.$kind, $label, 'heroicon-m-clipboard-document-list', fn (Document $record) => redirect(PickingResource::getUrl('view', ['record' => WarehouseService::createFrom($record, $kind)])))->visible(fn () => $open() && Perm::can('persediaan', 'buat'));
         }
 
         return array_values(array_filter([
@@ -73,7 +79,7 @@ abstract class DocumentView extends ViewRecord
             $invoice ? Act::make('bayar', $doc()->type === 'faktur_jual' ? 'Terima pembayaran' : 'Bayar', 'heroicon-m-banknotes', function (Document $record, array $data) {
                 $p = PaymentService::create([
                     'type' => $record->type === 'faktur_jual' ? 'terima' : 'bayar', 'partner_id' => $record->partner_id, 'account_id' => $data['metode'] === 'giro' ? null : $data['account_id'], 'method' => $data['metode'], 'date' => $data['tanggal'], 'amount' => $data['jumlah'],
-                    'withholding' => $data['pph'] ?? 0, 'charge' => $data['biaya'] ?? 0, 'reference' => $data['ref'] ?? null, 'giro_number' => $data['metode'] === 'giro' ? $data['ref'] : null, 'currency' => $record->currency, 'rate' => $record->currency === 'IDR' ? 1 : \App\Services\PriceService::rate($record->currency, $data['tanggal']), 'branch_id' => $record->branch_id,
+                    'withholding' => $data['pph'] ?? 0, 'charge' => $data['biaya'] ?? 0, 'reference' => $data['ref'] ?? null, 'giro_number' => $data['metode'] === 'giro' ? $data['ref'] : null, 'currency' => $record->currency, 'rate' => $record->currency === 'IDR' ? 1 : PriceService::rate($record->currency, $data['tanggal']), 'branch_id' => $record->branch_id,
                 ], [$record->id => (float) $data['jumlah']]);
 
                 return $p->status === 'menunggu' ? "{$p->number} menunggu persetujuan." : "{$p->number} diposting.";
@@ -99,13 +105,13 @@ abstract class DocumentView extends ViewRecord
                     TextInput::make('tujuan')->label('Tujuan')->default(fn () => $doc()->partner?->email)->required(),
                     Textarea::make('pesan')->label('Pesan')->rows(6)->required()->default(fn () => $this->messageText()),
                 ])->visible(fn () => $open() && $can()),
-                Action::make('wa')->label('Buka WhatsApp')->icon('heroicon-m-chat-bubble-left-ellipsis')->url(fn () => 'https://wa.me/'.\App\Jobs\SendOutbox::phone($doc()->partner?->whatsapp ?: $doc()->partner?->phone).'?text='.rawurlencode($this->messageText()))->openUrlInNewTab()->visible(fn () => $open() && ($doc()->partner?->whatsapp || $doc()->partner?->phone)),
+                Action::make('wa')->label('Buka WhatsApp')->icon('heroicon-m-chat-bubble-left-ellipsis')->url(fn () => 'https://wa.me/'.SendOutbox::phone($doc()->partner?->whatsapp ?: $doc()->partner?->phone).'?text='.rawurlencode($this->messageText()))->openUrlInNewTab()->visible(fn () => $open() && ($doc()->partner?->whatsapp || $doc()->partner?->phone)),
                 Action::make('publik')->label('Halaman untuk pelanggan')->icon('heroicon-m-link')->url(fn () => route('dokumen.publik', $doc()->token))->openUrlInNewTab()->visible(fn () => $open() && in_array($doc()->type, ['penawaran', 'faktur_jual', 'pesanan_jual'], true)),
                 $doc()->type === 'faktur_jual' ? Act::make('gateway', 'Buat tautan bayar', 'heroicon-m-credit-card', function (Document $record) {
                     GatewayService::createLink($record);
                 }, 'Tautan bayar siap di halaman pelanggan.')->visible(fn () => $doc()->status === 'terbuka' && GatewayService::enabled() && $can()) : null,
                 $doc()->type === 'faktur_jual' ? Act::make('xml', 'XML Coretax', 'heroicon-m-document-arrow-down', function (Document $record) {
-                    $xml = \App\Services\CoretaxService::invoices(collect([$record]));
+                    $xml = CoretaxService::invoices(collect([$record]));
 
                     return response()->streamDownload(fn () => print ($xml), str_replace('/', '-', $record->number).'.xml');
                 })->visible(fn () => $open() && $doc()->tax_total > 0) : null,
@@ -136,7 +142,7 @@ abstract class DocumentView extends ViewRecord
     public function decide(int $approvalId, bool $yes): void
     {
         $approval = $this->record->approvals()->findOrFail($approvalId);
-        Act::try(fn () => ApprovalService::decide($approval, $yes)) && \Filament\Notifications\Notification::make()->title($yes ? 'Disetujui.' : 'Ditolak.')->success()->send();
+        Act::try(fn () => ApprovalService::decide($approval, $yes)) && Notification::make()->title($yes ? 'Disetujui.' : 'Ditolak.')->success()->send();
         $this->redirect(DocumentResource::link($this->record));
     }
 
@@ -161,7 +167,7 @@ abstract class DocumentView extends ViewRecord
             'priced' => static::getResource()::priced(),
             'journals' => Journal::with('lines.account')->where('source_type', Document::class)->where('source_id', $doc->id)->orderBy('id')->get(),
             'children' => Document::where('source_id', $doc->id)->orderBy('id')->get(),
-            'payments' => \App\Models\Payment::whereHas('allocations', fn ($q) => $q->where('document_id', $doc->id))->with(['allocations' => fn ($q) => $q->where('document_id', $doc->id)])->get(),
+            'payments' => Payment::whereHas('allocations', fn ($q) => $q->where('document_id', $doc->id))->with(['allocations' => fn ($q) => $q->where('document_id', $doc->id)])->get(),
             'bids' => $doc->type === 'rfq' ? RfqBid::with('partner', 'lines')->where('document_id', $doc->id)->get() : collect(),
         ];
     }

@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\Employee;
 use App\Models\Journal;
 use App\Models\Lead;
+use App\Models\LeadStage;
 use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Product;
@@ -16,8 +17,11 @@ use App\Models\StockBalance;
 use App\Models\Ticket;
 use App\Services\DocumentService;
 use App\Services\PaymentService;
+use App\Services\ProjectService;
 use App\Support\Perm;
+use App\Support\Tenant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /** REST API v1. Hak aksesnya sama dengan peran pemilik token. */
@@ -26,7 +30,7 @@ class ApiController extends Controller
     /** nama => [model, modul, kolom keluar, kolom cari, aturan tulis] */
     protected function map(): array
     {
-        $own = fn (string $table) => Rule::exists($table, 'id')->where('company_id', \App\Support\Tenant::id());
+        $own = fn (string $table) => Rule::exists($table, 'id')->where('company_id', Tenant::id());
 
         return [
             'produk' => [Product::class, 'persediaan', ['id', 'sku', 'barcode', 'name', 'type', 'category_id', 'unit_id', 'sale_price', 'cost', 'qty_on_hand', 'min_stock', 'is_active', 'updated_at'], ['name', 'sku', 'barcode'],
@@ -57,7 +61,7 @@ class ApiController extends Controller
     protected function page($query, Request $request, array $columns, array $search)
     {
         $q = (string) $request->query('cari');
-        $query->when($q !== '', fn ($x) => $x->where(fn ($x) => collect($search)->each(fn ($c) => $x->orWhere($c, 'like', '%'.$q.'%'))))
+        $query->when($q !== '', fn ($x) => $x->where(fn ($x) => collect($search)->each(fn ($c) => $x->orWhereLike($c, '%'.$q.'%'))))
             ->when($request->query('sejak'), fn ($x, $v) => $x->where('updated_at', '>=', date('Y-m-d H:i:s', strtotime((string) $v) ?: 0)));
         $page = $query->orderBy('id')->paginate(min(200, max(1, (int) $request->query('per', 50))), ['*'], 'halaman');
 
@@ -88,7 +92,7 @@ class ApiController extends Controller
         [$class, , $columns, , $rules] = $this->entry($name, 'buat');
         abort_unless($rules !== null, 405, 'Data ini hanya bisa dibaca.');
         $data = $request->validate($rules);
-        $r = $class === Ticket::class ? \App\Services\ProjectService::createTicket(['channel' => 'api'] + $data) : $class::create($data + ($class === Lead::class ? ['lead_stage_id' => \App\Models\LeadStage::orderBy('position')->value('id')] : []));
+        $r = $class === Ticket::class ? ProjectService::createTicket(['channel' => 'api'] + $data) : $class::create($data + ($class === Lead::class ? ['lead_stage_id' => LeadStage::orderBy('position')->value('id')] : []));
 
         return response()->json(['data' => $r->refresh()->only($columns)], 201);
     }
@@ -139,7 +143,7 @@ class ApiController extends Controller
     public function createDocument(Request $request, string $type)
     {
         $this->type($type, 'buat');
-        $company = \App\Support\Tenant::id();
+        $company = Tenant::id();
         $own = fn (string $table) => Rule::exists($table, 'id')->where('company_id', $company);
         $data = $request->validate([
             'partner_id' => ['nullable', $own('partners')], 'warehouse_id' => ['nullable', $own('warehouses')], 'branch_id' => ['nullable', $own('branches')], 'project_id' => ['nullable', $own('projects')], 'date' => 'nullable|date', 'due_date' => 'nullable|date', 'reference' => 'nullable|string|max:100', 'notes' => 'nullable|string|max:5000', 'ship_address' => 'nullable|string|max:1000', 'discount_amount' => 'nullable|numeric|min:0', 'shipping' => 'nullable|numeric|min:0', 'tax_inclusive' => 'nullable|boolean', 'update_stock' => 'nullable|boolean',
@@ -152,7 +156,7 @@ class ApiController extends Controller
         $post = ! empty($data['posting']);
         $post && $this->type($type, 'proses');
         try {
-            $doc = \Illuminate\Support\Facades\DB::transaction(function () use ($type, $data, $post) {
+            $doc = DB::transaction(function () use ($type, $data, $post) {
                 $doc = DocumentService::create($type, ['channel' => 'api'] + collect($data)->except('lines', 'posting')->filter(fn ($v) => $v !== null)->all(), array_map(fn ($l) => array_filter($l, fn ($v) => $v !== null), $data['lines']));
 
                 return $post ? DocumentService::submit($doc) : $doc;
@@ -167,7 +171,7 @@ class ApiController extends Controller
     public function pay(Request $request)
     {
         abort_unless(Perm::can('akuntansi', 'proses'), 403);
-        $company = \App\Support\Tenant::id();
+        $company = Tenant::id();
         $data = $request->validate(['document_id' => ['required', Rule::exists('documents', 'id')->where('company_id', $company)], 'account_id' => ['required', Rule::exists('accounts', 'id')->where('company_id', $company)], 'amount' => 'nullable|numeric|gt:0', 'method' => 'nullable|in:'.implode(',', array_keys(PaymentService::METHODS)), 'date' => 'nullable|date', 'reference' => 'nullable|string|max:100']);
         $doc = Document::findOrFail($data['document_id']);
         try {

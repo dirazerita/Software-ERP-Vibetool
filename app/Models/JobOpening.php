@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class JobOpening extends BaseModel
 {
@@ -26,6 +27,6 @@ class JobOpening extends BaseModel
     protected static function booted(): void
     {
         parent::booted();
-        static::creating(fn (self $m) => $m->slug ??= \Illuminate\Support\Str::slug($m->title).'-'.strtolower(\Illuminate\Support\Str::random(4)));
+        static::creating(fn (self $m) => $m->slug ??= Str::slug($m->title).'-'.strtolower(Str::random(4)));
     }
 }

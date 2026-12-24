@@ -3,8 +3,9 @@
 namespace App\Filament\Resources\Penjualan\Pages;
 
 use App\Erp\Pages\EditPage;
+use App\Filament\Resources\Penjualan\SalesOrderResource;
 
 class EditSalesOrder extends EditPage
 {
-    protected static string $resource = \App\Filament\Resources\Penjualan\SalesOrderResource::class;
+    protected static string $resource = SalesOrderResource::class;
 }

@@ -2,10 +2,11 @@
 
 namespace App\Filament\Pages\Akuntansi;
 
-use Livewire\Attributes\Url;
 use App\Erp\ReportPage;
+use App\Filament\Resources\Akuntansi\JournalResource;
 use App\Models\Account;
 use App\Services\FinancialReports;
+use Livewire\Attributes\Url;
 
 class BukuBesar extends ReportPage
 {
@@ -51,7 +52,7 @@ class BukuBesar extends ReportPage
         $l = FinancialReports::ledger($account->id, $this->dari, $this->sampai, $this->filters());
         $out = [static::row(['', '', 'Saldo awal', '', '', '', $l['awal']], true)];
         foreach ($l['baris'] as $r) {
-            $out[] = static::row([$r['tanggal'], $r['nomor'], $r['keterangan'], $r['mitra'], $r['debit'] ?: '', $r['kredit'] ?: '', $r['saldo']], false, \App\Filament\Resources\Akuntansi\JournalResource::getUrl('view', ['record' => $r['jurnal']]));
+            $out[] = static::row([$r['tanggal'], $r['nomor'], $r['keterangan'], $r['mitra'], $r['debit'] ?: '', $r['kredit'] ?: '', $r['saldo']], false, JournalResource::getUrl('view', ['record' => $r['jurnal']]));
         }
         $out[] = static::row(['', '', 'Saldo akhir', '', '', '', $l['akhir']], true);
 

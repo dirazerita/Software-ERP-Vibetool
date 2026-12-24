@@ -7,6 +7,7 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Notifications\Notification;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -50,6 +51,11 @@ class Act
             $action->halt();
 
             return null;
+        }
+        // Tampilan memakai data terbaru, bukan salinan sebelum tindakan.
+        $shown = $with['livewire']->record ?? null;
+        if ($shown instanceof Model && $shown->exists && ($fresh = $shown->fresh())) {
+            $shown->setRawAttributes($fresh->getAttributes(), true)->setRelations([]);
         }
         $message = is_string($result) ? $result : $done;
         $message && Notification::make()->title($message)->success()->send();

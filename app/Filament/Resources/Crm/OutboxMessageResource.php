@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Crm;
 use App\Erp\Act;
 use App\Erp\ErpResource;
 use App\Erp\F;
+use App\Jobs\SendOutbox;
 use App\Models\OutboxMessage;
 
 class OutboxMessageResource extends ErpResource
@@ -41,7 +42,7 @@ class OutboxMessageResource extends ErpResource
         return [
             Act::make('ulang', 'Kirim ulang', 'heroicon-m-arrow-path', function (OutboxMessage $record) {
                 $record->update(['status' => 'antre']);
-                \App\Jobs\SendOutbox::dispatch($record->id);
+                SendOutbox::dispatch($record->id);
             }, 'Dikirim ulang.')->visible(fn (OutboxMessage $record) => $record->status === 'gagal'),
         ];
     }

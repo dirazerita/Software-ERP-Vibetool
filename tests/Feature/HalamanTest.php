@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Erp\DocumentResource;
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Perm;
 use App\Support\Tenant;
 use Database\Seeders\DemoSeeder;
 use Filament\Resources\Resource;
@@ -39,7 +40,7 @@ class HalamanTest extends TestCase
             $out[$page::getUrl()] = class_basename($page);
         }
         foreach ($panel->getResources() as $r) {
-            /** @var class-string<Resource> $r */
+            /** @var class-string<resource> $r */
             $pages = $r::getPages();
             $out[$r::getUrl('index')] = class_basename($r).' index';
             isset($pages['create']) && $r::canCreate() && $out[$r::getUrl('create')] = class_basename($r).' create';
@@ -64,7 +65,7 @@ class HalamanTest extends TestCase
         foreach ($deny as $who => $closed) {
             $this->flushSession();
             $this->actingAs(User::where('email', $who.'@demo.test')->first());
-            \App\Support\Perm::flush();
+            Perm::flush();
             filament()->setCurrentPanel($panel);
             filament()->setTenant($this->company(), true);
             Tenant::set($this->company());

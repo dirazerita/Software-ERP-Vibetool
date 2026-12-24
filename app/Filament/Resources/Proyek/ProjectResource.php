@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Proyek;
 use App\Erp\Act;
 use App\Erp\ErpResource;
 use App\Erp\F;
+use App\Filament\Resources\Penjualan\InvoiceResource;
 use App\Models\Project;
 use App\Services\ProjectService;
 use App\Support\Perm;
@@ -78,9 +79,9 @@ class ProjectResource extends ErpResource
             Act::make('tagih', 'Tagih termin', 'heroicon-m-document-currency-dollar', function (Project $record, array $data) {
                 $doc = ProjectService::billMilestone($record->milestones()->findOrFail($data['termin']));
 
-                return redirect(\App\Filament\Resources\Penjualan\InvoiceResource::getUrl('view', ['record' => $doc]));
+                return redirect(InvoiceResource::getUrl('view', ['record' => $doc]));
             }, null, 'primary', [Select::make('termin')->label('Termin')->required()->options(fn (?Project $record) => $record?->milestones()->where('status', 'belum')->pluck('name', 'id') ?? [])])->visible(fn () => Perm::can('proyek', 'proses')),
-            Act::make('jam', 'Tagih jam kerja', 'heroicon-m-clock', fn (Project $record) => redirect(\App\Filament\Resources\Penjualan\InvoiceResource::getUrl('view', ['record' => ProjectService::billTimesheets($record)])), null, 'gray', [], 'Semua jam kerja yang disetujui dan bisa ditagih akan dimasukkan ke satu faktur draf.')->visible(fn () => Perm::can('proyek', 'proses')),
+            Act::make('jam', 'Tagih jam kerja', 'heroicon-m-clock', fn (Project $record) => redirect(InvoiceResource::getUrl('view', ['record' => ProjectService::billTimesheets($record)])), null, 'gray', [], 'Semua jam kerja yang disetujui dan bisa ditagih akan dimasukkan ke satu faktur draf.')->visible(fn () => Perm::can('proyek', 'proses')),
         ];
     }
 

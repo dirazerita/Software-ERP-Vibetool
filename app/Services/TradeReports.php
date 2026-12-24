@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Erp\DocumentResource;
 use App\Models\DocumentLine;
 use Illuminate\Support\Collection;
 
@@ -94,6 +95,6 @@ class TradeReports
             ->filter(fn ($l) => in_array($l->product?->type, ['stok', 'paket'], true))->sortBy(fn ($l) => $l->document->due_date ?? $l->document->date);
 
         return ['judul' => $type === 'pesanan_jual' ? 'Barang yang belum dikirim' : 'Barang yang belum datang', 'kolom' => ['Pesanan', 'Tanggal', 'Dibutuhkan', $type === 'pesanan_jual' ? 'Pelanggan' : 'Pemasok', 'Produk', 'Dipesan', 'Sudah', 'Sisa', 'Stok ada'], 'kanan' => [false, false, false, false, false, true, true, true, true],
-            'baris' => $rows->map(fn ($l) => ['sel' => [$l->document->number, $l->document->date->format('d/m/Y'), $l->document->due_date?->format('d/m/Y'), $l->document->partner?->name, $l->product->name, $l->qty, $l->qty_done, $l->qty - $l->qty_done, $l->product->qty_on_hand], 'tebal' => (bool) ($l->document->due_date && $l->document->due_date < now()->startOfDay()), 'url' => \App\Erp\DocumentResource::link($l->document)])->values()->all()];
+            'baris' => $rows->map(fn ($l) => ['sel' => [$l->document->number, $l->document->date->format('d/m/Y'), $l->document->due_date?->format('d/m/Y'), $l->document->partner?->name, $l->product->name, $l->qty, $l->qty_done, $l->qty - $l->qty_done, $l->product->qty_on_hand], 'tebal' => (bool) ($l->document->due_date && $l->document->due_date < now()->startOfDay()), 'url' => DocumentResource::link($l->document)])->values()->all()];
     }
 }

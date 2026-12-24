@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Exceptions\BizException;
 use App\Models\Account;
 use App\Models\Activity;
 use App\Models\Announcement;
@@ -42,6 +43,7 @@ use App\Models\Project;
 use App\Models\Promotion;
 use App\Models\QualityPlan;
 use App\Models\Rental;
+use App\Models\RfqBid;
 use App\Models\Role;
 use App\Models\SalesTarget;
 use App\Models\ServiceOrder;
@@ -71,6 +73,7 @@ use App\Services\PurchaseService;
 use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /** Perusahaan contoh dengan transaksi enam bulan lewat jalur yang sama seperti dipakai pengguna. */
 class DemoSeeder extends Seeder
@@ -173,7 +176,7 @@ class DemoSeeder extends Seeder
             $bom->operations()->create(['work_center_id' => $roast->id, 'name' => 'Sangrai', 'sequence' => 1, 'setup_minutes' => 15, 'minutes' => 1.2]);
             $bom->operations()->create(['work_center_id' => $pack->id, 'name' => 'Kemas dan segel', 'sequence' => 2, 'setup_minutes' => 5, 'minutes' => 0.8]);
         }
-        QualityPlan::create(['name' => 'Periksa green bean masuk', 'product_id' => $this->product['GRB-GAYO']->id, 'stage' => 'masuk', 'parameters' => [['nama' => 'Kadar air (%)', 'min' => 10, 'maks' => 12.5], ['nama' => 'Biji cacat per 300 g', 'min' => 0, 'maks' => 11]]]);
+        QualityPlan::create(['name' => 'Periksa green bean masuk', 'product_id' => $this->product['GRB-GAYO']->id, 'stage' => 'masuk', 'parameters' => [['nama' => 'Kadar air (%)', 'min' => 10, 'max' => 12.5], ['nama' => 'Biji cacat per 300 g', 'min' => 0, 'max' => 11]]]);
         Machine::create(['code' => 'MSN-001', 'name' => 'Roaster 15 kg', 'work_center_id' => $roast->id, 'interval_days' => 60, 'last_service_at' => now()->subDays(55), 'next_service_at' => now()->addDays(5)]);
         Promotion::create(['name' => 'Akhir tahun 10%', 'code' => 'KOPI10', 'kind' => 'persen', 'category_id' => $cat['Kopi kemasan'], 'value' => 10, 'starts_at' => now()->startOfMonth(), 'ends_at' => now()->addMonth()]);
     }
@@ -244,7 +247,7 @@ class DemoSeeder extends Seeder
                         continue;
                     }
                     ProductionService::start($order);
-                    $order->productionOperations()->update(['status' => 'selesai', 'actual_minutes' => \Illuminate\Support\Facades\DB::raw('planned_minutes * 1.05'), 'qty_good' => $qty, 'started_at' => $at($d)->setTime(8, 0), 'finished_at' => $at($d)->setTime(15, 0)]);
+                    $order->productionOperations()->update(['status' => 'selesai', 'actual_minutes' => DB::raw('planned_minutes * 1.05'), 'qty_good' => $qty, 'started_at' => $at($d)->setTime(8, 0), 'finished_at' => $at($d)->setTime(15, 0)]);
                     ProductionService::finish($order->refresh(), $qty - 2, 2, substr($sku, 4, 3).$at($d)->format('ymd'), $at($d)->copy()->addMonths(9)->format('Y-m-d'), $at($d)->format('Y-m-d'), true);
                 }
             }
@@ -256,7 +259,7 @@ class DemoSeeder extends Seeder
                 $lines = [[['KOP-GAYO200', 'KOP-TOR200', 'KOP-HOUSE200'][$k % 3], (int) round(mt_rand(170, 230) * $grow)], [['KOP-HOUSE200', 'KOP-GAYO200', 'KOP-TOR200'][$k % 3], (int) round(mt_rand(90, 130) * $grow)]];
                 $k % 3 === 0 && $lines[] = [['ALT-V60', 'ALT-GRIND', 'ALT-KETEL'][$m % 3], mt_rand(5, 9)];
                 try {
-                    \Illuminate\Support\Facades\DB::beginTransaction();
+                    DB::beginTransaction();
                     $so = $this->doc('pesanan_jual', $c, $lines, $at($d), ['due_date' => $at($d)->addDays(3)->format('Y-m-d'), 'reference' => 'PO-'.(1000 + ++$n)]);
                     $sj = DocumentService::submit(DocumentService::convert($so, 'pengiriman', ['date' => $at($d)->format('Y-m-d')]));
                     $inv = DocumentService::submit(DocumentService::convert($sj, 'faktur_jual', ['date' => $at($d)->format('Y-m-d')]));
@@ -264,9 +267,9 @@ class DemoSeeder extends Seeder
                     if ($pay->lte(now()) && ! ($m === 5 && $k === 2)) {
                         PaymentService::settle($inv, $bank, 'transfer', null, ['date' => $pay->format('Y-m-d')]);
                     }
-                    \Illuminate\Support\Facades\DB::commit();
-                } catch (\App\Exceptions\BizException) {
-                    \Illuminate\Support\Facades\DB::rollBack();
+                    DB::commit();
+                } catch (BizException) {
+                    DB::rollBack();
                     // Limit kredit atau stok menolak pesanan ini, sama seperti di lapangan.
                 }
             }
@@ -297,7 +300,7 @@ class DemoSeeder extends Seeder
         DocumentService::create('faktur_jual', ['partner_id' => $this->customer[3]->id], [['product_id' => $this->product['KOP-GAYO200']->id, 'qty' => 10]]);
         $rfq = DocumentService::submit(DocumentService::create('rfq', ['due_date' => now()->addDays(10)->format('Y-m-d')], [['product_id' => $this->product['KMS-200']->id, 'qty' => 5000], ['product_id' => $this->product['KRT-20']->id, 'qty' => 200]]));
         PurchaseService::invite($rfq, [$this->vendor[1]->id, $this->vendor[2]->id]);
-        foreach (\App\Models\RfqBid::where('document_id', $rfq->id)->get() as $i => $bid) {
+        foreach (RfqBid::where('document_id', $rfq->id)->get() as $i => $bid) {
             PurchaseService::submitBid($bid, $rfq->lines->mapWithKeys(fn ($l, $k) => [$l->id => $k === 0 ? 1750 + $i * 90 : 6300 - $i * 250])->all(), 5 + $i * 4, null);
         }
         ApprovalRule::create(['doc_type' => 'pesanan_beli', 'min_amount' => 25000000, 'role_id' => Role::where('name', 'Pemilik')->value('id')]);
@@ -320,7 +323,7 @@ class DemoSeeder extends Seeder
         Contract::create(['title' => 'Pasokan kopi Hotel Bintang Laut', 'partner_id' => $this->customer[2]->id, 'starts_at' => now()->subMonths(11), 'ends_at' => now()->addDays(20), 'value' => 180000000, 'status' => 'aktif', 'terms' => 'Pemasok mengirim kopi sesuai pesanan mingguan dengan harga grosir.']);
         $sub = Subscription::create(['name' => 'Langganan kopi kantor', 'partner_id' => $this->customer[4]->id, 'next_date' => now()->addDays(8)]);
         $sub->lines()->create(['product_id' => $this->product['KOP-HOUSE200']->id, 'qty' => 20, 'price' => 56000, 'tax_id' => Tax::where('code', 'PPN')->value('id')]);
-        Automation::create(['name' => 'Tugas untuk penawaran baru', 'event' => 'documents.diposting', 'field' => 'type', 'operator' => '=', 'value' => 'penawaran', 'action' => 'aktivitas', 'params' => ['judul' => 'Telepon {partner.name} soal {number}', 'hari' => 2]]);
+        Automation::create(['name' => 'Tugas untuk penawaran baru', 'event' => 'documents.diposting', 'field' => 'type', 'operator' => '=', 'value' => 'penawaran', 'action' => 'aktivitas', 'params' => ['pesan' => 'Telepon {partner.name} soal {number}', 'hari' => 2]]);
     }
 
     protected function hr(): void
@@ -345,7 +348,7 @@ class DemoSeeder extends Seeder
         Applicant::create(['job_opening_id' => $job->id, 'name' => 'Lukman Hakim', 'email' => 'lukman@pelamar.test', 'phone' => '081300000002', 'stage' => 'baru']);
         $t = Training::create(['name' => 'Keselamatan mesin sangrai', 'trainer' => 'Eka Saputra', 'date' => now()->addDays(9), 'location' => 'Pabrik']);
         $t->participants()->create(['employee_id' => $this->staff[6]->id]);
-        Announcement::create(['title' => 'Libur akhir tahun', 'body' => 'Kantor tutup tanggal 25 Desember dan 1 Januari. Toko tetap buka.', 'published_at' => now()->subDay(), 'user_id' => $this->user['hrd']->id]);
+        Announcement::create(['title' => 'Libur akhir tahun', 'body' => 'Kantor tutup tanggal 25 Desember dan 1 Januari. Toko tetap buka.', 'published_at' => now()->subDay()->startOfDay(), 'user_id' => $this->user['hrd']->id]);
         SalesTarget::create(['employee_id' => $this->staff[1]->id, 'period' => now()->format('Y-m'), 'target' => 90000000, 'commission_pct' => 1.5, 'bonus' => 500000]);
         SalesTarget::create(['employee_id' => $this->staff[7]->id, 'period' => now()->format('Y-m'), 'target' => 80000000, 'commission_pct' => 1.5]);
     }
@@ -353,7 +356,7 @@ class DemoSeeder extends Seeder
     protected function projects(): void
     {
         $p = Project::create(['name' => 'Bangun kedai kopi Hotel Bintang Laut', 'partner_id' => $this->customer[2]->id, 'manager_id' => $this->staff[3]->id, 'starts_at' => now()->subDays(35), 'ends_at' => now()->addDays(40), 'contract_value' => 165000000, 'budget' => 118000000, 'retention_pct' => 5]);
-        foreach ([['Desain dan izin', 'jasa', 1, 'paket', 12000000], ['Bar dan kabinet', 'material', 1, 'paket', 48000000], ['Mesin dan alat', 'material', 1, 'paket', 38000000], ['Tenaga pasang', 'upah', 40, 'hari', 500000]] as [$d, $k, $q, $u, $price]) {
+        foreach ([['Desain dan izin', 'subkon', 1, 'paket', 12000000], ['Bar dan kabinet', 'material', 1, 'paket', 48000000], ['Mesin dan alat', 'material', 1, 'paket', 38000000], ['Tenaga pasang', 'tenaga', 40, 'hari', 500000]] as [$d, $k, $q, $u, $price]) {
             $p->budgets()->create(['group' => ucfirst($k), 'description' => $d, 'kind' => $k, 'qty' => $q, 'unit' => $u, 'price' => $price, 'total' => $q * $price]);
         }
         foreach ([['Uang muka', 30, 0], ['Bar terpasang', 40, 50], ['Serah terima', 30, 100]] as $i => [$n, $pct, $need]) {
@@ -385,8 +388,8 @@ class DemoSeeder extends Seeder
     protected function crm(): void
     {
         $stage = LeadStage::orderBy('position')->pluck('id')->all();
-        foreach ([['Pasokan kopi 12 cabang', 'Grup Kafe Metro', 240000000, 3, 'Pameran'], ['Mesin kopi kantor', 'PT Data Prima', 32000000, 2, 'Situs web'], ['Kopi suvenir pernikahan', 'Wedding Kencana', 9000000, 0, 'Instagram'], ['Kopi kamar hotel', 'Hotel Pesona Alam', 86000000, 1, 'Rujukan'], ['Kerja sama bazar kampus', 'Universitas Harapan', 15000000, 0, 'Instagram'], ['Langganan bulanan', 'Coworking Ruang Kita', 48000000, 4, 'Rujukan']] as $i => [$n, $co, $v, $s, $src]) {
-            $l = Lead::create(['name' => $n, 'company_name' => $co, 'contact_name' => ['Rudi', 'Sinta', 'Tono', 'Umi', 'Vina', 'Wawan'][$i], 'expected_revenue' => $v, 'lead_stage_id' => $stage[$s], 'probability' => [10, 25, 50, 75, 100][$s], 'source' => $src, 'user_id' => $this->user['sales']->id, 'next_action_at' => now()->addDays($i - 1), 'closed_at' => $s === 4 ? now()->subDays(4) : null, 'phone' => '0815000000'.$i]);
+        foreach ([['Pasokan kopi 12 cabang', 'Grup Kafe Metro', 240000000, 3, 'pameran'], ['Mesin kopi kantor', 'PT Data Prima', 32000000, 2, 'web'], ['Kopi suvenir pernikahan', 'Wedding Kencana', 9000000, 0, 'iklan'], ['Kopi kamar hotel', 'Hotel Pesona Alam', 86000000, 1, 'referensi'], ['Kerja sama bazar kampus', 'Universitas Harapan', 15000000, 0, 'iklan'], ['Langganan bulanan', 'Coworking Ruang Kita', 48000000, 4, 'referensi']] as $i => [$n, $co, $v, $s, $src]) {
+            $l = Lead::create(['name' => $n, 'company_name' => $co, 'contact_name' => ['Rudi', 'Sinta', 'Tono', 'Umi', 'Vina', 'Wawan'][$i], 'expected_revenue' => $v, 'lead_stage_id' => $stage[$s], 'probability' => [10, 25, 50, 75, 100][$s], 'source' => $src, 'user_id' => $this->user['sales']->id, 'next_action_at' => now()->addDays($i - 1)->setTime(10, 0), 'closed_at' => $s === 4 ? now()->subDays(4) : null, 'phone' => '0815000000'.$i]);
             Activity::create(['subject_type' => Lead::class, 'subject_id' => $l->id, 'kind' => ['telepon', 'rapat', 'email'][$i % 3], 'title' => ['Telepon ', 'Rapat dengan ', 'Kirim harga ke '][$i % 3].$co, 'due_at' => now()->addDays($i - 1)->setTime(9 + $i, 0), 'user_id' => $i % 2 ? $this->user['pemilik']->id : $this->user['sales']->id]);
         }
         Campaign::create(['name' => 'Promo akhir tahun', 'channel' => 'email', 'segment' => 'semua', 'subject' => 'Diskon 10% kopi kemasan', 'message' => 'Halo {name}, pakai kode KOPI10 sampai akhir bulan.']);

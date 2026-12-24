@@ -11,6 +11,7 @@ use App\Services\ProductService;
 use App\Support\Perm;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 
 class ProductResource extends ErpResource
@@ -86,7 +87,7 @@ class ProductResource extends ErpResource
         return [static::group([
             Action::make('label')->label('Cetak label barcode')->icon('heroicon-m-qr-code')->url(fn (Product $record) => route('cetak.label', ['ids' => $record->id, 'jumlah' => 12]))->openUrlInNewTab(),
             Act::make('varian', 'Buat varian', 'heroicon-m-squares-plus', fn (Product $record, array $data) => ProductService::variants($record, $data['atribut']).' varian dibuat.', null, 'gray', [
-                Repeater::make('atribut')->label('Atribut')->schema([TextInput::make('nama')->label('Nama')->placeholder('Ukuran')->required(), \Filament\Forms\Components\TagsInput::make('nilai')->label('Pilihan')->placeholder('S, M, L')->required()])->columns(2)->minItems(1)->defaultItems(1),
+                Repeater::make('atribut')->label('Atribut')->schema([TextInput::make('nama')->label('Nama')->placeholder('Ukuran')->required(), TagsInput::make('nilai')->label('Pilihan')->placeholder('S, M, L')->required()])->columns(2)->minItems(1)->defaultItems(1),
             ])->visible(fn (Product $record) => ! $record->parent_id && Perm::can('persediaan', 'buat')),
             Act::make('harga', 'Ubah harga jual', 'heroicon-m-currency-dollar', fn (Product $record, array $data) => $record->update(['sale_price' => $data['harga']]) ? 'Harga diperbarui.' : null, null, 'gray', [TextInput::make('harga')->label('Harga jual baru')->numeric()->prefix('Rp')->required()])
                 ->visible(fn () => Perm::can('persediaan', 'ubah')),
