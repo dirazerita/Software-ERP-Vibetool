@@ -194,7 +194,7 @@ fun LayarPersetujuan(gudang: Gudang, modifier: Modifier) {
                 ulang()
             }
         }
-        LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(modifier.fillMaxSize().testTag("persetujuan-${isi.size}"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Keliru(galat) }
             if (isi.isEmpty()) item { Redup(stringResource(R.string.tidak_ada_persetujuan)) }
             items(isi, key = { it.getLong("id") }) { a ->
@@ -205,7 +205,7 @@ fun LayarPersetujuan(gudang: Gudang, modifier: Modifier) {
                     }
                     Redup(listOf(a.teks("pihak"), a.teks("tanggal")).filter { it.isNotEmpty() }.joinToString(", "))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button({ putuskan(a.getLong("id"), true) }) { Text(stringResource(R.string.setujui)) }
+                        Button({ putuskan(a.getLong("id"), true) }, Modifier.testTag("setujui")) { Text(stringResource(R.string.setujui)) }
                         OutlinedButton({ alasan = ""; tolak = a }) { Text(stringResource(R.string.tolak)) }
                     }
                 }
@@ -247,7 +247,7 @@ fun LayarStok(gudang: Gudang, modifier: Modifier) {
             Keliru(galat)
         }
         items(isi, key = { it.getLong("id") }) { p ->
-            Bidang {
+            Bidang(Modifier.testTag("stok")) {
                 DuaSisi {
                     Text(p.teks("nama"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Text("${jumlah(p.getDouble("stok"))} ${p.teks("satuan")}", fontWeight = FontWeight.SemiBold)

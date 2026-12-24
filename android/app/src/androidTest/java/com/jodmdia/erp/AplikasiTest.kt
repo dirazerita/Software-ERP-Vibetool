@@ -119,7 +119,7 @@ class AplikasiTest {
     fun berandaPersetujuanStokDanAbsen() {
         masuk("sales")
         layar.onNodeWithTag("menu-STOK").performScrollTo().performClick()
-        Thread.sleep(3000)
+        tunggu("stok")
         foto("a-stok")
         layar.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         tunggu("menu-ABSEN")
@@ -131,8 +131,10 @@ class AplikasiTest {
         masuk("pemilik")
         foto("a-pemilik")
         layar.onNodeWithTag("menu-PERSETUJUAN").performScrollTo().performClick()
-        Thread.sleep(3000)
+        tunggu("persetujuan-1")
         foto("a-persetujuan")
+        layar.onNodeWithTag("setujui").performClick()
+        tunggu("persetujuan-0")
         runBlocking { gudang.keluar() }
         tunggu("server")
     }

@@ -66,7 +66,12 @@ class Bahasa
     protected static function json(mixed $data, array $keys): void
     {
         foreach ($data as $k => $v) {
-            if (is_object($v) || is_array($v)) {
+            if ($k === 'cara' && is_object($v) && in_array('label', $keys, true)) {
+                // Nama cara bayar; di ringkasan shift isinya angka.
+                foreach ($v as $code => $name) {
+                    is_string($name) && $v->{$code} = Kamus::teks($name);
+                }
+            } elseif (is_object($v) || is_array($v)) {
                 static::json($v, $keys);
             } elseif (is_object($data) && is_string($v) && in_array($k, $keys, true)) {
                 $data->{$k} = Kamus::teks($v);

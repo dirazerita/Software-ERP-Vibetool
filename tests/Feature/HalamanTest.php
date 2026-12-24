@@ -121,7 +121,7 @@ class HalamanTest extends DemoTestCase
         }
         Kamus::$missing = null;
         // Isi data contoh memang berbahasa Indonesia; yang diperiksa hanya teks yang berasal dari kode.
-        $bad = array_filter($seen, fn ($p, $t) => $t !== 'HARI' && preg_match(BahasaTest::CIRI, $t) && str_contains($code, $t), ARRAY_FILTER_USE_BOTH);
+        $bad = array_filter($seen, fn ($p, $t) => ! in_array($t, ['HARI', 'JAM'], true) && ! str_starts_with($t, 'Dibuat Oleh :') && preg_match(BahasaTest::CIRI, $t) && str_contains($code, $t), ARRAY_FILTER_USE_BOTH);
         $this->assertSame([], $bad);
     }
 }

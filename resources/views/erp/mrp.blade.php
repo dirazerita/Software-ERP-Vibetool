@@ -12,7 +12,7 @@
             @else
                 <div class="erp-gulung"><table class="erp-tabel"><thead><tr><th></th><th>Jenis</th><th>Barang</th><th class="kanan">Jumlah</th><th>Mulai/pesan</th><th>Dibutuhkan</th><th>Alasan</th><th>Pemasok</th></tr></thead><tbody>
                     @foreach ($usulan as $u)
-                        <tr wire:key="u{{ $u->id }}"><td><input type="checkbox" wire:model.live="pilih" value="{{ $u->id }}" aria-label="Pilih {{ $u->product?->name }}"></td><td><span class="erp-lencana {{ $u->kind === 'produksi' ? 'baik' : 'awas' }}">{{ ucfirst($u->kind) }}</span></td><td>{{ $u->product?->name }}</td><td class="kanan">{{ \App\Support\Rp::n($u->qty) }} {{ $u->product?->unit?->name }}</td><td class="{{ $u->order_date && $u->order_date < now()->startOfDay() ? 'erp-buruk' : '' }}">{{ $u->order_date?->format('d/m/Y') }}</td><td>{{ $u->need_date?->format('d/m/Y') }}</td><td>{{ $u->reason }}</td><td>{{ $u->product?->vendor?->name }}</td></tr>
+                        <tr wire:key="u{{ $u->id }}"><td><input type="checkbox" wire:model.live="pilih" value="{{ $u->id }}" aria-label="Pilih usulan {{ $u->product?->name }}"></td><td><span class="erp-lencana {{ $u->kind === 'produksi' ? 'baik' : 'awas' }}">{{ ucfirst($u->kind) }}</span></td><td>{{ $u->product?->name }}</td><td class="kanan">{{ \App\Support\Rp::n($u->qty) }} {{ $u->product?->unit?->name }}</td><td class="{{ $u->order_date && $u->order_date < now()->startOfDay() ? 'erp-buruk' : '' }}">{{ $u->order_date?->format('d/m/Y') }}</td><td>{{ $u->need_date?->format('d/m/Y') }}</td><td>{{ $u->reason }}</td><td>{{ $u->product?->vendor?->name }}</td></tr>
                     @endforeach
                 </tbody></table></div>
             @endif

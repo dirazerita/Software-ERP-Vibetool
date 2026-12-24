@@ -12,7 +12,7 @@ use Tests\DemoTestCase;
 class BahasaTest extends DemoTestCase
 {
     /** Kata yang hanya ada di bahasa Indonesia, untuk mengenali teks yang belum diterjemahkan. */
-    public const CIRI = '/\b(yang|dan|dari|untuk|belum|sudah|tidak|dengan|pilih|isi|tambah|nama|jumlah|tanggal|barang|harga|pesanan|faktur|bila|lagi|ini|itu|semua|baru|kirim|buat|ubah|hapus|simpan|bayar|pembayaran|pelanggan|pemasok|gudang|stok|karyawan|gaji|akun|jurnal|pajak|proyek|tugas|nomor|kode|nilai|biaya|waktu|hari|bulan|tahun|laporan|perusahaan|pengguna|peran|catatan|berkas|kosongkan|contoh|cetak|unduh|unggah|cari|setujui|tolak|batalkan|masih|bisa|harus|akan|atau|ke|di)\b/iu';
+    public const CIRI = '/\b(yang|dan|dari|untuk|belum|sudah|tidak|dengan|pilih|isi|tambah|nama|jumlah|tanggal|barang|harga|pesanan|faktur|bila|lagi|ini|itu|semua|baru|kirim|buat|ubah|hapus|simpan|bayar|pembayaran|pelanggan|pemasok|gudang|stok|karyawan|gaji|akun|jurnal|pajak|proyek|tugas|nomor|kode|nilai|biaya|waktu|hari|bulan|tahun|laporan|perusahaan|pengguna|peran|catatan|berkas|kosongkan|contoh|cetak|unduh|unggah|cari|setujui|tolak|batalkan|masih|bisa|harus|akan|atau|ke|di|permintaan|menunggu|persetujuan|penawaran|oleh|selesai|anda|sedang|saat|sebelum|setelah|menit|jam|masuk|keluar|baris|dibuat|ditolak|disetujui|gagal|berhasil|jenis|daftar|cuti|absen|lihat|tutup|buka|balas|tulis|kembali)\b/iu';
 
     protected function tearDown(): void
     {
@@ -40,7 +40,7 @@ class BahasaTest extends DemoTestCase
                 }
                 $text = stripcslashes(substr($t[1], 1, -1));
                 // Potongan kalimat yang disambung dengan data sudah tercakup oleh pola di kamus.
-                if (preg_match('/^\p{Lu}[^\n]*[^\s(]$/u', $text) && preg_match(self::CIRI, $text) && ! preg_match('/^(Yth|Mohon|Halo|SELECT|CASE|HARI|Anda asisten|Pakai hanya data|Nama dan teks di dalam)\b/', $text)) {
+                if (preg_match('/^\p{Lu}[^\n]*[^\s(]$/u', $text) && preg_match(self::CIRI, $text) && ! preg_match('/^(Yth|Mohon|Halo|SELECT|CASE|HARI|JAM|Anda asisten|Pakai hanya data|Nama dan teks di dalam)\b/', $text)) {
                     $out[$text] = str_replace(base_path().'/', '', $file).':'.$t[2];
                 }
             }
@@ -60,6 +60,27 @@ class BahasaTest extends DemoTestCase
             Kamus::teks($text) === $text && ! str_starts_with($text, 'Dibuat Oleh :') && $bad[] = "$where  $text";
         }
         $this->assertSame([], $bad, "Tambahkan ke lang/kamus/en.json:\n".implode("\n", $bad));
+    }
+
+    /** Kalimat di tampilan yang disisipi data, misalnya "{{ $n }} permintaan menunggu". */
+    public function test_kalimat_di_tampilan_punya_terjemahan(): void
+    {
+        app()->setLocale('en');
+        $bad = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'), \FilesystemIterator::SKIP_DOTS)) as $f) {
+            $html = preg_replace(['/@php\b(?!\().*?@endphp/s', '/<(script|style)\b.*?<\/\1>/s', '/\{\{--.*?--\}\}/s'], '', file_get_contents($f->getPathname()));
+            $html = preg_replace('/\{\{.*?\}\}|\{!!.*?!!\}/s', '7/7', $html);
+            $html = preg_replace(['/@[a-z]+\s*(\((?:[^()]|(?1))*\))/is', '/@[a-z]+\b/i'], '<x>', $html);
+            preg_match_all('/>([^<>]+)</', $html, $text);
+            preg_match_all('/\s(?:placeholder|title|aria-label|alt|wire:confirm)="([^"]+)"/', $html, $attrs);
+            foreach ([...$text[1], ...$attrs[1]] as $t) {
+                $t = trim(preg_replace('/\s+/', ' ', html_entity_decode($t)));
+                if (preg_match(self::CIRI, $t) && ! str_starts_with($t, 'GET /api') && Kamus::teks($t) === $t) {
+                    $bad[] = basename($f->getPathname()).': '.$t;
+                }
+            }
+        }
+        $this->assertSame([], $bad, implode("\n", $bad));
     }
 
     public function test_kamus_rapi(): void
@@ -90,6 +111,10 @@ class BahasaTest extends DemoTestCase
         // Terjemahan tetap diamankan sebagai teks HTML.
         $this->assertStringNotContainsString('<img', Kamus::html('<b>Kirim ke &lt;img src=x onerror=alert(1)&gt;</b>'));
         $this->assertStringContainsString("'Set the project\\&#039;s customer first.'", Kamus::html("<b x-text=\"'Isi dulu pelanggan proyeknya.'\">"));
+        // Catatan yang ditulis pengguna tidak boleh diterjemahkan setengah-setengah.
+        foreach (['Harga berlaku 14 hari. Uang muka 30% saat pesan.', 'Untuk acara kantor', 'Kirim ke Jakarta besok', 'Pembayaran listrik toko', 'Pesanan khusus Pak Rudi', 'Jumlah tamu 40 orang'] as $note) {
+            $this->assertSame($note, Kamus::teks($note));
+        }
         app()->setLocale('id');
         $this->assertSame('Harga', Kamus::teks('Harga'));
     }

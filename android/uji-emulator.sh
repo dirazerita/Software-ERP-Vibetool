@@ -3,6 +3,7 @@
 set -euo pipefail
 adb install -r -g android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r -g android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell cmd locale set-app-locales com.jodmdia.erp.uji --locales id-ID
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell am instrument -w com.jodmdia.erp.uji.test/androidx.test.runner.AndroidJUnitRunner > hasil.txt || true
 cat hasil.txt
