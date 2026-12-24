@@ -7,4 +7,4 @@
 @if (session('galat'))<p class="pub-pesan erp-buruk" role="alert">{{ session('galat') }}</p>@endif
 @if ($errors->any())<div class="pub-pesan erp-buruk" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
 @yield('isi')
-</main><footer><div class="pub-lebar pub-baris erp-kecil erp-redup"><span>{{ collect([$t?->phone, $t?->email, $t?->city])->filter()->implode(' · ') }}</span>@include('bagian.merek')</div></footer></body></html>
+</main><footer><div class="pub-lebar pub-baris erp-kecil erp-redup"><span>{{ collect([$t?->phone, $t?->email, $t?->city])->filter()->implode(' · ') }}</span>@include('bagian.bahasa')@include('bagian.merek')</div></footer></body></html>

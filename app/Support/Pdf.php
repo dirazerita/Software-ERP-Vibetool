@@ -19,7 +19,7 @@ class Pdf
         $disk = Storage::disk('public');
         $logo = $c->logo && $disk->exists($c->logo) && ! str_ends_with(strtolower($c->logo), '.svg') ? 'data:'.$disk->mimeType($c->logo).';base64,'.base64_encode($disk->get($c->logo)) : null;
 
-        return new static(app('dompdf.wrapper')->loadView($view, $data + ['c' => $c, 'logo' => $logo])->setPaper($paper, $orientation), $official);
+        return new static(app('dompdf.wrapper')->loadHTML(Kamus::html(view($view, $data + ['c' => $c, 'logo' => $logo])->render()))->setPaper($paper, $orientation), $official);
     }
 
     public function pages(): int

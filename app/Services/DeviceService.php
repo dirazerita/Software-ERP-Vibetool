@@ -11,7 +11,7 @@ use Throwable;
 /** Mengubah catatan mesin absensi menjadi absensi harian. */
 class DeviceService
 {
-    protected const DIRECTIONS = ['0' => 'Masuk', '1' => 'Pulang', '2' => 'Istirahat', '3' => 'Kembali', '4' => 'Lembur masuk', '5' => 'Lembur pulang'];
+    protected const DIRECTIONS = ['0' => 'Masuk', '1' => 'Pulang', '2' => 'Istirahat', '3' => 'Selesai istirahat', '4' => 'Lembur masuk', '5' => 'Lembur pulang'];
 
     protected const WAYS = ['0' => 'Sandi', '1' => 'Sidik jari', '4' => 'Kartu', '15' => 'Wajah', '25' => 'Telapak'];
 

@@ -2,6 +2,7 @@
 
 namespace App\Erp;
 
+use App\Support\Kamus;
 use App\Support\Rp;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -73,6 +74,8 @@ class Exporter
 
     public static function sheet(array $head, iterable $rows, string $name, string $type = 'xlsx'): StreamedResponse
     {
+        $head = Kamus::daftar($head);
+
         return response()->streamDownload(function () use ($head, $rows, $type) {
             if ($type === 'csv') {
                 $out = fopen('php://output', 'w');
@@ -100,7 +103,7 @@ class Exporter
 
     public static function pdf(string $title, array $head, array $rows, string $name, array $right = [], string $sub = ''): StreamedResponse
     {
-        $pdf = app('dompdf.wrapper')->loadView('cetak.tabel', compact('title', 'head', 'rows', 'right', 'sub'))->setPaper('a4', count($head) > 6 ? 'landscape' : 'portrait');
+        $pdf = app('dompdf.wrapper')->loadHTML(Kamus::html(view('cetak.tabel', compact('title', 'head', 'rows', 'right', 'sub'))->render()))->setPaper('a4', count($head) > 6 ? 'landscape' : 'portrait');
 
         return response()->streamDownload(fn () => print ($pdf->output()), "$name.pdf");
     }

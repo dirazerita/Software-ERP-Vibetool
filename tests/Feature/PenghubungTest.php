@@ -122,7 +122,7 @@ class PenghubungTest extends DemoTestCase
     {
         $this->assertSame('b596b73e0cc6de07ac26f036364178ab16b0a907af13d43f0a0cd2345f582dc8', Tiktok::sign('e59af819cc', '/authorization/202309/shops', ['app_key' => '29a39d', 'timestamp' => '1623812664']));
         $this->atur(['market.tiktok' => ['id' => 'app', 'key' => 'rahasia', 'service' => '99']]);
-        $p = Product::where('type', 'stok')->where('qty_on_hand', '>', 5)->where('track_by', '!=', 'serial')->where('is_active', true)->first() ?? Product::where('type', 'stok')->where('qty_on_hand', '>', 5)->first();
+        $p = Product::where('type', 'stok')->where('qty_on_hand', '>', 5)->where('tracking', 'tidak')->where('is_active', true)->firstOrFail();
         $order = fn (string $id, string $status) => ['id' => $id, 'status' => $status, 'create_time' => now()->subHour()->timestamp, 'buyer_nickname' => 'pembeli', 'payment' => ['shipping_fee' => '9000'], 'recipient_address' => ['full_address' => 'Jl. Uji 1'],
             'line_items' => [['sku_id' => '1', 'seller_sku' => $p->sku, 'product_name' => $p->name, 'original_price' => '50000', 'seller_discount' => '5000', 'sale_price' => '40000'], ['sku_id' => '1', 'seller_sku' => $p->sku, 'product_name' => $p->name, 'original_price' => '50000', 'seller_discount' => '5000', 'sale_price' => '40000']]];
         $orders = [$order('576001', 'AWAITING_SHIPMENT'), $order('576002', 'UNPAID')];
@@ -169,7 +169,7 @@ class PenghubungTest extends DemoTestCase
     public function test_marketplace_shopee_dan_lazada(): void
     {
         $this->atur(['market.shopee' => ['id' => '123', 'key' => 'k'], 'market.lazada' => ['id' => 'lz', 'key' => 'k']]);
-        $p = Product::where('type', 'stok')->where('qty_on_hand', '>', 5)->first();
+        $p = Product::where('type', 'stok')->where('qty_on_hand', '>', 5)->where('tracking', 'tidak')->firstOrFail();
         Http::fake([
             '*/auth/token/get*' => Http::response(['access_token' => 'a', 'refresh_token' => 'r', 'expire_in' => 14400, 'error' => '']),
             '*/auth/access_token/get*' => Http::response(['access_token' => 'a2', 'refresh_token' => 'r2', 'expire_in' => 14400, 'error' => '']),

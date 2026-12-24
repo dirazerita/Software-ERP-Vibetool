@@ -4,6 +4,7 @@ namespace App\Erp;
 
 use App\Models\ImportBatch;
 use App\Services\CsvReader;
+use App\Support\Kamus;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -55,7 +56,7 @@ class Importer
                 DB::transaction(function () use ($row, $resource, $fields, $model, $idKey, $update, &$cache) {
                     $data = [];
                     foreach ($fields as $f) {
-                        $raw = $row[CsvReader::key($f->label)] ?? $row[$f->key] ?? null;
+                        $raw = $row[CsvReader::key($f->label)] ?? $row[CsvReader::key(Kamus::teks($f->label))] ?? $row[$f->key] ?? null;
                         if ($raw === null || trim((string) $raw) === '') {
                             continue;
                         }
@@ -96,7 +97,7 @@ class Importer
             'money', 'num', 'pct' => CsvReader::number($raw) ?? throw new \RuntimeException("{$f->label} bukan angka"),
             'date', 'datetime' => CsvReader::date($raw) ?? throw new \RuntimeException("{$f->label} bukan tanggal"),
             'bool' => in_array(strtolower($raw), ['1', 'ya', 'yes', 'true', 'y', 'aktif'], true),
-            'select' => array_key_exists($raw, $f->options) ? $raw : (array_search(strtolower($raw), array_map('strtolower', $f->options), true) ?: throw new \RuntimeException("{$f->label} \"$raw\" tidak dikenal")),
+            'select' => array_key_exists($raw, $f->options) ? $raw : (array_search(strtolower($raw), array_map('strtolower', $f->options), true) ?: array_search(strtolower($raw), array_map('strtolower', Kamus::daftar($f->options)), true) ?: throw new \RuntimeException("{$f->label} \"$raw\" tidak dikenal")),
             'tags' => array_map('trim', explode(',', $raw)),
             'rel' => $cache[$f->key][$raw] ??= (function () use ($f, $raw, $model) {
                 $related = (new $model)->{$f->relation}()->getRelated();

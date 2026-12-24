@@ -37,8 +37,8 @@ class RentalResource extends ErpResource
             F::money('deposit', 'Deposit')->default(0),
             F::money('penalty_per_day', 'Denda per hari')->default(0)->form(),
             F::money('total', 'Total sewa')->list()->total(),
-            F::date('returned_at', 'Kembali')->list(),
-            F::status(['draft' => 'Draf', 'berjalan' => 'Disewa', 'selesai' => 'Kembali']),
+            F::date('returned_at', 'Dikembalikan')->list(),
+            F::status(['draft' => 'Draf', 'berjalan' => 'Disewa', 'selesai' => 'Dikembalikan']),
             F::area('notes', 'Catatan'),
             F::lines('lines', 'Barang disewa', [
                 F::rel('asset_id', 'Aset', 'asset'),

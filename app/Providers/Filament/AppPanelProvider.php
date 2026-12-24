@@ -5,9 +5,12 @@ namespace App\Providers\Filament;
 use App\Erp\Modules;
 use App\Filament\Pages\Beranda;
 use App\Filament\Pages\Obrolan;
+use App\Http\Middleware\Bahasa;
 use App\Http\Middleware\SetTenant;
 use App\Models\Company;
 use App\Services\ChatService;
+use App\Support\Kamus;
+use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -52,12 +55,13 @@ class AppPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->navigation(fn (NavigationBuilder $builder) => static::menu($builder))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('bagian.merek', ['kelas' => 'erp-merek-samping']))
-            ->renderHook(PanelsRenderHook::SIMPLE_PAGE_END, fn () => view('bagian.merek', ['kelas' => 'erp-merek-masuk']))
+            ->renderHook(PanelsRenderHook::SIMPLE_PAGE_END, fn () => view('bagian.bahasa')->render().view('bagian.merek', ['kelas' => 'erp-merek-masuk'])->render())
+            ->userMenuItems(collect(Kamus::BAHASA)->map(fn ($name, $code) => Action::make('bahasa_'.$code)->label($name)->icon('heroicon-o-language')->url(fn () => route('bahasa', $code))->visible(fn () => app()->getLocale() !== $code))->values()->all())
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('bagian.sso')->render().(config('erp.demo') ? view('bagian.akun-demo')->render() : ''))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('bagian.kepala'))
             ->middleware([
                 EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, AuthenticateSession::class, ShareErrorsFromSession::class,
-                PreventRequestForgery::class, SubstituteBindings::class, DisableBladeIconComponents::class, DispatchServingFilamentEvent::class,
+                PreventRequestForgery::class, Bahasa::class, SubstituteBindings::class, DisableBladeIconComponents::class, DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([Authenticate::class]);
     }

@@ -22,7 +22,8 @@ class ApiAuth
         }
         Tenant::set($token->company);
         auth()->setUser($token->user);
-        ApiToken::withoutEvents(fn () => $token->update(['last_used_at' => now()]));
+        // Cukup dicatat per menit supaya setiap bacaan tidak ikut menulis ke basis data.
+        (! $token->last_used_at || $token->last_used_at < now()->subMinute()) && ApiToken::withoutEvents(fn () => $token->update(['last_used_at' => now()]));
 
         return $next($request);
     }

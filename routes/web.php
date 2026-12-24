@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\CetakController;
 use App\Http\Controllers\MarketplaceController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\SsoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/app');
+Route::get('bahasa/{kode}', BahasaController::class)->name('bahasa');
 Route::redirect('/login', '/app/login')->name('login');
 
 Route::middleware('throttle:30,1,sso')->controller(SsoController::class)->group(function () {

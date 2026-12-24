@@ -61,7 +61,7 @@
                 <div class="flex flex-wrap gap-1.5"><template x-for="n in pecahan()" :key="n"><button type="button" class="erp-tombol" x-on:click="bayar[0].jumlah = n" x-text="rp(n)"></button></template><button type="button" class="erp-tombol" x-on:click="bayar.push({ cara: 'qris', jumlah: Math.max(0, h.total - diterima()), ref: '' })">+ Cara bayar lain</button></div>
                 <input class="erp-input" x-model="catatan" placeholder="Catatan (opsional)" aria-label="Catatan">
                 <div class="erp-total text-base font-semibold"><span x-text="diterima() >= h?.total ? 'Kembali' : 'Kurang'"></span><span :class="diterima() >= h?.total ? 'erp-baik' : 'erp-buruk'" x-text="rp(Math.abs(diterima() - (h?.total || 0)))"></span></div>
-                <div class="flex gap-2"><button type="button" class="erp-tombol" x-on:click="dialog = false">Kembali</button><button type="button" class="erp-tombol utama flex-1" x-on:click="proses()" :disabled="sibuk" x-text="sibuk ? 'Menyimpan...' : 'Selesaikan'"></button></div>
+                <div class="flex gap-2"><button type="button" class="erp-tombol" x-on:click="dialog = false">Batal</button><button type="button" class="erp-tombol utama flex-1" x-on:click="proses()" :disabled="sibuk" x-text="sibuk ? 'Menyimpan...' : 'Selesaikan'"></button></div>
             </div></div></template>
             <template x-teleport="body"><div class="erp-latar" x-show="struk" x-cloak><div class="erp-bidang erp-dialog erp-isi space-y-3 text-center" role="dialog" aria-label="Transaksi selesai">
                 <p class="erp-redup" x-text="struk?.nomor"></p><p class="text-3xl font-bold" x-text="'Kembali ' + rp(struk?.kembali || 0)"></p><p x-text="'Total ' + rp(struk?.total || 0)"></p>
