@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\BizException;
 use App\Filament\Pages\Akuntansi\LabaRugi;
 use App\Models\User;
+use App\Services\LanguageService;
 use App\Support\Kamus;
 use App\Support\Tenant;
 use Tests\DemoTestCase;
@@ -136,5 +138,47 @@ class BahasaTest extends DemoTestCase
         $body = ['email' => 'pemilik@demo.test', 'sandi' => 'salah', 'perangkat' => 'Tes'];
         $this->postJson('/api/v1/ponsel/masuk', $body, ['Accept-Language' => 'id'])->assertJsonFragment(['pesan' => 'Email atau kata sandi salah.']);
         $this->postJson('/api/v1/ponsel/masuk', $body, ['Accept-Language' => 'en-US'])->assertJsonFragment(['pesan' => 'Wrong email or password.']);
+    }
+
+    public function test_semua_bahasa_bawaan_lengkap(): void
+    {
+        $en = array_keys(json_decode(file_get_contents(lang_path('kamus/en.json')), true));
+        foreach (array_diff(array_keys(Kamus::BAHASA), ['id', 'en']) as $code) {
+            $this->assertSame([], array_values(array_diff($en, array_keys(json_decode(file_get_contents(lang_path("kamus/$code.json")), true)))), "Tambahkan ke lang/kamus/$code.json");
+            $this->assertFileExists(lang_path("$code/validation.php"));
+        }
+        $u = User::where('email', 'pemilik@demo.test')->first();
+        foreach (['ms' => ['', 'lang="ms"'], 'zh_CN' => ['', 'lang="zh-CN"']] as $code => [, $lang]) {
+            app()->setLocale($code);
+            $judul = Kamus::teks('Laba rugi');
+            $u->update(['locale' => $code]);
+            $this->actingAs($u->fresh())->get(LabaRugi::getUrl(tenant: $u->companies()->first()))->assertOk()->assertSee($judul)->assertSee($lang, false)->assertSee('Harindra Darmawan')->assertDontSee('Laba kotor');
+            $this->assertNotSame('Laba rugi', $judul);
+        }
+        $this->postJson('/api/v1/ponsel/masuk', ['email' => 'pemilik@demo.test', 'sandi' => 'salah', 'perangkat' => 'Tes'], ['Accept-Language' => 'zh-CN'])->assertJsonMissing(['pesan' => 'Email atau kata sandi salah.']);
+    }
+
+    public function test_bahasa_buatan_sendiri(): void
+    {
+        $u = User::where('email', 'pemilik@demo.test')->first();
+        $c = $u->companies()->first();
+        Tenant::set($c);
+        $this->actingAs($u);
+        $csv = tempnam(sys_get_temp_dir(), 'bhs');
+        file_put_contents($csv, "Bahasa Indonesia,English,Terjemahan\nLaba rugi,Profit and loss,Bathi rugi\nTiket {} dibuat.,Ticket {} created.,Tiket digawe\nBukan teks layar,x,y\nHarga,Price,\n");
+        $this->assertSame(['terisi' => 1, 'dilewati' => 2], LanguageService::import('jv', 'Basa Jawa', 'en', $csv));
+        $code = 'k'.$c->id.'_jv';
+        try {
+            $this->get('/bahasa/'.$code)->assertRedirect();
+            $this->get('/bahasa/k999_jv')->assertNotFound();
+            $this->get('/bahasa/..%2Fen')->assertNotFound();
+            $this->actingAs($u->fresh())->get(LabaRugi::getUrl(tenant: $c))->assertOk()->assertSee('Bathi rugi')->assertSee('Gross profit')->assertSee('lang="jv"', false);
+        } finally {
+            Tenant::set($c->fresh());
+            LanguageService::remove('jv');
+        }
+        $this->assertSame('id', $u->fresh()->locale);
+        $this->expectException(BizException::class);
+        LanguageService::import('../x', 'X', 'id', $csv);
     }
 }

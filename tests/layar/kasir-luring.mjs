@@ -67,9 +67,11 @@ await p.click('dialog button.utama');
 await p.waitForSelector('text=Selisih Rp 0');
 await p.click('dialog .tutup');
 // Bahasa Inggris.
-await p.click('#bahasa');
-await p.waitForSelector('text=Open shift');
-assert.equal(await p.locator('text=Buka shift').count(), 0);
+for (const [kode, teks] of [['en', 'Open shift'], ['ms', 'Buka syif'], ['zh', '开班']]) {
+    await p.selectOption('#bahasa', kode);
+    await p.waitForSelector('text=' + teks);
+    assert.equal(await p.locator('text=Buka shift').count(), 0);
+}
 assert.deepEqual(galat, []);
 await browser.close();
 console.log('Kasir luring lolos.');

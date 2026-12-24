@@ -11,7 +11,7 @@ class BahasaController extends Controller
 {
     public function __invoke(Request $request, string $kode)
     {
-        abort_unless(isset(Kamus::BAHASA[$kode]), 404);
+        abort_unless(Kamus::known($kode), 404);
         $request->user()?->update(['locale' => $kode]);
 
         return redirect()->back(fallback: '/app')->withCookie(Cookie::forever('bahasa', $kode));

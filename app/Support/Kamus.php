@@ -12,7 +12,7 @@ namespace App\Support;
  */
 class Kamus
 {
-    public const BAHASA = ['id' => 'Bahasa Indonesia', 'en' => 'English'];
+    public const BAHASA = ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ms' => 'Bahasa Melayu', 'zh_CN' => '简体中文'];
 
     /** Atribut HTML yang dibaca pengguna. */
     protected const ATTRS = 'placeholder|title|aria-label|alt|wire:confirm|data-label';
@@ -24,7 +24,36 @@ class Kamus
 
     public static function active(): bool
     {
-        return app()->getLocale() !== 'id' && isset(self::BAHASA[app()->getLocale()]);
+        return app()->getLocale() !== 'id' && static::known(app()->getLocale());
+    }
+
+    /** Bahasa bawaan, atau bahasa buatan perusahaan dengan kode "k{nomor perusahaan}_{kode}". */
+    public static function known(mixed $code): bool
+    {
+        return is_string($code) && (isset(self::BAHASA[$code]) || (($file = static::file($code)) && is_file($file)));
+    }
+
+    /** Pilihan untuk pengguna atau pengunjung saat ini. @return array<string, string> */
+    public static function pilihan(): array
+    {
+        $own = [];
+        foreach (Tenant::get() ? [Tenant::get()] : [] as $c) {
+            foreach ($c->settings['bahasa'] ?? [] as $code => $x) {
+                $own["k{$c->id}_$code"] = $x['nama'];
+            }
+        }
+
+        return self::BAHASA + $own;
+    }
+
+    public static function file(string $code): ?string
+    {
+        return preg_match('/^k(\d+)_([a-z]{2,8})$/', $code, $m) ? storage_path("app/private/kamus/$m[1]/$m[2].json") : null;
+    }
+
+    public static function flush(): void
+    {
+        static::$loaded = [];
     }
 
     /** @return array{0: array<string, string>, 1: array<int, array{0: string, 1: string, 2: array<int, string>, 3: int}>} */
@@ -33,8 +62,16 @@ class Kamus
         $code = app()->getLocale();
         if (! isset(static::$loaded[$code])) {
             $exact = $patterns = [];
-            $file = lang_path("kamus/$code.json");
-            foreach (is_file($file) ? json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) : [] as $from => $to) {
+            $read = fn (string $file) => is_file($file) ? json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) : [];
+            $own = static::file($code);
+            $words = $read($own ?? lang_path("kamus/$code.json"));
+            if ($own) {
+                // Yang belum diterjemahkan tampil dalam bahasa dasarnya.
+                $base = $words['_dasar'] ?? 'id';
+                unset($words['_dasar']);
+                $words = array_filter($words, fn ($v) => $v !== '') + ($base !== 'id' && isset(self::BAHASA[$base]) ? $read(lang_path("kamus/$base.json")) : []);
+            }
+            foreach ($words as $from => $to) {
                 if (preg_match_all('/\{([#=]?)\}/', $from, $kinds)) {
                     $regex = strtr(preg_quote($from, '/'), ['\{\}' => '(.+?)', '\{\=\}' => '(.+?)', '\{\#\}' => '(-?(?:Rp ?)?\d[^\s]*(?: \d[^\s]*)*)']);
                     $patterns[] = ['/^'.$regex.'$/su', $to, $kinds[1], strlen($from)];

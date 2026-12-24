@@ -109,6 +109,10 @@ for (const [u, n] of [['/laba-rugi', 'laba-rugi-en'], ['', 'beranda-en'], ['/kas
     await buka(p, app + u, 'd-' + n, false);
 }
 if (! (await p.locator('html').getAttribute('lang')).startsWith('en')) catatan.push('STATUS bahasa Inggris tidak aktif');
+for (const [kode, n] of [['ms', 'ms'], ['zh_CN', 'zh']]) {
+    await p.goto(base + '/bahasa/' + kode);
+    await buka(p, app, 'd-beranda-' + n, false);
+}
 await p.goto(base + '/bahasa/id');
 await browser.close();
 writeFileSync('foto/catatan.txt', catatan.join('\n') || 'bersih');

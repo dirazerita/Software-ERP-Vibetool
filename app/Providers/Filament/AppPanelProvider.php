@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Erp\Modules;
 use App\Filament\Pages\Beranda;
 use App\Filament\Pages\Obrolan;
+use App\Filament\Pages\Pengaturan\BahasaLain;
 use App\Filament\Pages\Studio\Aplikasi;
 use App\Http\Middleware\Bahasa;
 use App\Http\Middleware\SetTenant;
@@ -58,7 +59,8 @@ class AppPanelProvider extends PanelProvider
             ->navigation(fn (NavigationBuilder $builder) => static::menu($builder))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('bagian.merek', ['kelas' => 'erp-merek-samping']))
             ->renderHook(PanelsRenderHook::SIMPLE_PAGE_END, fn () => view('bagian.bahasa')->render().view('bagian.merek', ['kelas' => 'erp-merek-masuk'])->render())
-            ->userMenuItems(collect(Kamus::BAHASA)->map(fn ($name, $code) => Action::make('bahasa_'.$code)->label($name)->icon('heroicon-o-language')->url(fn () => route('bahasa', $code))->visible(fn () => app()->getLocale() !== $code))->values()->all())
+            ->userMenuItems([...collect(Kamus::BAHASA)->map(fn ($name, $code) => Action::make('bahasa_'.$code)->label($name)->icon('heroicon-o-language')->url(fn () => route('bahasa', $code))->visible(fn () => app()->getLocale() !== $code))->values()->all(),
+                Action::make('bahasa_lain')->label('Bahasa lain')->icon('heroicon-o-language')->url(fn () => BahasaLain::getUrl())->visible(fn () => count(Kamus::pilihan()) > count(Kamus::BAHASA))])
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('bagian.sso')->render().(config('erp.demo') ? view('bagian.akun-demo')->render() : ''))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('bagian.kepala'))
             ->middleware([

@@ -21,7 +21,8 @@ class Bahasa
     {
         $api = $request->is('api/*');
         $code = $api ? substr((string) $request->header('Accept-Language'), 0, 2) : ($request->user()?->locale ?: $request->cookie('bahasa'));
-        App::setLocale(is_string($code) && isset(Kamus::BAHASA[$code]) ? $code : 'id');
+        $code === 'zh' && $code = 'zh_CN';
+        App::setLocale(Kamus::known($code) ? $code : 'id');
 
         $response = $next($request);
         if (! Kamus::active()) {
@@ -39,7 +40,8 @@ class Bahasa
             }
             $response->setContent(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION));
         } elseif (str_contains($type, 'text/html') && is_string($response->getContent())) {
-            $response->setContent(str_replace('<html lang="id"', '<html lang="'.app()->getLocale().'"', Kamus::html($response->getContent())));
+            $lang = str_replace('_', '-', preg_replace('/^k\d+_/', '', app()->getLocale()));
+            $response->setContent(preg_replace('/(<html\b[^>]*\slang=")[^"]*"/', '${1}'.$lang.'"', Kamus::html($response->getContent()), 1));
         }
 
         return $response;
