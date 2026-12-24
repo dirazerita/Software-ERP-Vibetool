@@ -149,14 +149,14 @@ class DocumentService
     }
 
     /** Ajukan: periksa aturan, minta persetujuan bila perlu, selain itu langsung posting. */
-    public static function submit(Document $doc): Document
+    public static function submit(Document $doc, bool $approval = true): Document
     {
         if (! in_array($doc->status, ['draft', 'ditolak'], true)) {
             throw new BizException('Dokumen ini sudah diproses.');
         }
         static::recalc($doc);
         static::validate($doc);
-        if (ApprovalService::request($doc, $doc->type, $doc->total * $doc->rate)) {
+        if ($approval && ApprovalService::request($doc, $doc->type, $doc->total * $doc->rate)) {
             $doc->update(['status' => 'menunggu']);
 
             return $doc;
@@ -602,6 +602,9 @@ class DocumentService
                     in_array($to, ['faktur_jual', 'faktur_beli'], true) => $l->qty - max($l->qty_billed, $source->type === 'penawaran' ? $l->qty_done : 0),
                     default => $l->qty - $l->qty_done,
                 };
+                if (in_array($source->type, ['pengiriman', 'penerimaan'], true) && in_array($to, ['faktur_jual', 'faktur_beli'], true) && $l->sourceLine) {
+                    $left = min($left, static::unbilled($l->sourceLine, $source->type));
+                }
                 if (in_array($to, ['pengiriman', 'penerimaan'], true) && ! in_array($l->product?->type, ['stok', 'paket'], true)) {
                     $left = 0;
                 }
@@ -638,6 +641,14 @@ class DocumentService
         });
     }
 
+    /** Sisa pesanan yang belum difakturkan, supaya faktur di muka tidak ditagih lagi lewat surat jalan. */
+    protected static function unbilled(DocumentLine $orderLine, string $via): float
+    {
+        $moved = (float) DocumentLine::where('source_line_id', $orderLine->id)->whereHas('document', fn ($q) => $q->where('type', $via)->where('status', 'selesai'))->sum('qty');
+
+        return max(0, round(max($orderLine->qty, $moved) - $orderLine->qty_billed, 4));
+    }
+
     /** Baris yang boleh ditagih: dari surat jalan/penerimaan yang belum ditagih, atau langsung dari pesanan. */
     protected static function billable(Document $order, string $via): Collection
     {
@@ -645,8 +656,9 @@ class DocumentService
         foreach ($order->lines()->with('product')->get() as $line) {
             $moves = DocumentLine::where('source_line_id', $line->id)->whereHas('document', fn ($q) => $q->where('type', $via)->where('status', 'selesai'))->with('product')->get();
             $viaQty = 0;
+            $room = static::unbilled($line, $via);
             foreach ($moves as $m) {
-                $open = $m->qty - $m->qty_billed;
+                $open = min($m->qty - $m->qty_billed, $room - $viaQty);
                 if ($open > 0.0001) {
                     $out->push([$m, round($open, 4)]);
                     $viaQty += $open;

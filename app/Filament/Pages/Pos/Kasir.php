@@ -2,11 +2,14 @@
 
 namespace App\Filament\Pages\Pos;
 
+use App\Erp\Act;
 use App\Erp\ErpPage;
 use App\Models\Partner;
 use App\Models\PosRegister;
 use App\Models\PosSession;
 use App\Models\ProductCategory;
+use App\Services\PosService;
+use App\Support\Perm;
 use App\Support\Tenant;
 use Filament\Notifications\Notification;
 
@@ -36,8 +39,6 @@ class Kasir extends ErpPage
 
     public $kasAkhir = 0;
 
-    public ?array $struk = null;
-
     public function mount(): void
     {
         $this->sesi = PosService::current()?->id;
@@ -46,12 +47,12 @@ class Kasir extends ErpPage
 
     public function buka(): void
     {
-        \App\Erp\Act::try(fn () => $this->sesi = PosService::open((int) $this->register, (float) $this->kasAwal)->id);
+        Act::try(fn () => $this->sesi = PosService::open((int) $this->register, (float) $this->kasAwal)->id);
     }
 
     public function tutup(): void
     {
-        if (\App\Erp\Act::try(fn () => PosService::close(PosSession::findOrFail($this->sesi), (float) $this->kasAkhir))) {
+        if (Act::try(fn () => PosService::close(PosSession::findOrFail($this->sesi), (float) $this->kasAkhir))) {
             Notification::make()->title('Shift ditutup.')->success()->send();
             $this->sesi = null;
         }
@@ -60,19 +61,27 @@ class Kasir extends ErpPage
     /** Dipanggil layar kasir untuk mencari barang. */
     public function cari(string $kata = '', ?int $kategori = null): array
     {
+        Perm::authorize('pos', 'buat');
+
         return PosService::search($kata, $kategori);
     }
 
     /** Hitung promo dan total di server supaya sama dengan struk. */
-    public function hitung(array $keranjang, ?string $kode = null, ?int $pelanggan = null): array
+    public function hitung(array $keranjang, ?string $kode = null, ?int $pelanggan = null, int $poin = 0): ?array
     {
-        return PosService::quote($keranjang, $kode, $pelanggan);
+        Perm::authorize('pos', 'buat');
+        $out = null;
+        Act::try(function () use (&$out, $keranjang, $kode, $pelanggan, $poin) {
+            $out = PosService::quote($keranjang, $kode, $pelanggan, $poin);
+        });
+
+        return $out;
     }
 
     public function bayar(array $keranjang, array $bayar, ?int $pelanggan = null, ?string $kode = null, int $poin = 0, string $catatan = ''): ?array
     {
         $out = null;
-        \App\Erp\Act::try(function () use (&$out, $keranjang, $bayar, $pelanggan, $kode, $poin, $catatan) {
+        Act::try(function () use (&$out, $keranjang, $bayar, $pelanggan, $kode, $poin, $catatan) {
             $out = PosService::checkout(PosSession::findOrFail($this->sesi), $keranjang, $bayar, $pelanggan, $kode, $poin, $catatan);
         });
 

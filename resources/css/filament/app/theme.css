@@ -1,0 +1,25 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '../../erp.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../app/Erp/**/*';
+@source '../../../../resources/views/**/*';
+
+/* Panel dibuat rapat: orang bekerja berjam-jam di tabel, bukan di kartu besar. */
+.fi-main {
+    padding-block: 1.25rem;
+}
+.fi-header-heading {
+    font-size: 1.375rem;
+    letter-spacing: -0.015em;
+}
+.fi-sidebar-item-btn {
+    padding-block: 0.4rem;
+}
+.fi-ta-cell .fi-ta-text {
+    padding-block: 0.6rem;
+}
+.fi-ta-table {
+    font-variant-numeric: tabular-nums;
+}

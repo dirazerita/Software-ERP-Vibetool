@@ -4,13 +4,16 @@ namespace App\Filament\Resources\Pengaturan;
 
 use App\Erp\ErpResource;
 use App\Erp\F;
+use App\Exceptions\BizException;
 use App\Models\Role;
+use App\Services\UserService;
 use App\Support\Perm;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class RoleResource extends ErpResource
@@ -72,7 +75,21 @@ class RoleResource extends ErpResource
             }
         }
 
+        UserService::assertGrant($list);
+
         return ['name' => $data['name'], 'permissions' => $list];
+    }
+
+    /** Peran dengan hak lebih tinggi tidak bisa diubah oleh peran di bawahnya. */
+    public static function locked(Model $record): bool
+    {
+        try {
+            UserService::assertGrant($record->permissions ?? []);
+
+            return false;
+        } catch (BizException) {
+            return true;
+        }
     }
 
     public static function getPages(): array

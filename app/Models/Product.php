@@ -81,6 +81,11 @@ class Product extends BaseModel
         return $this->belongsTo(Product::class, 'parent_id');
     }
 
+    public function children(): HasMany
+    {
+        return $this->hasMany(Product::class, 'parent_id');
+    }
+
     public function units(): HasMany
     {
         return $this->hasMany(ProductUnit::class, 'product_id');

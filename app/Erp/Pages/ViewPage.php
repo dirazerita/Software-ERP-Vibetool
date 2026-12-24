@@ -2,11 +2,14 @@
 
 namespace App\Erp\Pages;
 
+use App\Erp\Act;
 use App\Erp\Exporter;
 use App\Erp\F;
+use App\Services\ApprovalService;
 use App\Support\Rp;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
 /** Halaman rincian: data, baris, lalu diskusi, lampiran, aktivitas, dan jejak audit. */
@@ -23,6 +26,14 @@ abstract class ViewPage extends ViewRecord
             EditAction::make()->visible(fn () => $r::canEdit($this->record)),
             DeleteAction::make()->visible(fn () => $r::canDelete($this->record))->using(fn ($record) => $r::remove($record))->successRedirectUrl($r::getUrl('index')),
         ];
+    }
+
+    /** Keputusan persetujuan dari halaman rincian. */
+    public function decide(int $approvalId, bool $yes): void
+    {
+        $approval = $this->record->approvals()->findOrFail($approvalId);
+        Act::try(fn () => ApprovalService::decide($approval, $yes)) && Notification::make()->title($yes ? 'Disetujui.' : 'Ditolak.')->success()->send();
+        $this->record->refresh();
     }
 
     /** @return array<int, array{label: string, nilai: string, lebar: bool}> */

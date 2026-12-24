@@ -1,0 +1,6 @@
+@php
+    use App\Support\Rp;
+    $x = \App\Services\ProjectService::profit($r);
+@endphp
+<section class="erp-bidang erp-angka overflow-hidden">@foreach (['Nilai kontrak' => $r->contract_value, 'Pendapatan' => $x['pendapatan'], 'Biaya' => $x['biaya'], 'Biaya tenaga' => $x['tenaga'], 'Laba' => $x['laba'], 'Sisa anggaran' => $x['sisa_anggaran']] as $l => $v)<div><small>{{ $l }}</small><b class="{{ $v < 0 ? 'erp-buruk' : '' }}">{{ Rp::short($v) }}</b></div>@endforeach</section>
+<section class="erp-bidang"><div class="erp-kepala"><h2>Tugas</h2><span class="flex gap-3 text-sm"><a class="erp-tautan" href="{{ \App\Filament\Pages\Proyek\PapanTugas::getUrl(['proyek' => $r->id]) }}">Papan</a><a class="erp-tautan" href="{{ \App\Filament\Pages\Proyek\JadwalGantt::getUrl(['proyek' => $r->id]) }}">Gantt dan kurva S</a></span></div><div class="erp-gulung"><table class="erp-tabel"><tbody>@forelse (\App\Models\Task::with('employee')->where('project_id', $r->id)->orderBy('due_date')->limit(50)->get() as $t)<tr><td>{{ $t->title }}</td><td>{{ $t->employee?->name }}</td><td>{{ $t->due_date?->format('d/m/Y') }}</td><td class="kanan">{{ $t->progress }}%</td><td><span class="erp-lencana {{ $t->status === 'selesai' ? 'baik' : '' }}">{{ ucfirst($t->status) }}</span></td></tr>@empty<tr><td><p class="erp-kosong">Belum ada tugas.</p></td></tr>@endforelse</tbody></table></div></section>

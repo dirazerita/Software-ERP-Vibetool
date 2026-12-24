@@ -96,7 +96,7 @@ class StockReports
             $out[] = static::row([$p->sku, $p->name, round(array_sum($recent) / count($recent), 1), ...$f['ramalan'], $p->qty_on_hand, max(0, round(array_sum($f['ramalan']) - $p->qty_on_hand, 1)) ?: '']);
             if (! $chart || array_sum($f['riwayat']) > $chart['jumlah']) {
                 $labels = [...array_keys($f['riwayat']), ...array_map(fn ($i) => now()->startOfMonth()->addMonths($i)->format('Y-m'), [0, 1, 2])];
-                $chart = ['jumlah' => array_sum($f['riwayat']), 'jenis' => 'garis', 'judul' => $p->name, 'label' => $labels, 'seri' => ['Terjual' => [...array_values($f['riwayat']), null, null, null], 'Ramalan' => [...array_fill(0, count($f['riwayat']), null), ...$f['ramalan']]]];
+                $chart = ['jumlah' => array_sum($f['riwayat']), 'jenis' => 'garis', 'uang' => false, 'judul' => $p->name, 'label' => $labels, 'seri' => ['Terjual' => [...array_values($f['riwayat']), null, null, null], 'Ramalan' => [...array_fill(0, count($f['riwayat']), null), ...$f['ramalan']]]];
             }
         }
         usort($out, fn ($a, $b) => $b['sel'][2] <=> $a['sel'][2]);

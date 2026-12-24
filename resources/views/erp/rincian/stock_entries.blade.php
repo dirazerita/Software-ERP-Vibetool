@@ -1,0 +1,1 @@
+@if ($r->journal_id && ($j = \App\Models\Journal::with('lines.account')->find($r->journal_id)))<section class="erp-bidang"><div class="erp-kepala"><h2>Jurnal</h2></div>@include('bagian.jurnal', ['journals' => collect([$j])])</section>@endif

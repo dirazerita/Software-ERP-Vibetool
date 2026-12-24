@@ -1,0 +1,699 @@
+:root {
+    --erp-bidang: #fff;
+    --erp-dasar: #fafaf9;
+    --erp-garis: #e7e5e4;
+    --erp-teks: #1c1917;
+    --erp-redup: #6f6862;
+    --erp-utama: #0f766e;
+    --erp-utama-lembut: #e6f4f1;
+    --erp-seri-1: #0d9488;
+    --erp-seri-2: #ea7317;
+    --erp-seri-3: #4f6bed;
+    --erp-seri-4: #c2410c;
+    --erp-seri-5: #7a716a;
+    --erp-seri-6: #a8a09a;
+    --erp-baik: #047857;
+    --erp-awas: #b45309;
+    --erp-buruk: #be123c;
+}
+.dark {
+    --erp-bidang: #1c1917;
+    --erp-dasar: #12100e;
+    --erp-garis: #35302c;
+    --erp-teks: #f5f5f4;
+    --erp-redup: #a8a29e;
+    --erp-utama: #2dd4bf;
+    --erp-utama-lembut: #12302c;
+    --erp-seri-1: #14a394;
+    --erp-seri-2: #e2701f;
+    --erp-seri-3: #7288f5;
+    --erp-seri-4: #d3602f;
+    --erp-baik: #34d399;
+    --erp-awas: #fbbf24;
+    --erp-buruk: #fb7185;
+}
+
+/* Merek */
+.erp-merek-samping,
+.erp-merek-masuk,
+.erp-merek {
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: var(--erp-redup);
+}
+.erp-merek-samping {
+    padding: 0.75rem 1.5rem 1rem;
+    border-top: 1px solid var(--erp-garis);
+}
+.fi-sidebar:not(.fi-sidebar-open) .erp-merek-samping {
+    display: none;
+}
+.erp-merek-masuk {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+.erp-merek-samping a,
+.erp-merek-masuk a,
+.erp-merek a {
+    color: var(--erp-utama);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.erp-demo {
+    margin-top: 1rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px dashed var(--erp-garis);
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--erp-redup);
+}
+.erp-demo div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+}
+.erp-demo button {
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.375rem;
+    background: var(--erp-utama-lembut);
+    color: var(--erp-utama);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Bidang dan tabel */
+.erp-bidang {
+    background: var(--erp-bidang);
+    border: 1px solid var(--erp-garis);
+    border-radius: 0.75rem;
+    color: var(--erp-teks);
+}
+.erp-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--erp-garis);
+}
+.erp-kepala h2,
+.erp-kepala h3 {
+    font-size: 0.9375rem;
+    font-weight: 650;
+}
+.erp-isi {
+    padding: 1rem;
+}
+.erp-redup {
+    color: var(--erp-redup);
+}
+.erp-kecil {
+    font-size: 0.8125rem;
+}
+.erp-gulung {
+    overflow-x: auto;
+}
+.erp-tabel {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+.erp-tabel th {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--erp-redup);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--erp-garis);
+}
+.erp-tabel td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--erp-garis) 60%, transparent);
+    vertical-align: top;
+}
+.erp-tabel tr:last-child td {
+    border-bottom: 0;
+}
+.erp-tabel .kanan {
+    text-align: right;
+    white-space: nowrap;
+}
+.erp-tabel tr.tebal td {
+    font-weight: 700;
+    background: var(--erp-dasar);
+}
+.erp-tabel a,
+.erp-tautan {
+    color: var(--erp-utama);
+    font-weight: 600;
+}
+.erp-tabel a:hover,
+.erp-tautan:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.erp-kosong {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--erp-redup);
+    font-size: 0.875rem;
+}
+.erp-lencana {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--erp-dasar);
+    border: 1px solid var(--erp-garis);
+    color: var(--erp-redup);
+    white-space: nowrap;
+}
+.erp-lencana.baik {
+    color: var(--erp-baik);
+    border-color: color-mix(in srgb, var(--erp-baik) 35%, transparent);
+    background: color-mix(in srgb, var(--erp-baik) 9%, transparent);
+}
+.erp-lencana.awas {
+    color: var(--erp-awas);
+    border-color: color-mix(in srgb, var(--erp-awas) 35%, transparent);
+    background: color-mix(in srgb, var(--erp-awas) 10%, transparent);
+}
+.erp-lencana.buruk {
+    color: var(--erp-buruk);
+    border-color: color-mix(in srgb, var(--erp-buruk) 35%, transparent);
+    background: color-mix(in srgb, var(--erp-buruk) 9%, transparent);
+}
+.erp-baik {
+    color: var(--erp-baik);
+}
+.erp-awas {
+    color: var(--erp-awas);
+}
+.erp-buruk {
+    color: var(--erp-buruk);
+}
+
+/* Isian kecil di halaman khusus */
+.erp-input {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--erp-garis);
+    border-radius: 0.5rem;
+    background: var(--erp-bidang);
+    color: var(--erp-teks);
+}
+.erp-input:focus-visible,
+.erp-tombol:focus-visible,
+.erp-fokus:focus-visible {
+    outline: 2px solid var(--erp-utama);
+    outline-offset: 1px;
+}
+.erp-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--erp-redup);
+}
+.erp-tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--erp-garis);
+    background: var(--erp-bidang);
+    color: var(--erp-teks);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.erp-tombol:hover {
+    background: var(--erp-dasar);
+}
+.erp-tombol.utama {
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #fff;
+}
+.erp-tombol.utama:hover {
+    background: #115e59;
+}
+.erp-tombol.bahaya {
+    color: var(--erp-buruk);
+}
+.erp-tombol:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Angka utama */
+.erp-angka {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+.erp-angka > * {
+    display: block;
+    padding: 0.875rem 1rem;
+    border-right: 1px solid var(--erp-garis);
+    border-bottom: 1px solid var(--erp-garis);
+    margin: 0 -1px -1px 0;
+}
+.erp-angka small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--erp-redup);
+}
+.erp-angka b {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Ubin modul */
+.erp-modul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    gap: 0.625rem;
+}
+.erp-modul a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--erp-bidang);
+    border: 1px solid var(--erp-garis);
+    border-radius: 0.75rem;
+    transition: border-color 0.15s;
+}
+.erp-modul a:hover {
+    border-color: var(--warna);
+}
+.erp-modul i {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    color: #fff;
+    background: var(--warna);
+}
+.erp-modul svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+.erp-modul strong {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.3;
+}
+.erp-modul span span {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--erp-redup);
+}
+
+/* Grafik */
+.erp-grafik {
+    --tinggi: 13rem;
+    font-size: 0.75rem;
+    color: var(--erp-redup);
+    font-variant-numeric: tabular-nums;
+}
+.erp-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.75rem;
+}
+.erp-legenda span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+.erp-legenda i {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+}
+.erp-bidang-grafik {
+    position: relative;
+    height: var(--tinggi);
+    margin-left: 3.25rem;
+}
+.erp-bidang-grafik .skala {
+    position: absolute;
+    inset-inline: 0;
+    border-top: 1px solid var(--erp-garis);
+}
+.erp-bidang-grafik .skala span {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.5rem;
+    transform: translateY(-50%);
+    white-space: nowrap;
+}
+.erp-bidang-grafik .pita {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+.erp-bidang-grafik .pita:hover,
+.erp-bidang-grafik .pita:focus-visible {
+    background: color-mix(in srgb, var(--erp-garis) 45%, transparent);
+    outline: none;
+}
+.erp-bidang-grafik .batang {
+    position: absolute;
+    max-width: 24px;
+}
+.erp-bidang-grafik svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.erp-keterangan {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    bottom: calc(100% + 0.25rem);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.5rem;
+    background: var(--erp-teks);
+    color: var(--erp-bidang);
+    white-space: nowrap;
+    pointer-events: none;
+}
+.pita:hover > .erp-keterangan,
+.pita:focus-visible > .erp-keterangan,
+.erp-baris-batang:hover .erp-keterangan,
+.erp-baris-batang:focus-visible .erp-keterangan {
+    display: block;
+}
+.pita.awal > .erp-keterangan {
+    left: 0;
+    transform: none;
+}
+.pita.akhir > .erp-keterangan {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+.erp-sumbu {
+    position: relative;
+    height: 1.25rem;
+    margin: 0.375rem 0 0 3.25rem;
+}
+.erp-sumbu span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+.erp-baris-batang {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(6rem, 30%) 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
+}
+.erp-baris-batang > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--erp-teks);
+}
+.erp-baris-batang .jalur {
+    display: grid;
+    gap: 2px;
+}
+.erp-baris-batang .isi {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.erp-baris-batang .isi i {
+    display: block;
+    height: 10px;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+}
+
+/* Papan */
+.erp-papan {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(15.5rem, 1fr);
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+.erp-lajur {
+    display: flex;
+    flex-direction: column;
+    min-height: 60vh;
+    padding: 0.625rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--erp-garis) 40%, transparent);
+}
+.erp-lajur.tuju {
+    outline: 2px dashed var(--erp-utama);
+}
+.erp-lajur header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.125rem 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+}
+.erp-kartu {
+    display: block;
+    margin-bottom: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--erp-garis);
+    background: var(--erp-bidang);
+    font-size: 0.8125rem;
+    cursor: grab;
+}
+.erp-kartu.seret {
+    opacity: 0.4;
+}
+
+/* Gantt */
+.erp-gantt {
+    min-width: 56rem;
+    font-size: 0.8125rem;
+}
+.erp-gantt .baris {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    border-bottom: 1px solid color-mix(in srgb, var(--erp-garis) 60%, transparent);
+}
+.erp-gantt .baris > div:first-child {
+    padding: 0.4rem 0.75rem;
+    border-right: 1px solid var(--erp-garis);
+}
+.erp-gantt .lintasan {
+    position: relative;
+    min-height: 2.25rem;
+}
+.erp-gantt .balok {
+    position: absolute;
+    top: 0.5rem;
+    height: 1.125rem;
+    min-width: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--erp-seri-1) 30%, var(--erp-bidang));
+    overflow: hidden;
+}
+.erp-gantt .balok i {
+    display: block;
+    height: 100%;
+    background: var(--erp-seri-1);
+}
+.erp-gantt .kini {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px dashed var(--erp-buruk);
+}
+
+/* Kasir */
+.erp-kasir {
+    display: grid;
+    gap: 0.75rem;
+}
+@media (min-width: 64rem) {
+    .erp-kasir {
+        grid-template-columns: 1fr 25rem;
+        height: calc(100vh - 9.5rem);
+    }
+    .erp-kasir > * {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+}
+.erp-barang {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    align-content: start;
+    gap: 0.5rem;
+    overflow-y: auto;
+    flex: 1;
+    padding: 0.75rem;
+}
+.erp-barang button {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 6rem;
+    padding: 0.625rem;
+    text-align: left;
+    border: 1px solid var(--erp-garis);
+    border-radius: 0.625rem;
+    background: var(--erp-bidang);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.erp-barang button:hover {
+    border-color: var(--erp-utama);
+}
+.erp-barang img {
+    width: 100%;
+    height: 4.5rem;
+    object-fit: cover;
+    border-radius: 0.375rem;
+    margin-bottom: 0.375rem;
+}
+.erp-keranjang {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 8rem;
+}
+.erp-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.125rem 0;
+    font-variant-numeric: tabular-nums;
+}
+.erp-total.besar {
+    font-size: 1.375rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+}
+.erp-latar {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(12 10 9 / 0.5);
+}
+.erp-dialog {
+    width: min(30rem, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+/* Kalender */
+.erp-kalender {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(7rem, 1fr));
+    min-width: 50rem;
+}
+.erp-kalender > div {
+    min-height: 6.5rem;
+    padding: 0.375rem;
+    border-right: 1px solid var(--erp-garis);
+    border-bottom: 1px solid var(--erp-garis);
+    font-size: 0.75rem;
+}
+.erp-kalender > .hari {
+    min-height: 0;
+    font-weight: 600;
+    color: var(--erp-redup);
+}
+.erp-kalender > .luar {
+    background: var(--erp-dasar);
+    color: var(--erp-redup);
+}
+.erp-kalender .acara {
+    display: block;
+    margin-top: 0.1875rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    background: var(--erp-utama-lembut);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.erp-rinci {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.875rem 1.25rem;
+    font-size: 0.875rem;
+}
+.erp-rinci dt {
+    font-size: 0.75rem;
+    color: var(--erp-redup);
+}
+.erp-rinci dd {
+    font-weight: 550;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+.erp-rinci .lebar {
+    grid-column: 1 / -1;
+    font-weight: 450;
+}
+.erp-tab {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--erp-garis);
+    padding: 0 0.5rem;
+}
+.erp-tab button {
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--erp-redup);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+}
+.erp-tab button.aktif {
+    color: var(--erp-utama);
+    border-color: var(--erp-utama);
+}
+@media print {
+    .fi-sidebar,
+    .fi-topbar,
+    .fi-header-actions-ctn,
+    .erp-tanpa-cetak {
+        display: none !important;
+    }
+}
