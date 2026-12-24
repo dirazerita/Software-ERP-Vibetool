@@ -8,6 +8,10 @@ class EngineeringChange extends BaseModel
 {
     protected $table = 'engineering_changes';
 
+    protected $attributes = [
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'changes' => 'array',
         'applied_at' => 'datetime',

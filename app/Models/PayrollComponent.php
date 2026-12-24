@@ -8,6 +8,15 @@ class PayrollComponent extends BaseModel
 {
     protected $table = 'payroll_components';
 
+    protected $attributes = [
+        'kind' => 'tunjangan',
+        'amount' => 0,
+        'percent' => 0,
+        'taxable' => true,
+        'for_all' => true,
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'amount' => 'float',
         'percent' => 'float',

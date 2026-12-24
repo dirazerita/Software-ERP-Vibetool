@@ -9,6 +9,14 @@ class Rental extends BaseModel
 {
     protected $table = 'rentals';
 
+    protected $attributes = [
+        'deposit' => 0,
+        'total' => 0,
+        'penalty' => 0,
+        'penalty_per_day' => 0,
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'starts_at' => 'date',
         'ends_at' => 'date',

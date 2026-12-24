@@ -8,6 +8,17 @@ class Partner extends BaseModel
 {
     protected $table = 'partners';
 
+    protected $attributes = [
+        'kind' => 'perusahaan',
+        'is_customer' => true,
+        'is_vendor' => false,
+        'term_days' => 0,
+        'credit_limit' => 0,
+        'currency' => 'IDR',
+        'points' => 0,
+        'is_blocked' => false,
+    ];
+
     protected $casts = [
         'is_customer' => 'boolean',
         'is_vendor' => 'boolean',

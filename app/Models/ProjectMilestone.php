@@ -8,6 +8,13 @@ class ProjectMilestone extends LineModel
 {
     protected $table = 'project_milestones';
 
+    protected $attributes = [
+        'percent' => 0,
+        'amount' => 0,
+        'progress_required' => 0,
+        'status' => 'belum',
+    ];
+
     protected $casts = [
         'percent' => 'float',
         'amount' => 'float',

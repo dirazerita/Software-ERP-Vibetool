@@ -8,6 +8,11 @@ class VehicleLog extends BaseModel
 {
     protected $table = 'vehicle_logs';
 
+    protected $attributes = [
+        'kind' => 'bbm',
+        'cost' => 0,
+    ];
+
     protected $casts = [
         'date' => 'date',
         'odometer' => 'integer',

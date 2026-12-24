@@ -9,6 +9,13 @@ class Subscription extends BaseModel
 {
     protected $table = 'subscriptions';
 
+    protected $attributes = [
+        'interval_months' => 1,
+        'status' => 'aktif',
+        'auto_post' => true,
+        'run_count' => 0,
+    ];
+
     protected $casts = [
         'interval_months' => 'integer',
         'next_date' => 'date',

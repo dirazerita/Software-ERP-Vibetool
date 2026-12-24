@@ -8,6 +8,10 @@ class EmployeeComponent extends LineModel
 {
     protected $table = 'employee_components';
 
+    protected $attributes = [
+        'amount' => 0,
+    ];
+
     protected $casts = [
         'amount' => 'float',
     ];

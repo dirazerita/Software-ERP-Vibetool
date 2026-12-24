@@ -6,6 +6,12 @@ class StockBalance extends BaseModel
 {
     protected $table = 'stock_balances';
 
+    protected $attributes = [
+        'location_id' => 0,
+        'lot_id' => 0,
+        'qty' => 0,
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

@@ -8,6 +8,12 @@ class ApprovalRule extends BaseModel
 {
     protected $table = 'approval_rules';
 
+    protected $attributes = [
+        'min_amount' => 0,
+        'level' => 1,
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'min_amount' => 'float',
         'level' => 'integer',

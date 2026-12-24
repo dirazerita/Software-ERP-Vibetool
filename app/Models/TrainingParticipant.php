@@ -8,6 +8,10 @@ class TrainingParticipant extends LineModel
 {
     protected $table = 'training_participants';
 
+    protected $attributes = [
+        'passed' => false,
+    ];
+
     protected $casts = [
         'score' => 'integer',
         'passed' => 'boolean',

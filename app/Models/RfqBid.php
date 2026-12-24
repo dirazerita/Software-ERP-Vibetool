@@ -9,6 +9,11 @@ class RfqBid extends BaseModel
 {
     protected $table = 'rfq_bids';
 
+    protected $attributes = [
+        'status' => 'diundang',
+        'total' => 0,
+    ];
+
     protected $casts = [
         'lead_days' => 'integer',
         'submitted_at' => 'datetime',

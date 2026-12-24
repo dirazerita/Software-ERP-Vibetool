@@ -8,6 +8,11 @@ class LeaveRequest extends BaseModel
 {
     protected $table = 'leave_requests';
 
+    protected $attributes = [
+        'days' => 1,
+        'status' => 'menunggu',
+    ];
+
     protected $casts = [
         'starts_at' => 'date',
         'ends_at' => 'date',

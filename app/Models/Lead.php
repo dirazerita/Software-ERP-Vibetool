@@ -8,6 +8,12 @@ class Lead extends BaseModel
 {
     protected $table = 'leads';
 
+    protected $attributes = [
+        'expected_revenue' => 0,
+        'probability' => 10,
+        'position' => 0,
+    ];
+
     protected $casts = [
         'expected_revenue' => 'float',
         'probability' => 'integer',

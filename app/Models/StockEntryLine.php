@@ -8,6 +8,11 @@ class StockEntryLine extends LineModel
 {
     protected $table = 'stock_entry_lines';
 
+    protected $attributes = [
+        'system_qty' => 0,
+        'qty' => 0,
+    ];
+
     protected $casts = [
         'expired_at' => 'date',
         'system_qty' => 'float',

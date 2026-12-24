@@ -9,6 +9,14 @@ class Bom extends BaseModel
 {
     protected $table = 'boms';
 
+    protected $attributes = [
+        'version' => 1,
+        'qty' => 1,
+        'kind' => 'produksi',
+        'subcontract_cost' => 0,
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'version' => 'integer',
         'qty' => 'float',

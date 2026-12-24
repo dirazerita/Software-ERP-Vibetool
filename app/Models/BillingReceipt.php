@@ -8,6 +8,11 @@ class BillingReceipt extends BaseModel
 {
     protected $table = 'billing_receipts';
 
+    protected $attributes = [
+        'status' => 'draft',
+        'total' => 0,
+    ];
+
     protected $casts = [
         'date' => 'date',
         'collect_date' => 'date',

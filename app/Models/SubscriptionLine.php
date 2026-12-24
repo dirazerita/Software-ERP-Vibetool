@@ -8,6 +8,11 @@ class SubscriptionLine extends LineModel
 {
     protected $table = 'subscription_lines';
 
+    protected $attributes = [
+        'qty' => 1,
+        'price' => 0,
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'price' => 'float',

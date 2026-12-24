@@ -8,6 +8,11 @@ class Applicant extends BaseModel
 {
     protected $table = 'applicants';
 
+    protected $attributes = [
+        'stage' => 'baru',
+        'rating' => 0,
+    ];
+
     protected $casts = [
         'rating' => 'integer',
         'interview_at' => 'datetime',

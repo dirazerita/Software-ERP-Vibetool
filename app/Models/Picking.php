@@ -9,6 +9,11 @@ class Picking extends BaseModel
 {
     protected $table = 'pickings';
 
+    protected $attributes = [
+        'status' => 'draft',
+        'packages' => 1,
+    ];
+
     protected $casts = [
         'packages' => 'integer',
         'weight' => 'float',

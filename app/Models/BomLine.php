@@ -8,6 +8,10 @@ class BomLine extends LineModel
 {
     protected $table = 'bom_lines';
 
+    protected $attributes = [
+        'scrap_pct' => 0,
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'scrap_pct' => 'float',

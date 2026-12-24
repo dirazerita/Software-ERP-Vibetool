@@ -9,6 +9,13 @@ class StockMove extends BaseModel
 {
     protected $table = 'stock_moves';
 
+    protected $attributes = [
+        'unit_cost' => 0,
+        'value' => 0,
+        'remaining_qty' => 0,
+        'remaining_value' => 0,
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

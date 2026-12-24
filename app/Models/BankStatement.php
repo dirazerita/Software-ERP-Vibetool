@@ -8,6 +8,10 @@ class BankStatement extends BaseModel
 {
     protected $table = 'bank_statements';
 
+    protected $attributes = [
+        'status' => 'belum',
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

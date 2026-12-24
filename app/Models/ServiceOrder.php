@@ -9,6 +9,11 @@ class ServiceOrder extends BaseModel
 {
     protected $table = 'service_orders';
 
+    protected $attributes = [
+        'status' => 'dijadwalkan',
+        'fee' => 0,
+    ];
+
     protected $casts = [
         'scheduled_at' => 'datetime',
         'checklist' => 'array',

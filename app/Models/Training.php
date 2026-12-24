@@ -8,6 +8,11 @@ class Training extends BaseModel
 {
     protected $table = 'trainings';
 
+    protected $attributes = [
+        'cost' => 0,
+        'status' => 'direncanakan',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'ends_at' => 'date',

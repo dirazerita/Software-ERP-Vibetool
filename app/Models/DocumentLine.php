@@ -8,6 +8,21 @@ class DocumentLine extends LineModel
 {
     protected $table = 'document_lines';
 
+    protected $attributes = [
+        'position' => 0,
+        'qty' => 1,
+        'factor' => 1,
+        'price' => 0,
+        'discount' => 0,
+        'tax_amount' => 0,
+        'subtotal' => 0,
+        'total' => 0,
+        'qty_done' => 0,
+        'qty_billed' => 0,
+        'cost' => 0,
+        'cost_total' => 0,
+    ];
+
     protected $casts = [
         'position' => 'integer',
         'qty' => 'float',

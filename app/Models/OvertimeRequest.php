@@ -8,6 +8,12 @@ class OvertimeRequest extends BaseModel
 {
     protected $table = 'overtime_requests';
 
+    protected $attributes = [
+        'is_holiday' => false,
+        'amount' => 0,
+        'status' => 'menunggu',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'hours' => 'float',

@@ -9,6 +9,24 @@ class Document extends BaseModel
 {
     protected $table = 'documents';
 
+    protected $attributes = [
+        'currency' => 'IDR',
+        'rate' => 1,
+        'status' => 'draft',
+        'subtotal' => 0,
+        'discount_amount' => 0,
+        'discount_total' => 0,
+        'dpp' => 0,
+        'tax_total' => 0,
+        'shipping' => 0,
+        'total' => 0,
+        'paid' => 0,
+        'dp_applied' => 0,
+        'is_dp' => false,
+        'update_stock' => false,
+        'tax_inclusive' => false,
+    ];
+
     protected $casts = [
         'date' => 'date',
         'due_date' => 'date',

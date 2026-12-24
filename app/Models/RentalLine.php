@@ -8,6 +8,11 @@ class RentalLine extends LineModel
 {
     protected $table = 'rental_lines';
 
+    protected $attributes = [
+        'qty' => 1,
+        'rate' => 0,
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'rate' => 'float',

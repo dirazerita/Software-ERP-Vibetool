@@ -8,6 +8,10 @@ class ProductKit extends LineModel
 {
     protected $table = 'product_kits';
 
+    protected $attributes = [
+        'qty' => 1,
+    ];
+
     protected $casts = [
         'qty' => 'float',
     ];

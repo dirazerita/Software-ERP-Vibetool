@@ -9,6 +9,10 @@ class Activity extends BaseModel
 {
     protected $table = 'activities';
 
+    protected $attributes = [
+        'kind' => 'tugas',
+    ];
+
     protected $casts = [
         'due_at' => 'datetime',
         'done_at' => 'datetime',

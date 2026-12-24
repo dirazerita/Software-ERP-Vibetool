@@ -8,6 +8,12 @@ class ImportBatch extends BaseModel
 {
     protected $table = 'import_batches';
 
+    protected $attributes = [
+        'total' => 0,
+        'success' => 0,
+        'failed' => 0,
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

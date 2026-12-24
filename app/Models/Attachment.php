@@ -9,6 +9,10 @@ class Attachment extends BaseModel
 {
     protected $table = 'attachments';
 
+    protected $attributes = [
+        'size' => 0,
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

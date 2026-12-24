@@ -9,6 +9,10 @@ class StockEntry extends BaseModel
 {
     protected $table = 'stock_entries';
 
+    protected $attributes = [
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'date' => 'date',
     ];

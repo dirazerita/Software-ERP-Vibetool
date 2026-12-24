@@ -9,6 +9,27 @@ class Product extends BaseModel
 {
     protected $table = 'products';
 
+    protected $attributes = [
+        'type' => 'stok',
+        'sale_price' => 0,
+        'min_price' => 0,
+        'cost' => 0,
+        'tracking' => 'tidak',
+        'valuation' => 'rata',
+        'min_stock' => 0,
+        'reorder_qty' => 0,
+        'lead_days' => 0,
+        'is_sold' => true,
+        'is_purchased' => true,
+        'is_manufactured' => false,
+        'is_active' => true,
+        'shop_visible' => false,
+        'warranty_months' => 0,
+        'qc_required' => false,
+        'qty_on_hand' => 0,
+        'stock_value' => 0,
+    ];
+
     protected $casts = [
         'sale_price' => 'float',
         'min_price' => 'float',

@@ -8,6 +8,10 @@ class PosRegister extends BaseModel
 {
     protected $table = 'pos_registers';
 
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'is_active' => 'boolean',
     ];

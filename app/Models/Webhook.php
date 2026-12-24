@@ -8,6 +8,10 @@ class Webhook extends BaseModel
 {
     protected $table = 'webhooks';
 
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'events' => 'array',
         'is_active' => 'boolean',

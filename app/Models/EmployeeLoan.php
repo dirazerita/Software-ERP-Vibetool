@@ -8,6 +8,11 @@ class EmployeeLoan extends BaseModel
 {
     protected $table = 'employee_loans';
 
+    protected $attributes = [
+        'paid' => 0,
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'amount' => 'float',

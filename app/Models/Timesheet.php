@@ -8,6 +8,13 @@ class Timesheet extends BaseModel
 {
     protected $table = 'timesheets';
 
+    protected $attributes = [
+        'billable' => true,
+        'rate' => 0,
+        'cost' => 0,
+        'status' => 'menunggu',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'hours' => 'float',

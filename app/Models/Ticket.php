@@ -8,6 +8,12 @@ class Ticket extends BaseModel
 {
     protected $table = 'tickets';
 
+    protected $attributes = [
+        'channel' => 'web',
+        'priority' => 'sedang',
+        'status' => 'baru',
+    ];
+
     protected $casts = [
         'sla_due_at' => 'datetime',
         'first_response_at' => 'datetime',

@@ -8,6 +8,15 @@ class Task extends BaseModel
 {
     protected $table = 'tasks';
 
+    protected $attributes = [
+        'status' => 'rencana',
+        'priority' => 'sedang',
+        'progress' => 0,
+        'estimate_hours' => 0,
+        'weight' => 1,
+        'position' => 0,
+    ];
+
     protected $casts = [
         'starts_at' => 'date',
         'due_date' => 'date',

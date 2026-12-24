@@ -6,6 +6,14 @@ class WorkCenter extends BaseModel
 {
     protected $table = 'work_centers';
 
+    protected $attributes = [
+        'hours_per_day' => 8,
+        'cost_per_hour' => 0,
+        'overhead_per_hour' => 0,
+        'efficiency' => 100,
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'hours_per_day' => 'float',
         'cost_per_hour' => 'float',

@@ -9,6 +9,14 @@ class Asset extends BaseModel
 {
     protected $table = 'assets';
 
+    protected $attributes = [
+        'salvage' => 0,
+        'life_months' => 48,
+        'method' => 'garis_lurus',
+        'accumulated' => 0,
+        'status' => 'aktif',
+    ];
+
     protected $casts = [
         'acquired_at' => 'date',
         'cost' => 'float',

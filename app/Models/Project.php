@@ -9,6 +9,14 @@ class Project extends BaseModel
 {
     protected $table = 'projects';
 
+    protected $attributes = [
+        'contract_value' => 0,
+        'budget' => 0,
+        'retention_pct' => 0,
+        'progress' => 0,
+        'status' => 'berjalan',
+    ];
+
     protected $casts = [
         'starts_at' => 'date',
         'ends_at' => 'date',

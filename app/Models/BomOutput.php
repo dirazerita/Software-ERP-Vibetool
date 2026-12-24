@@ -8,6 +8,10 @@ class BomOutput extends LineModel
 {
     protected $table = 'bom_outputs';
 
+    protected $attributes = [
+        'cost_share' => 0,
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'cost_share' => 'float',

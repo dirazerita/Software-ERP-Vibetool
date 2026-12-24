@@ -8,6 +8,12 @@ class PriceList extends BaseModel
 {
     protected $table = 'price_lists';
 
+    protected $attributes = [
+        'currency' => 'IDR',
+        'percent' => 0,
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'percent' => 'float',
         'starts_at' => 'date',

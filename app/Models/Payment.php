@@ -9,6 +9,16 @@ class Payment extends BaseModel
 {
     protected $table = 'payments';
 
+    protected $attributes = [
+        'method' => 'transfer',
+        'currency' => 'IDR',
+        'rate' => 1,
+        'amount' => 0,
+        'withholding' => 0,
+        'charge' => 0,
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'rate' => 'float',

@@ -9,6 +9,14 @@ class QualityCheck extends BaseModel
 {
     protected $table = 'quality_checks';
 
+    protected $attributes = [
+        'stage' => 'masuk',
+        'qty' => 0,
+        'qty_pass' => 0,
+        'qty_fail' => 0,
+        'status' => 'menunggu',
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'qty_pass' => 'float',

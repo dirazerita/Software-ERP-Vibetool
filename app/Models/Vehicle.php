@@ -8,6 +8,11 @@ class Vehicle extends BaseModel
 {
     protected $table = 'vehicles';
 
+    protected $attributes = [
+        'odometer' => 0,
+        'status' => 'aktif',
+    ];
+
     protected $casts = [
         'year' => 'integer',
         'odometer' => 'integer',

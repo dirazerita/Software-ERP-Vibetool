@@ -8,6 +8,16 @@ class Promotion extends BaseModel
 {
     protected $table = 'promotions';
 
+    protected $attributes = [
+        'min_qty' => 0,
+        'min_amount' => 0,
+        'value' => 0,
+        'free_qty' => 0,
+        'channel' => 'semua',
+        'is_active' => true,
+        'used_count' => 0,
+    ];
+
     protected $casts = [
         'min_qty' => 'float',
         'min_amount' => 'float',

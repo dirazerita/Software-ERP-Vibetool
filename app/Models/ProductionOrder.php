@@ -9,6 +9,19 @@ class ProductionOrder extends BaseModel
 {
     protected $table = 'production_orders';
 
+    protected $attributes = [
+        'qty_produced' => 0,
+        'qty_scrap' => 0,
+        'status' => 'draft',
+        'kind' => 'produksi',
+        'priority' => 3,
+        'material_cost' => 0,
+        'labor_cost' => 0,
+        'overhead_cost' => 0,
+        'subcontract_cost' => 0,
+        'unit_cost' => 0,
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'qty_produced' => 'float',

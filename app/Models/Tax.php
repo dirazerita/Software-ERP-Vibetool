@@ -8,6 +8,13 @@ class Tax extends BaseModel
 {
     protected $table = 'taxes';
 
+    protected $attributes = [
+        'kind' => 'ppn',
+        'rate' => 0,
+        'dpp_factor' => 1,
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'rate' => 'float',
         'dpp_factor' => 'float',

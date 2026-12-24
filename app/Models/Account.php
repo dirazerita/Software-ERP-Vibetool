@@ -8,6 +8,11 @@ class Account extends BaseModel
 {
     protected $table = 'accounts';
 
+    protected $attributes = [
+        'is_group' => false,
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'is_group' => 'boolean',
         'is_active' => 'boolean',

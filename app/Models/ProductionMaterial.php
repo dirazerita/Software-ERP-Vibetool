@@ -8,6 +8,11 @@ class ProductionMaterial extends LineModel
 {
     protected $table = 'production_materials';
 
+    protected $attributes = [
+        'qty_consumed' => 0,
+        'cost' => 0,
+    ];
+
     protected $casts = [
         'qty_required' => 'float',
         'qty_consumed' => 'float',

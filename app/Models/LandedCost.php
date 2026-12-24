@@ -8,6 +8,11 @@ class LandedCost extends BaseModel
 {
     protected $table = 'landed_costs';
 
+    protected $attributes = [
+        'method' => 'nilai',
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'amount' => 'float',

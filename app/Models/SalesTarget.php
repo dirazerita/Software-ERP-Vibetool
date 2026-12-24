@@ -8,6 +8,11 @@ class SalesTarget extends BaseModel
 {
     protected $table = 'sales_targets';
 
+    protected $attributes = [
+        'commission_pct' => 0,
+        'bonus' => 0,
+    ];
+
     protected $casts = [
         'target' => 'float',
         'commission_pct' => 'float',

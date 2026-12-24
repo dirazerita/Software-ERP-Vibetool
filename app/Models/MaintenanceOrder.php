@@ -8,6 +8,13 @@ class MaintenanceOrder extends BaseModel
 {
     protected $table = 'maintenance_orders';
 
+    protected $attributes = [
+        'kind' => 'preventif',
+        'status' => 'dijadwalkan',
+        'cost' => 0,
+        'downtime_minutes' => 0,
+    ];
+
     protected $casts = [
         'date' => 'date',
         'cost' => 'float',

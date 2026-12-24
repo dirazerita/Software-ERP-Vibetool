@@ -8,6 +8,10 @@ class SignRequest extends BaseModel
 {
     protected $table = 'sign_requests';
 
+    protected $attributes = [
+        'status' => 'menunggu',
+    ];
+
     protected $casts = [
         'signed_at' => 'datetime',
     ];

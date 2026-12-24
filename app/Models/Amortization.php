@@ -8,6 +8,11 @@ class Amortization extends BaseModel
 {
     protected $table = 'amortizations';
 
+    protected $attributes = [
+        'posted_months' => 0,
+        'status' => 'aktif',
+    ];
+
     protected $casts = [
         'total' => 'float',
         'months' => 'integer',

@@ -8,6 +8,11 @@ class RfqBidLine extends LineModel
 {
     protected $table = 'rfq_bid_lines';
 
+    protected $attributes = [
+        'price' => 0,
+        'qty' => 0,
+    ];
+
     protected $casts = [
         'price' => 'float',
         'qty' => 'float',

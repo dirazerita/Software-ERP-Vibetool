@@ -8,6 +8,10 @@ class PickingLine extends LineModel
 {
     protected $table = 'picking_lines';
 
+    protected $attributes = [
+        'done_qty' => 0,
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'done_qty' => 'float',

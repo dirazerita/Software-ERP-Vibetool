@@ -8,6 +8,10 @@ class WebhookDelivery extends LineModel
 {
     protected $table = 'webhook_deliveries';
 
+    protected $attributes = [
+        'attempts' => 0,
+    ];
+
     protected $casts = [
         'payload' => 'array',
         'status_code' => 'integer',

@@ -9,6 +9,10 @@ class Comment extends BaseModel
 {
     protected $table = 'comments';
 
+    protected $attributes = [
+        'is_public' => false,
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

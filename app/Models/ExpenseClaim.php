@@ -9,6 +9,11 @@ class ExpenseClaim extends BaseModel
 {
     protected $table = 'expense_claims';
 
+    protected $attributes = [
+        'total' => 0,
+        'status' => 'menunggu',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'total' => 'float',

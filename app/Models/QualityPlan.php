@@ -8,6 +8,11 @@ class QualityPlan extends BaseModel
 {
     protected $table = 'quality_plans';
 
+    protected $attributes = [
+        'stage' => 'masuk',
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'parameters' => 'array',
         'is_active' => 'boolean',

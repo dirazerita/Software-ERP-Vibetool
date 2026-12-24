@@ -8,6 +8,10 @@ class MrpSuggestion extends BaseModel
 {
     protected $table = 'mrp_suggestions';
 
+    protected $attributes = [
+        'status' => 'usulan',
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

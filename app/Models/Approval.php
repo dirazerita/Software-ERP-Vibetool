@@ -9,6 +9,11 @@ class Approval extends BaseModel
 {
     protected $table = 'approvals';
 
+    protected $attributes = [
+        'level' => 1,
+        'status' => 'menunggu',
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

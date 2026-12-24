@@ -8,6 +8,13 @@ class Contract extends BaseModel
 {
     protected $table = 'contracts';
 
+    protected $attributes = [
+        'kind' => 'penjualan',
+        'value' => 0,
+        'notice_days' => 30,
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'starts_at' => 'date',
         'ends_at' => 'date',

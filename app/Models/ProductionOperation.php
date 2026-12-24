@@ -8,6 +8,16 @@ class ProductionOperation extends LineModel
 {
     protected $table = 'production_operations';
 
+    protected $attributes = [
+        'sequence' => 1,
+        'planned_minutes' => 0,
+        'actual_minutes' => 0,
+        'status' => 'antre',
+        'qty_good' => 0,
+        'qty_reject' => 0,
+        'downtime_minutes' => 0,
+    ];
+
     protected $casts = [
         'sequence' => 'integer',
         'planned_minutes' => 'float',

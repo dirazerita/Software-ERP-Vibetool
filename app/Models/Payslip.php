@@ -8,6 +8,21 @@ class Payslip extends BaseModel
 {
     protected $table = 'payslips';
 
+    protected $attributes = [
+        'gross' => 0,
+        'taxable' => 0,
+        'pph21' => 0,
+        'ter_rate' => 0,
+        'bpjs_employee' => 0,
+        'bpjs_employer' => 0,
+        'loan_deduction' => 0,
+        'absence_deduction' => 0,
+        'overtime' => 0,
+        'deductions' => 0,
+        'net' => 0,
+        'days_worked' => 0,
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

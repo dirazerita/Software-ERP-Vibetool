@@ -8,6 +8,10 @@ class Position extends BaseModel
 {
     protected $table = 'positions';
 
+    protected $attributes = [
+        'level' => 1,
+    ];
+
     protected $casts = [
         'level' => 'integer',
     ];

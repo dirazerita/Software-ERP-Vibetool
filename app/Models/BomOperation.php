@@ -8,6 +8,12 @@ class BomOperation extends LineModel
 {
     protected $table = 'bom_operations';
 
+    protected $attributes = [
+        'sequence' => 1,
+        'setup_minutes' => 0,
+        'minutes' => 0,
+    ];
+
     protected $casts = [
         'sequence' => 'integer',
         'setup_minutes' => 'float',

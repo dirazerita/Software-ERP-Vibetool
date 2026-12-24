@@ -8,6 +8,10 @@ class DocFile extends BaseModel
 {
     protected $table = 'doc_files';
 
+    protected $attributes = [
+        'version' => 1,
+    ];
+
     protected $casts = [
         'version' => 'integer',
         'expires_at' => 'date',

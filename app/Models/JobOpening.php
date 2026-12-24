@@ -8,6 +8,11 @@ class JobOpening extends BaseModel
 {
     protected $table = 'job_openings';
 
+    protected $attributes = [
+        'quota' => 1,
+        'status' => 'dibuka',
+    ];
+
     protected $casts = [
         'quota' => 'integer',
         'closes_at' => 'date',

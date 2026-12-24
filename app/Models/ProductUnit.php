@@ -8,6 +8,10 @@ class ProductUnit extends LineModel
 {
     protected $table = 'product_units';
 
+    protected $attributes = [
+        'factor' => 1,
+    ];
+
     protected $casts = [
         'factor' => 'float',
         'price' => 'float',

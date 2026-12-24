@@ -9,6 +9,16 @@ class PayrollRun extends BaseModel
 {
     protected $table = 'payroll_runs';
 
+    protected $attributes = [
+        'kind' => 'bulanan',
+        'status' => 'draft',
+        'gross' => 0,
+        'deductions' => 0,
+        'employer_cost' => 0,
+        'net' => 0,
+        'employees_count' => 0,
+    ];
+
     protected $casts = [
         'date' => 'date',
         'gross' => 'float',

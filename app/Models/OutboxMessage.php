@@ -8,6 +8,10 @@ class OutboxMessage extends BaseModel
 {
     protected $table = 'outbox_messages';
 
+    protected $attributes = [
+        'status' => 'antre',
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

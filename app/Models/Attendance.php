@@ -8,6 +8,13 @@ class Attendance extends BaseModel
 {
     protected $table = 'attendances';
 
+    protected $attributes = [
+        'status' => 'hadir',
+        'late_minutes' => 0,
+        'worked_minutes' => 0,
+        'source' => 'web',
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

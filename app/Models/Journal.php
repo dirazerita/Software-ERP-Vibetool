@@ -10,6 +10,11 @@ class Journal extends BaseModel
 {
     protected $table = 'journals';
 
+    protected $attributes = [
+        'type' => 'umum',
+        'status' => 'posted',
+    ];
+
     protected $casts = [
         'date' => 'date',
     ];

@@ -9,6 +9,11 @@ class CashTransaction extends BaseModel
 {
     protected $table = 'cash_transactions';
 
+    protected $attributes = [
+        'amount' => 0,
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'amount' => 'float',

@@ -8,6 +8,11 @@ class Machine extends BaseModel
 {
     protected $table = 'machines';
 
+    protected $attributes = [
+        'interval_days' => 90,
+        'status' => 'aktif',
+    ];
+
     protected $casts = [
         'interval_days' => 'integer',
         'last_service_at' => 'date',

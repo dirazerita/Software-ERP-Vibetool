@@ -8,6 +8,11 @@ class Warehouse extends BaseModel
 {
     protected $table = 'warehouses';
 
+    protected $attributes = [
+        'kind' => 'normal',
+        'is_active' => true,
+    ];
+
     protected $casts = [
         'is_active' => 'boolean',
     ];

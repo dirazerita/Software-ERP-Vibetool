@@ -8,6 +8,11 @@ class PriceListItem extends LineModel
 {
     protected $table = 'price_list_items';
 
+    protected $attributes = [
+        'min_qty' => 1,
+        'discount' => 0,
+    ];
+
     protected $casts = [
         'min_qty' => 'float',
         'price' => 'float',

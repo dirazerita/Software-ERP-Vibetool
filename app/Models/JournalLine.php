@@ -8,6 +8,11 @@ class JournalLine extends BaseModel
 {
     protected $table = 'journal_lines';
 
+    protected $attributes = [
+        'debit' => 0,
+        'credit' => 0,
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

@@ -8,6 +8,11 @@ class ServiceOrderPart extends LineModel
 {
     protected $table = 'service_order_parts';
 
+    protected $attributes = [
+        'qty' => 1,
+        'price' => 0,
+    ];
+
     protected $casts = [
         'qty' => 'float',
         'price' => 'float',

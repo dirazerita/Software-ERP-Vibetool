@@ -8,6 +8,10 @@ class Lot extends BaseModel
 {
     protected $table = 'lots';
 
+    protected $attributes = [
+        'kind' => 'lot',
+    ];
+
     protected bool $audit = false;
 
     protected $casts = [

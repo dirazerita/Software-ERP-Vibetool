@@ -8,6 +8,11 @@ class Budget extends BaseModel
 {
     protected $table = 'budgets';
 
+    protected $attributes = [
+        'total' => 0,
+        'block_over' => false,
+    ];
+
     protected $casts = [
         'year' => 'integer',
         'months' => 'array',

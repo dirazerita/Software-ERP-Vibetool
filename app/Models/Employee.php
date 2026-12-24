@@ -9,6 +9,21 @@ class Employee extends BaseModel
 {
     protected $table = 'employees';
 
+    protected $attributes = [
+        'ptkp' => 'TK/0',
+        'contract_type' => 'tetap',
+        'base_salary' => 0,
+        'allowance' => 0,
+        'meal_per_day' => 0,
+        'hourly_cost' => 0,
+        'bpjs_health' => true,
+        'bpjs_jht' => true,
+        'bpjs_jp' => true,
+        'leave_quota' => 12,
+        'is_sales' => false,
+        'status' => 'aktif',
+    ];
+
     protected $casts = [
         'birth_date' => 'date',
         'joined_at' => 'date',

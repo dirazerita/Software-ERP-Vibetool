@@ -8,6 +8,11 @@ class Appraisal extends BaseModel
 {
     protected $table = 'appraisals';
 
+    protected $attributes = [
+        'score' => 0,
+        'status' => 'draft',
+    ];
+
     protected $casts = [
         'items' => 'array',
         'score' => 'float',
