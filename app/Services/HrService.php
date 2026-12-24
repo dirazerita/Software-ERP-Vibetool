@@ -37,10 +37,17 @@ class HrService
     }
 
     /** Absen masuk atau pulang. Lokasi dicek bila radius kantor diatur. */
-    public static function clock(Employee $e, ?float $lat = null, ?float $lng = null, string $source = 'web', ?Carbon $at = null): Attendance
+    public static function clock(Employee $e, ?float $lat = null, ?float $lng = null, string $source = 'web', ?Carbon $at = null, ?string $photo = null, ?float $accuracy = null, bool $mocked = false): Attendance
     {
         $at ??= now();
         $distance = null;
+        if ($mocked) {
+            throw new BizException('Ponsel Anda memakai lokasi palsu. Matikan aplikasi lokasi tiruan lalu coba lagi.');
+        }
+        if (! $photo && Tenant::setting('hr.selfie', false)) {
+            throw new BizException('Absen memerlukan foto wajah. Izinkan kamera lalu coba lagi.');
+        }
+        $flags = static::suspicious($e, $lat, $lng, $accuracy);
         $office = Tenant::setting('hr.office');
         if (! empty($office['lat']) && ! empty($office['radius'])) {
             if ($lat === null || $lng === null) {
@@ -57,16 +64,11 @@ class HrService
             $row = Attendance::where('employee_id', $e->id)->where('date', $at->copy()->subDay()->format('Y-m-d'))->whereNull('check_out')->first();
         }
         if (! $row || ! $row->check_in) {
-            $late = 0;
-            if ($e->shift) {
-                $start = Carbon::parse($at->format('Y-m-d').' '.$e->shift->starts);
-                $minutes = (int) $start->diffInMinutes($at, false);
-                $late = $minutes > $e->shift->tolerance_minutes ? $minutes : 0;
-            }
+            $late = static::lateMinutes($e, $at);
 
             return Attendance::updateOrCreate(['employee_id' => $e->id, 'date' => $at->format('Y-m-d')], [
                 'check_in' => $at, 'lat_in' => $lat, 'lng_in' => $lng, 'distance_in' => $distance, 'late_minutes' => $late,
-                'status' => $late ? 'terlambat' : 'hadir', 'source' => $source,
+                'status' => $late ? 'terlambat' : 'hadir', 'source' => $source, 'photo_in' => $photo, 'flags' => $flags,
             ]);
         }
         if ($row->check_out) {
@@ -76,9 +78,70 @@ class HrService
         if ($minutes < 1) {
             throw new BizException('Absen masuk baru saja tercatat.');
         }
-        $row->update(['check_out' => $at, 'lat_out' => $lat, 'lng_out' => $lng, 'worked_minutes' => max(0, $minutes - ($minutes > 300 ? ($e->shift->break_minutes ?? 60) : 0))]);
+        $row->update(['check_out' => $at, 'lat_out' => $lat, 'lng_out' => $lng, 'photo_out' => $photo, 'flags' => $flags ?: $row->flags, 'worked_minutes' => static::worked($e, $minutes)]);
 
         return $row;
+    }
+
+    protected static function lateMinutes(Employee $e, Carbon $at): int
+    {
+        if (! $e->shift) {
+            return 0;
+        }
+        $minutes = (int) Carbon::parse($at->format('Y-m-d').' '.$e->shift->starts)->diffInMinutes($at, false);
+
+        return $minutes > $e->shift->tolerance_minutes ? $minutes : 0;
+    }
+
+    protected static function worked(Employee $e, int $minutes): int
+    {
+        return max(0, $minutes - ($minutes > 300 ? ($e->shift->break_minutes ?? 60) : 0));
+    }
+
+    /** Tanda untuk diperiksa SDM, bukan penolakan: titik GPS sungguhan selalu sedikit bergeser tiap hari. */
+    protected static function suspicious(Employee $e, ?float $lat, ?float $lng, ?float $accuracy): ?string
+    {
+        if ($lat === null || $lng === null) {
+            return null;
+        }
+        $same = Attendance::where('employee_id', $e->id)->whereNotNull('lat_in')->latest('date')->limit(3)->get()->filter(fn ($a) => abs($a->lat_in - $lat) < 0.0000001 && abs($a->lng_in - $lng) < 0.0000001)->count();
+
+        return match (true) {
+            $same >= 3 => 'Titik lokasi sama persis berhari-hari',
+            $accuracy !== null && $accuracy > 500 => 'Lokasi kurang akurat ('.round($accuracy).' m)',
+            default => null,
+        };
+    }
+
+    /** Catatan mesin absensi: yang paling awal menjadi jam masuk, yang paling akhir menjadi jam pulang. */
+    public static function punch(Employee $e, Carbon $at, string $source = 'mesin'): Attendance
+    {
+        return DB::transaction(function () use ($e, $at, $source) {
+            $row = Attendance::where('employee_id', $e->id)->where('date', $at->format('Y-m-d'))->lockForUpdate()->first();
+            if (! $row?->check_in && $e->shift?->is_night && $at->hour < 12) {
+                $night = Attendance::where('employee_id', $e->id)->where('date', $at->copy()->subDay()->format('Y-m-d'))->whereNotNull('check_in')->lockForUpdate()->first();
+                $row = $night ?: $row;
+            }
+            $in = $row?->check_in;
+            $out = $row?->check_out;
+            if (! $in) {
+                $in = $at;
+            } elseif ($at < $in) {
+                $out ??= $in->diffInMinutes($at, true) >= 1 ? $in : null;
+                $in = $at;
+            } elseif ($in->diffInMinutes($at, true) >= 1 && (! $out || $at > $out)) {
+                $out = $at;
+            }
+            $late = static::lateMinutes($e, $in);
+            $data = ['check_in' => $in, 'check_out' => $out, 'late_minutes' => $late, 'status' => $late ? 'terlambat' : 'hadir', 'worked_minutes' => $out ? static::worked($e, (int) $in->diffInMinutes($out, true)) : 0, 'source' => $row?->check_in ? $row->source : $source];
+            if ($row) {
+                $row->update($data);
+
+                return $row;
+            }
+
+            return Attendance::create(['employee_id' => $e->id, 'date' => $at->format('Y-m-d')] + $data);
+        });
     }
 
     public static function distance(float $lat1, float $lng1, float $lat2, float $lng2): float

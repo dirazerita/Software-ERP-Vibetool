@@ -57,6 +57,7 @@ class CompanyForm
                 Section::make('Pembelian')->columns($cols)->schema([
                     $num('purchase.over_receive', 'Toleransi terima lebih (%)', 0), $num('purchase.price_tolerance', 'Toleransi beda harga faktur (%)', 2),
                     $on('purchase.strict_match', 'Tolak faktur yang tidak cocok dengan PO/penerimaan', 'Pencocokan tiga arah. Bila mati, hanya diberi catatan.'),
+                    $on('purchase.vendor_signup', 'Pemasok baru boleh mendaftar sendiri', 'Alamat portal: '.route('pemasok', Tenant::get()?->slug ?? '-')),
                 ]),
                 Section::make('Stok')->columns($cols)->schema([
                     Select::make('s.stock.default_warehouse')->label('Gudang utama')->options(fn () => Warehouse::where('is_active', true)->pluck('name', 'id')), $on('stock.allow_negative', 'Boleh stok minus'),
@@ -70,7 +71,7 @@ class CompanyForm
             Tab::make('SDM & gaji')->schema([
                 Section::make('Kehadiran')->columns($cols)->schema([
                     Select::make('s.hr.week_days')->label('Hari kerja seminggu')->options([5 => '5 hari', 6 => '6 hari'])->placeholder('5 hari'), $num('hr.office.lat', 'Lintang kantor'), $num('hr.office.lng', 'Bujur kantor'),
-                    $num('hr.office.radius', 'Radius absen (meter)', null, 'Kosongkan bila lokasi tidak dicek.'), $on('hr.allow_outside', 'Boleh absen di luar radius', 'Jaraknya tetap tercatat.'),
+                    $num('hr.office.radius', 'Radius absen (meter)', null, 'Kosongkan bila lokasi tidak dicek.'), $on('hr.allow_outside', 'Boleh absen di luar radius', 'Jaraknya tetap tercatat.'), $on('hr.selfie', 'Wajib foto wajah saat absen', 'Fotonya hanya bisa dibuka karyawan itu dan bagian SDM.'),
                 ]),
                 Section::make('Penggajian')->columns($cols)->schema([$on('payroll.deduct_absence', 'Potong gaji untuk hari alpa'), $on('payroll.include_commission', 'Masukkan komisi sales ke gaji'), $num('payroll.work_days', 'Hari kerja sebulan', config('erp.payroll.work_days'))]),
                 Section::make('Iuran BPJS')->description('Kosongkan untuk memakai angka bawaan. Cocokkan dengan aturan yang sedang berlaku.')->columns($cols)->collapsed()->schema(array_map(fn ($k, $l) => $num('payroll.'.$k, $l, config('erp.payroll.'.$k)),

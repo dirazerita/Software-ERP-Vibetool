@@ -6,6 +6,7 @@ use App\Exceptions\BizException;
 use App\Models\Applicant;
 use App\Models\BaseModel;
 use App\Models\Company;
+use App\Models\CourseEnrollment;
 use App\Models\Document;
 use App\Models\JobOpening;
 use App\Models\KbArticle;
@@ -195,6 +196,15 @@ class PublikController extends Controller
         $data = $request->validate(['nama' => 'required|string|max:100', 'gambar' => 'required|string|max:400000', 'setuju' => 'accepted']);
 
         return $this->attempt(fn () => PortalService::sign($r, $data['gambar'], $data['nama'], $request->ip()), 'Dokumen sudah ditandatangani. Terima kasih.');
+    }
+
+    /** Sertifikat kursus. Alamatnya bisa dipakai siapa pun untuk memeriksa keasliannya. */
+    public function sertifikat(string $token)
+    {
+        $e = $this->byToken(CourseEnrollment::class, $token)->load('course', 'employee');
+        abort_unless($e->status === 'lulus', 404);
+
+        return app('dompdf.wrapper')->loadView('cetak.sertifikat', ['e' => $e, 'c' => Tenant::require(), 'logo' => null])->setPaper('a4', 'landscape')->stream(str_replace('/', '-', $e->certificate_no).'.pdf');
     }
 
     public function vendor(string $token)

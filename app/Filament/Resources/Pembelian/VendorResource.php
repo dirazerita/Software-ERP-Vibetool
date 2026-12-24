@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources\Pembelian;
 
+use App\Erp\Act;
 use App\Erp\ErpResource;
 use App\Erp\F;
 use App\Models\Partner;
 use App\Services\PriceService;
 use App\Services\PurchaseService;
+use App\Services\VendorPortalService;
+use App\Support\Perm;
 use Illuminate\Database\Eloquent\Builder;
 
 class VendorResource extends ErpResource
@@ -45,7 +48,19 @@ class VendorResource extends ErpResource
             F::bool('is_blocked', 'Daftar hitam')->filter(),
             F::text('block_reason', 'Alasan diblokir')->form(),
             F::num('nilai', 'Nilai')->list()->column(fn ($c) => $c->state(fn (Partner $record) => PurchaseService::score($record)['nilai'])->sortable(false)),
+            F::status(['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak'], [], 'vendor_status', 'Pendaftaran')->more(),
+            F::area('vendor_profile', 'Barang atau jasa yang ditawarkan'),
             F::area('notes', 'Catatan'),
+        ];
+    }
+
+    public static function rowActions(): array
+    {
+        $new = fn (Partner $record) => $record->vendor_status === 'menunggu' && Perm::can('pembelian', 'proses');
+
+        return [
+            Act::make('terima', 'Terima', 'heroicon-m-check', fn (Partner $record) => VendorPortalService::decide($record, true), 'Pemasok diterima dan diberi tahu lewat email.', 'success', [], true)->visible($new),
+            Act::make('tolak', 'Tolak', 'heroicon-m-x-mark', fn (Partner $record) => VendorPortalService::decide($record, false), 'Pendaftaran ditolak.', 'danger', [], true)->visible($new),
         ];
     }
 

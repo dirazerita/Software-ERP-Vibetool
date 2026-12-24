@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Attendance;
+use App\Models\BaseModel;
+use App\Models\ChatMember;
+use App\Models\ChatMessage;
+use App\Models\CourseEnrollment;
+use App\Models\CourseLesson;
+use App\Models\Employee;
+use App\Models\VendorInvoice;
+use App\Support\Perm;
+use App\Support\Tenant;
+use Illuminate\Support\Facades\Storage;
+
+/** Berkas pribadi: hanya dikirim setelah hak pembukanya diperiksa. */
+class BerkasController extends Controller
+{
+    protected function open(BaseModel $record): void
+    {
+        abort_unless($record->company && auth()->user()->canAccessTenant($record->company), 404);
+        Tenant::set($record->company);
+    }
+
+    protected function send(?string $path, ?string $name = null)
+    {
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        // Hanya gambar dan PDF yang tampil di browser; lainnya diunduh supaya tidak pernah dijalankan.
+        $inline = in_array(Storage::disk('local')->mimeType($path), ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'], true);
+
+        return Storage::disk('local')->response($path, $name ?: basename($path), ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=300'], $inline ? 'inline' : 'attachment');
+    }
+
+    public function obrolan(int $id)
+    {
+        $m = ChatMessage::withoutGlobalScopes()->findOrFail($id);
+        $this->open($m);
+        abort_unless(ChatMember::where('chat_room_id', $m->chat_room_id)->where('user_id', auth()->id())->exists() && ! $m->removed_at, 404);
+
+        return $this->send($m->file, $m->file_name);
+    }
+
+    public function materi(int $id)
+    {
+        $l = CourseLesson::with(['course' => fn ($q) => $q->withoutGlobalScopes()])->findOrFail($id);
+        $this->open($l->course);
+        abort_unless(Perm::can('sdm') || CourseEnrollment::where('course_id', $l->course_id)->whereHas('employee', fn ($q) => $q->where('user_id', auth()->id()))->exists(), 403);
+
+        return $this->send($l->file);
+    }
+
+    public function absen(int $id, string $kapan)
+    {
+        $a = Attendance::withoutGlobalScopes()->findOrFail($id);
+        $this->open($a);
+        abort_unless(Perm::can('sdm') || Employee::where('id', $a->employee_id)->where('user_id', auth()->id())->exists(), 403);
+
+        return $this->send($kapan === 'pulang' ? $a->photo_out : $a->photo_in);
+    }
+
+    public function fakturPemasok(int $id)
+    {
+        $v = VendorInvoice::withoutGlobalScopes()->findOrFail($id);
+        $this->open($v);
+        abort_unless(Perm::can('pembelian'), 403);
+
+        return $this->send($v->file);
+    }
+}

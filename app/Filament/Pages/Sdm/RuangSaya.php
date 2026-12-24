@@ -18,6 +18,7 @@ use App\Models\Task;
 use App\Models\TrainingParticipant;
 use App\Services\ApprovalService;
 use App\Services\HrService;
+use App\Support\Photo;
 use App\Support\Tenant;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -49,10 +50,11 @@ class RuangSaya extends ErpPage
         return auth()->check();
     }
 
-    public function absen(?float $lat = null, ?float $lng = null): void
+    public function absen(?float $lat = null, ?float $lng = null, ?float $akurasi = null, ?string $foto = null): void
     {
-        Act::try(function () use ($lat, $lng) {
-            $a = HrService::clock($this->saya() ?? throw new BizException('Akun Anda belum dihubungkan ke data karyawan.'), $lat, $lng);
+        Act::try(function () use ($lat, $lng, $akurasi, $foto) {
+            $me = $this->saya() ?? throw new BizException('Akun Anda belum dihubungkan ke data karyawan.');
+            $a = HrService::clock($me, $lat, $lng, 'web', null, Photo::store($foto, 'absen'), $akurasi);
             Notification::make()->title($a->check_out ? 'Absen pulang '.$a->check_out->format('H:i') : 'Absen masuk '.$a->check_in->format('H:i'))->success()->send();
         });
     }
@@ -90,7 +92,7 @@ class RuangSaya extends ErpPage
         }
 
         return [
-            'e' => $e, 'hari' => Attendance::where('employee_id', $e->id)->where('date', now()->format('Y-m-d'))->first(), 'sisa' => HrService::leaveBalance($e), 'lokasi' => ! empty(Tenant::setting('hr.office')['lat']),
+            'e' => $e, 'hari' => Attendance::where('employee_id', $e->id)->where('date', now()->format('Y-m-d'))->first(), 'sisa' => HrService::leaveBalance($e), 'lokasi' => ! empty(Tenant::setting('hr.office')['lat']), 'foto' => (bool) Tenant::setting('hr.selfie', false),
             'absensi' => Attendance::where('employee_id', $e->id)->latest('date')->limit(10)->get(), 'cuti' => LeaveRequest::with('leaveType')->where('employee_id', $e->id)->latest('id')->limit(5)->get(),
             'klaim' => ExpenseClaim::where('employee_id', $e->id)->latest('id')->limit(5)->get(), 'slip' => Payslip::with('payrollRun')->where('employee_id', $e->id)->whereHas('payrollRun', fn ($q) => $q->where('status', '!=', 'draft'))->latest('id')->limit(12)->get(),
             'tugas' => Task::with('project')->where('employee_id', $e->id)->whereNotIn('status', ['selesai', 'batal'])->orderBy('due_date')->limit(10)->get(), 'umum' => Announcement::where('published_at', '<=', now())->latest('published_at')->limit(5)->get(),

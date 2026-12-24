@@ -4,8 +4,10 @@ namespace App\Providers\Filament;
 
 use App\Erp\Modules;
 use App\Filament\Pages\Beranda;
+use App\Filament\Pages\Obrolan;
 use App\Http\Middleware\SetTenant;
 use App\Models\Company;
+use App\Services\ChatService;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -68,7 +70,9 @@ class AppPanelProvider extends PanelProvider
         }
         $current = Modules::current();
         $home = NavigationItem::make('Beranda')->icon('heroicon-o-home')->url(fn () => Beranda::getUrl())->isActiveWhen(fn () => request()->routeIs(Beranda::getRouteName()));
-        $groups = [NavigationGroup::make()->items([$home])];
+        $new = ChatService::unread();
+        $chat = NavigationItem::make('Obrolan')->icon('heroicon-o-chat-bubble-left-right')->url(fn () => Obrolan::getUrl())->isActiveWhen(fn () => request()->routeIs(Obrolan::getRouteName()))->badge($new ?: null);
+        $groups = [NavigationGroup::make()->items([$home, $chat])];
         if ($current && isset(Modules::ALL[$current])) {
             $clusters = [];
             foreach (Modules::entries($current) as $class) {

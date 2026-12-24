@@ -10,14 +10,17 @@ use App\Models\Applicant;
 use App\Models\ApprovalRule;
 use App\Models\Asset;
 use App\Models\Attendance;
+use App\Models\AttendanceDevice;
 use App\Models\Automation;
 use App\Models\Bom;
 use App\Models\Branch;
 use App\Models\Budget;
 use App\Models\Campaign;
 use App\Models\CashTransaction;
+use App\Models\ChatRoom;
 use App\Models\Contract;
 use App\Models\CostCenter;
+use App\Models\Course;
 use App\Models\CurrencyRate;
 use App\Models\Department;
 use App\Models\Document;
@@ -61,6 +64,7 @@ use App\Models\Warehouse;
 use App\Models\WorkCenter;
 use App\Services\AccountingService;
 use App\Services\CompanySetup;
+use App\Services\CourseService;
 use App\Services\DocumentService;
 use App\Services\HrService;
 use App\Services\Ledger;
@@ -113,6 +117,7 @@ class DemoSeeder extends Seeder
             $this->projects();
             $this->service();
             $this->crm();
+            $this->together();
         });
         Tenant::set(null);
         auth()->logout();
@@ -393,5 +398,27 @@ class DemoSeeder extends Seeder
             Activity::create(['subject_type' => Lead::class, 'subject_id' => $l->id, 'kind' => ['telepon', 'rapat', 'email'][$i % 3], 'title' => ['Telepon ', 'Rapat dengan ', 'Kirim harga ke '][$i % 3].$co, 'due_at' => now()->addDays($i - 1)->setTime(9 + $i, 0), 'user_id' => $i % 2 ? $this->user['pemilik']->id : $this->user['sales']->id]);
         }
         Campaign::create(['name' => 'Promo akhir tahun', 'channel' => 'email', 'segment' => 'semua', 'subject' => 'Diskon 10% kopi kemasan', 'message' => 'Halo {name}, pakai kode KOPI10 sampai akhir bulan.']);
+    }
+
+    /** Obrolan, kursus, dan mesin absensi. */
+    protected function together(): void
+    {
+        $room = ChatRoom::create(['kind' => 'grup', 'name' => 'Produksi dan gudang', 'user_id' => $this->user['pemilik']->id, 'last_at' => now()]);
+        foreach (['pemilik', 'gudang', 'produksi', 'sales'] as $who) {
+            $room->members()->create(['user_id' => $this->user[$who]->id]);
+        }
+        foreach ([['sales', 'Pesanan Hotel Bintang Laut minta dikirim lebih pagi, bisa?'], ['gudang', 'Bisa. Barang sudah siap di rak A.'], ['produksi', 'Sangrai House Blend selesai jam 3 sore.']] as [$who, $text]) {
+            $room->messages()->create(['company_id' => $room->company_id, 'user_id' => $this->user[$who]->id, 'body' => $text]);
+        }
+        $c = Course::create(['name' => 'Dasar keselamatan sangrai', 'category' => 'Keselamatan', 'description' => 'Wajib untuk tim produksi dan gudang.', 'pass_score' => 70]);
+        $c->lessons()->create(['position' => 1, 'title' => 'Sebelum mesin dinyalakan', 'body' => "Pastikan cerobong bersih dan alat pemadam terisi.\n\n1. Periksa selang gas.\n2. Bersihkan penampung kulit ari.\n3. Nyalakan kipas buang sebelum pemantik."]);
+        $c->lessons()->create(['position' => 2, 'title' => 'Bila terjadi api di drum', 'body' => "Jangan buka pintu drum.\n\nMatikan gas, biarkan drum berputar, lalu hubungi penanggung jawab."]);
+        $c->questions()->create(['question' => 'Apa yang dinyalakan lebih dulu?', 'option_a' => 'Pemantik', 'option_b' => 'Kipas buang', 'option_c' => 'Pendingin', 'answer' => 'b']);
+        $c->questions()->create(['question' => 'Apa yang dilakukan bila ada api di dalam drum?', 'option_a' => 'Matikan gas dan biarkan drum berputar', 'option_b' => 'Buka pintu drum', 'option_c' => 'Siram air', 'answer' => 'a']);
+        CourseService::enroll($c, collect($this->staff)->take(6)->pluck('id')->all(), now()->addDays(14));
+        // Pesanan yang barangnya sudah datang tetapi fakturnya belum dikirim pemasok, untuk mencoba portal pemasok.
+        $po = $this->doc('pesanan_beli', $this->vendor[2], [['KRT-20', 200, 6300]], now()->subDays(4));
+        DocumentService::submit(DocumentService::convert($po, 'penerimaan', [], [$po->lines()->value('id') => 120]));
+        AttendanceDevice::create(['name' => 'Pintu pabrik', 'serial' => 'DEMO0001']);
     }
 }

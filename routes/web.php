@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\CetakController;
+use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PublikController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +16,13 @@ Route::middleware('auth')->prefix('cetak')->controller(CetakController::class)->
     }
 });
 
+Route::middleware('auth')->prefix('berkas')->controller(BerkasController::class)->whereNumber('id')->group(function () {
+    Route::get('obrolan/{id}', 'obrolan')->name('berkas.obrolan');
+    Route::get('materi/{id}', 'materi')->name('berkas.materi');
+    Route::get('absen/{id}/{kapan}', 'absen')->whereIn('kapan', ['masuk', 'pulang'])->name('berkas.absen');
+    Route::get('faktur-pemasok/{id}', 'fakturPemasok')->name('berkas.faktur-pemasok');
+});
+
 Route::controller(PublikController::class)->group(function () {
     Route::middleware('throttle:120,1,lihat')->group(function () {
         Route::get('portal/{token}', 'portal')->name('portal');
@@ -21,6 +30,7 @@ Route::controller(PublikController::class)->group(function () {
         Route::get('d/{token}/pdf', 'unduh')->name('dokumen.unduh');
         Route::get('tiket/{token}', 'tiket')->name('tiket.lihat');
         Route::get('ttd/{token}', 'ttd')->name('ttd');
+        Route::get('sertifikat/{token}', 'sertifikat')->name('sertifikat');
         Route::get('penawaran/{token}', 'vendor')->name('vendor.penawaran');
         Route::get('bantuan/{slug}', 'bantuan')->name('bantuan');
         Route::get('bantuan/{slug}/{artikel}', 'artikel')->name('artikel');
@@ -41,4 +51,21 @@ Route::controller(PublikController::class)->group(function () {
         Route::post('toko/{slug}/pesan', 'pesan')->name('toko.pesan');
     });
     Route::post('webhook/bayar/{slug}/{provider}', 'webhook')->middleware('throttle:300,1,webhook')->name('webhook.bayar');
+});
+
+Route::prefix('pemasok/{slug}')->controller(PemasokController::class)->whereNumber('id')->group(function () {
+    Route::middleware('throttle:120,1,lihat')->group(function () {
+        Route::get('/', 'index')->name('pemasok');
+        Route::get('daftar', 'daftar')->name('pemasok.daftar');
+        Route::get('pesanan/{id}', 'pesanan')->name('pemasok.pesanan');
+        Route::get('pesanan/{id}/pdf', 'cetak')->name('pemasok.cetak');
+    });
+    Route::middleware('throttle:10,1,pemasok')->group(function () {
+        Route::post('kode', 'kode')->name('pemasok.kode');
+        Route::post('masuk', 'masuk')->name('pemasok.masuk');
+        Route::post('keluar', 'keluar')->name('pemasok.keluar');
+        Route::post('daftar', 'simpan');
+        Route::post('pesanan/{id}/konfirmasi', 'konfirmasi')->name('pemasok.konfirmasi');
+        Route::post('pesanan/{id}/faktur', 'faktur')->name('pemasok.faktur');
+    });
 });

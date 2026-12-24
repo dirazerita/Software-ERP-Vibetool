@@ -35,6 +35,7 @@ class EmployeeResource extends ErpResource
             F::rel('manager_id', 'Atasan', 'manager')->form(),
             F::rel('shift_id', 'Shift', 'shift')->form()->default(fn () => Shift::orderBy('id')->value('id')),
             F::rel('user_id', 'Akun login', 'user')->form()->help('Agar karyawan bisa absen dan mengajukan cuti sendiri.'),
+            F::text('device_pin', 'Nomor di mesin absensi')->form()->help('Kosongkan bila sama dengan kode karyawan.'),
             F::bool('is_sales', 'Tim sales')->form(),
             F::date('joined_at', 'Tanggal masuk')->req()->default(fn () => now()),
             F::select('contract_type', 'Status kerja', ['tetap' => 'Tetap', 'kontrak' => 'Kontrak', 'magang' => 'Magang', 'harian' => 'Harian'])->default('tetap')->filter(),
