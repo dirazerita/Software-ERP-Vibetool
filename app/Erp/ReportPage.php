@@ -5,6 +5,7 @@ namespace App\Erp;
 use App\Models\Branch;
 use App\Models\CostCenter;
 use App\Models\Project;
+use App\Services\BookService;
 use App\Support\Rp;
 use Filament\Actions\Action;
 use Illuminate\Support\Str;
@@ -33,6 +34,9 @@ abstract class ReportPage extends ErpPage
 
     #[Url]
     public ?string $proyek = null;
+
+    #[Url]
+    public ?string $buku = null;
 
     #[Url]
     public ?string $pilihan = null;
@@ -77,7 +81,7 @@ abstract class ReportPage extends ErpPage
 
     public function filters(): array
     {
-        return ['branch_id' => (int) $this->cabang ?: null, 'cost_center_id' => (int) $this->pusat ?: null, 'project_id' => (int) $this->proyek ?: null];
+        return ['branch_id' => (int) $this->cabang ?: null, 'cost_center_id' => (int) $this->pusat ?: null, 'project_id' => (int) $this->proyek ?: null] + (in_array('buku', $this->uses, true) && isset(BookService::options()[(int) $this->buku]) ? ['book_id' => (int) $this->buku] : []);
     }
 
     public function preset(string $key): void
@@ -140,6 +144,7 @@ abstract class ReportPage extends ErpPage
         return [
             'pakai' => $this->uses, 'catatan' => $this->note, 'tabel' => $this->tables(), 'opsi' => $this->choices(),
             'cabangs' => $dimensi ? Branch::orderBy('name')->pluck('name', 'id') : [], 'pusats' => $dimensi ? CostCenter::orderBy('name')->pluck('name', 'id') : [], 'proyeks' => $dimensi ? Project::orderBy('name')->pluck('name', 'id') : [],
+            'bukus' => in_array('buku', $this->uses, true) ? BookService::options() : [],
         ];
     }
 }

@@ -20,7 +20,7 @@ class LabaRugi extends ReportPage
 
     public static string $label = 'Laba rugi';
 
-    protected array $uses = ['tanggal', 'dimensi'];
+    protected array $uses = ['tanggal', 'dimensi', 'buku'];
 
     public function tables(): array
     {

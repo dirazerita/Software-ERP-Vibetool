@@ -31,4 +31,9 @@ class Vehicle extends BaseModel
     {
         return $this->belongsTo(Asset::class, 'asset_id');
     }
+
+    public function emissionFactor(): BelongsTo
+    {
+        return $this->belongsTo(EmissionFactor::class, 'emission_factor_id');
+    }
 }

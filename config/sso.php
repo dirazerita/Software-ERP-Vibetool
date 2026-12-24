@@ -21,4 +21,12 @@ return [
         'label' => env('SSO_OIDC_NAMA', 'akun kantor'), 'issuer' => env('SSO_OIDC_ISSUER'),
         'id' => env('SSO_OIDC_ID'), 'secret' => env('SSO_OIDC_SECRET'), 'trust_email' => (bool) env('SSO_OIDC_PERCAYA_EMAIL', false),
     ],
+    'saml' => [
+        // SAML 2.0: ADFS, Entra ID, Okta, Keycloak, dan lainnya. Cukup isi alamat metadata, atau isi tiga baris di bawahnya.
+        // Alamat metadata aplikasi ini untuk didaftarkan di penyedia: https://alamat-anda/masuk/saml/metadata
+        'label' => env('SSO_SAML_NAMA', 'akun kantor (SAML)'), 'metadata' => env('SSO_SAML_METADATA'),
+        'entity' => env('SSO_SAML_ENTITY'), 'url' => env('SSO_SAML_URL'), 'cert' => env('SSO_SAML_SERTIFIKAT'),
+        // Nama atribut berisi email. Kosongkan bila memakai nama yang umum.
+        'email' => env('SSO_SAML_ATRIBUT_EMAIL'), 'trust_email' => true,
+    ],
 ];

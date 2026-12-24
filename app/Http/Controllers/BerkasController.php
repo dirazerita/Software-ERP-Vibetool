@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AgentTask;
 use App\Models\Attendance;
 use App\Models\BaseModel;
 use App\Models\ChatMember;
 use App\Models\ChatMessage;
+use App\Models\ConversationMessage;
 use App\Models\CourseEnrollment;
 use App\Models\CourseLesson;
 use App\Models\DeliveryStop;
 use App\Models\Employee;
 use App\Models\SignRequest;
 use App\Models\VendorInvoice;
+use App\Services\AgentService;
 use App\Support\Perm;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\Storage;
@@ -86,5 +89,23 @@ class BerkasController extends Controller
         abort_unless(Perm::can('penjualan'), 403);
 
         return $this->send($s->photo);
+    }
+
+    public function kotakMasuk(int $id)
+    {
+        $m = ConversationMessage::withoutGlobalScopes()->findOrFail($id);
+        $this->open($m);
+        abort_unless(Perm::can('crm'), 403);
+
+        return $this->send($m->file, $m->file_name);
+    }
+
+    public function agen(int $id, int $ke)
+    {
+        $t = AgentTask::withoutGlobalScopes()->findOrFail($id);
+        $this->open($t);
+        abort_unless(AgentService::canSee($t), 403);
+
+        return $this->send($t->files[$ke]['path'] ?? null, $t->files[$ke]['nama'] ?? null);
     }
 }

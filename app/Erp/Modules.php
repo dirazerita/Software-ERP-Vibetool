@@ -21,6 +21,8 @@ class Modules
         'proyek' => ['Proyek', 'heroicon-o-clipboard-document-list', '#9333ea', 'proyek', 'Tugas, RAB, termin, Gantt'],
         'layanan' => ['Layanan', 'heroicon-o-wrench-screwdriver', '#dc2626', 'layanan', 'Tiket, servis, sewa, armada'],
         'dokumen' => ['Dokumen', 'heroicon-o-folder-open', '#65a30d', 'dokumen', 'Berkas, kontrak, tanda tangan'],
+        'pabean' => ['Kawasan berikat', 'heroicon-o-globe-asia-australia', '#0369a1', 'pabean', 'Dokumen pabean dan laporan Bea Cukai'],
+        'lingkungan' => ['Emisi & K3', 'heroicon-o-shield-check', '#15803d', 'lingkungan', 'Jejak karbon, insiden, izin kerja'],
         'laporan' => ['Laporan', 'heroicon-o-chart-bar', '#4f46e5', 'laporan', 'Laporan kustom dan analitik'],
         'pengaturan' => ['Pengaturan', 'heroicon-o-adjustments-horizontal', '#57534e', 'pengaturan', 'Pengguna, peran, otomasi'],
     ];

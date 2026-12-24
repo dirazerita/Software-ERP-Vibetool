@@ -1,0 +1,13 @@
+@php
+    use App\Support\Rp;
+    $riwayat = \App\Models\RevenueRecognition::with('revenueObligation', 'journal')->whereIn('revenue_obligation_id', $r->obligations->pluck('id'))->orderBy('date')->orderBy('id')->get();
+    $rencana = $r->status === 'aktif' ? array_filter(\App\Services\RevenueService::plan($r), fn ($m) => $m >= now()->format('Y-m'), ARRAY_FILTER_USE_KEY) : [];
+@endphp
+@if ($r->status !== 'draft')
+<section class="erp-bidang"><div class="erp-kepala"><h2>Pembagian harga</h2></div><div class="erp-gulung"><table class="erp-tabel"><thead><tr><th>Barang atau jasa</th><th class="kanan">Harga jual sendiri</th><th class="kanan">Bagian harga kontrak</th><th class="kanan">Sudah diakui</th><th>Kemajuan</th></tr></thead><tbody>
+    @foreach ($r->obligations as $o)<tr><td>{{ $o->name }}</td><td class="kanan">{{ Rp::n($o->standalone_price) }}</td><td class="kanan">{{ Rp::n($o->allocated) }}</td><td class="kanan">{{ Rp::n($o->recognized) }}</td><td>{{ $o->allocated > 0 ? Rp::n($o->recognized / $o->allocated * 100, 1) : 0 }}%</td></tr>@endforeach
+</tbody></table></div></section>
+<section class="erp-bidang"><div class="erp-kepala"><h2>Posisi kontrak</h2></div><div class="erp-isi grid gap-4 text-sm sm:grid-cols-2"><p><span class="erp-redup">Aset kontrak</span><br><b class="text-lg font-semibold">{{ Rp::f($r->asset) }}</b><br><span class="erp-redup erp-kecil">Sudah dikerjakan, belum ditagih</span></p><p><span class="erp-redup">Liabilitas kontrak</span><br><b class="text-lg font-semibold">{{ Rp::f($r->liability) }}</b><br><span class="erp-redup erp-kecil">Sudah ditagih, belum dikerjakan</span></p></div></section>
+@endif
+@if ($riwayat->isNotEmpty())<section class="erp-bidang"><div class="erp-kepala"><h2>Pendapatan yang sudah diakui</h2></div><div class="erp-gulung"><table class="erp-tabel"><thead><tr><th>Tanggal</th><th>Barang atau jasa</th><th>Alasan</th><th>Jurnal</th><th class="kanan">Jumlah</th></tr></thead><tbody>@foreach ($riwayat as $x)<tr><td>{{ $x->date->format('d/m/Y') }}</td><td>{{ $x->revenueObligation->name }}</td><td>{{ $x->reason }}</td><td>{{ $x->journal?->number }}</td><td class="kanan">{{ Rp::n($x->amount) }}</td></tr>@endforeach</tbody></table></div></section>@endif
+@if ($rencana)<section class="erp-bidang"><div class="erp-kepala"><h2>Rencana pengakuan</h2></div><div class="erp-gulung"><table class="erp-tabel"><thead><tr><th>Bulan</th><th class="kanan">Jumlah</th></tr></thead><tbody>@foreach (array_slice($rencana, 0, 24, true) as $m => $v)<tr><td>{{ \Carbon\Carbon::parse($m.'-01')->translatedFormat('F Y') }}</td><td class="kanan">{{ Rp::n($v) }}</td></tr>@endforeach</tbody></table></div></section>@endif

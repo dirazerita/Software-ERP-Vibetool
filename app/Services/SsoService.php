@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
 
-/** Masuk lewat OpenID Connect dengan alur kode dan PKCE. */
+/** Masuk dengan akun kantor: OpenID Connect dengan alur kode dan PKCE, atau SAML lewat SamlService. */
 class SsoService
 {
     /** @return array<string, string> kunci => nama tombol */
     public static function buttons(): array
     {
-        return array_map(fn ($p) => $p['label'], array_filter(config('sso'), fn ($p) => ! empty($p['id']) && ! empty($p['secret']) && ! empty($p['issuer'])));
+        return array_map(fn ($p) => $p['label'], array_filter(config('sso'), fn ($p, $k) => $k === 'saml' ? SamlService::ready() : ! empty($p['id']) && ! empty($p['secret']) && ! empty($p['issuer']), ARRAY_FILTER_USE_BOTH));
     }
 
     protected static function provider(string $key): array
@@ -53,6 +53,9 @@ class SsoService
     public static function start(string $key): string
     {
         $p = static::provider($key);
+        if ($key === 'saml') {
+            return static::guard(fn () => SamlService::start());
+        }
         $d = static::guard(fn () => static::discover($p));
         $flow = ['kunci' => $key, 'state' => Str::random(40), 'nonce' => Str::random(40), 'verifier' => Str::random(80)];
         session(['sso' => $flow]);
@@ -69,6 +72,9 @@ class SsoService
         $flow = session()->pull('sso');
         if (! $code || ! $state || ($flow['kunci'] ?? null) !== $key || ! hash_equals($flow['state'], $state)) {
             throw new BizException('Proses masuk terputus. Ulangi dari awal.');
+        }
+        if ($key === 'saml') {
+            return static::user($key, SamlService::claims($code, $state), $p);
         }
         $claims = static::guard(function () use ($p, $key, $code, $flow) {
             $r = Http::asForm()->timeout(config('erp.http_timeout'))->post(static::discover($p)['token_endpoint'], ['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => route('sso.kembali', $key), 'client_id' => $p['id'], 'client_secret' => $p['secret'], 'code_verifier' => $flow['verifier']])->throw();

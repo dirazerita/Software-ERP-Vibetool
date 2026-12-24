@@ -418,10 +418,14 @@ class DocumentService
         if ($doc->dp_applied > 0) {
             $lines[] = ['uang_muka_penjualan', $doc->dp_applied * $r, 0];
         }
+        // Tagihan kontrak tidak langsung menjadi pendapatan; pengakuannya mengikuti pemenuhan janji (PSAK 115).
+        if ($contract = RevenueService::forInvoice($doc)) {
+            array_push($lines, ...RevenueService::invoice($contract, $doc, round($doc->lines->sum('total') * $r, 2)));
+        }
         foreach ($doc->lines as $line) {
             $income = $doc->is_dp ? 'uang_muka_penjualan'
                 : ($line->account_id ?: ($line->product?->category?->income_account_id ?: (($line->product?->type ?? 'jasa') === 'jasa' ? 'pendapatan_jasa' : 'penjualan')));
-            $lines[] = [$income, 0, $line->total * $r, static::dims($line)];
+            $contract || $lines[] = [$income, 0, $line->total * $r, static::dims($line)];
             if ($line->tax_amount) {
                 $lines[] = [$line->tax->sales_account_id ?: 'ppn_keluaran', 0, $line->tax_amount * $r];
             }
@@ -800,6 +804,7 @@ class DocumentService
                 foreach (Journal::where('source_type', Document::class)->where('source_id', $doc->id)->where('type', '!=', 'balik')->where('status', 'posted')->with('lines')->get() as $journal) {
                     Ledger::reverse($journal, null, 'Pembatalan '.$doc->number);
                 }
+                RevenueService::uninvoice($doc);
                 static::syncSource($doc, -1);
                 $points = LoyaltyEntry::where('document_id', $doc->id)->sum('points');
                 if ($points && $doc->partner) {

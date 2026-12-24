@@ -8,6 +8,7 @@ use App\Models\MarketplaceItem;
 use App\Models\MarketplaceShop;
 use App\Models\Product;
 use App\Models\StockBalance;
+use App\Services\Marketplace\Blibli;
 use App\Services\Marketplace\Driver;
 use App\Services\Marketplace\Lazada;
 use App\Services\Marketplace\Shopee;
@@ -19,9 +20,9 @@ use Throwable;
 /** Sinkron langsung: pesanan masuk dan stok keluar untuk toko yang sudah memberi izin. */
 class MarketplaceSync
 {
-    public const DRIVERS = ['shopee' => Shopee::class, 'tiktok' => Tiktok::class, 'lazada' => Lazada::class];
+    public const DRIVERS = ['shopee' => Shopee::class, 'tiktok' => Tiktok::class, 'lazada' => Lazada::class, 'blibli' => Blibli::class];
 
-    public const NAMES = ['shopee' => 'Shopee', 'tiktok' => 'Tokopedia & Shop', 'lazada' => 'Lazada'];
+    public const NAMES = ['shopee' => 'Shopee', 'tiktok' => 'Tokopedia & Shop', 'lazada' => 'Lazada', 'blibli' => 'Blibli'];
 
     public static function driver(string $platform, ?MarketplaceShop $shop = null): Driver
     {
@@ -57,6 +58,67 @@ class MarketplaceSync
         }
 
         return count($rows);
+    }
+
+    /** Blibli tidak punya halaman izin; kuncinya dicoba dulu sebelum disimpan. */
+    public static function connectBlibli(string $name, string $merchant, string $username, string $key): MarketplaceShop
+    {
+        if (! Blibli::ready()) {
+            throw new BizException('Isi dulu kunci aplikasi Blibli di Pengaturan > Perusahaan > Marketplace.');
+        }
+        $shop = MarketplaceShop::withoutGlobalScopes()->where('platform', 'blibli')->where('external_id', $merchant)->first();
+        if ($shop && (int) $shop->company_id !== Tenant::id()) {
+            throw new BizException('Toko '.$merchant.' sudah tersambung ke perusahaan lain di sini.');
+        }
+        $shop = ($shop ?? new MarketplaceShop(['platform' => 'blibli', 'warehouse_id' => Tenant::setting('stock.default_warehouse')]))
+            ->fill(['external_id' => $merchant, 'name' => $name, 'access_token' => $key, 'refresh_token' => '-', 'expires_at' => now()->addYears(5), 'options' => ['username' => $username], 'status' => 'aktif', 'last_error' => null]);
+        (new Blibli($shop))->check();
+        $shop->save();
+
+        return $shop;
+    }
+
+    /** Obrolan pembeli masuk ke kotak masuk bersama. */
+    public static function pullChats(MarketplaceShop $shop, ?string $only = null): int
+    {
+        $from = $only ? now()->subDays(2) : ($shop->chats_synced_at ?? now()->subDays(2))->copy()->subMinutes(10);
+        $start = now();
+        $n = 0;
+        foreach (static::fresh($shop)->chats($from, $only) as $c) {
+            foreach ($c['pesan'] as $m) {
+                InboxService::receive($shop->platform, $c['id'], ['nama' => $c['nama'] ?: 'Pembeli '.self::NAMES[$shop->platform], 'toko' => $shop->id], $m) && $n++;
+            }
+        }
+        $only || $shop->update(['chats_synced_at' => $start]);
+
+        return $n;
+    }
+
+    public static function say(MarketplaceShop $shop, string $conversation, string $text): ?string
+    {
+        return static::fresh($shop)->say($conversation, $text);
+    }
+
+    /** Pemberitahuan dari marketplace. Tanda tangannya HMAC-SHA256 atas kunci aplikasi dan isi mentah. */
+    public static function notify(string $platform, string $raw, string $signature): bool
+    {
+        $j = json_decode($raw, true) ?: [];
+        $id = (string) ($j['shop_id'] ?? $j['seller_id'] ?? '');
+        $shop = $id === '' ? null : MarketplaceShop::withoutGlobalScopes()->with('company')->where('platform', $platform)->where('external_id', $id)->where('status', 'aktif')->first();
+        if (! $shop?->company) {
+            return false;
+        }
+
+        return Tenant::run($shop->company, function () use ($platform, $raw, $signature, $j, $shop) {
+            $key = trim((string) Tenant::setting("market.$platform.key"));
+            if ($key === '' || ! hash_equals(hash_hmac('sha256', trim((string) Tenant::setting("market.$platform.id")).$raw, $key), strtolower(trim($signature)))) {
+                return false;
+            }
+            $chat = $j['data']['conversation_id'] ?? $j['data']['session_id'] ?? null;
+            $shop->pull_chats && $chat && static::pullChats($shop, (string) $chat);
+
+            return true;
+        });
     }
 
     /** Token diperbarui satu proses saja, karena token penyegar Shopee hanya berlaku sekali. */
@@ -165,6 +227,7 @@ class MarketplaceSync
         foreach (MarketplaceShop::where('status', 'aktif')->get() as $shop) {
             try {
                 $shop->pull_orders && $n += static::pullOrders($shop)['masuk'];
+                $shop->pull_chats && self::DRIVERS[$shop->platform]::chatty() && static::pullChats($shop);
                 if ($shop->push_stock) {
                     $shop->items()->exists() || static::syncItems($shop);
                     static::pushStock($shop);

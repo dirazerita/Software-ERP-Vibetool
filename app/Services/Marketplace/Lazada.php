@@ -128,4 +128,33 @@ class Lazada extends Driver
         $x = fn ($v) => htmlspecialchars((string) $v, ENT_XML1);
         $this->call('POST', '/product/stock/sellable/update', ['payload' => "<Request><Product><Skus><Sku><ItemId>{$x($item->item_id)}</ItemId><SkuId>{$x($item->variant_id)}</SkuId><SellerSku>{$x($item->sku)}</SellerSku><SellableQuantity>$qty</SellableQuantity></Sku></Skus></Product></Request>"]);
     }
+
+    public static function chatty(): bool
+    {
+        return true;
+    }
+
+    /** Lazada meminta percakapan baru diterima lewat kiriman (push), jadi yang ditarik hanya percakapan yang disebut. */
+    public function chats(Carbon $since, ?string $only = null): iterable
+    {
+        if (! $only) {
+            return;
+        }
+        $rows = $this->call('GET', '/im/message/list', ['session_id' => $only, 'start_time' => now()->getTimestampMs(), 'page_size' => 20])['data']['message_list'] ?? [];
+        $out = [];
+        foreach (array_reverse($rows) as $m) {
+            $at = Carbon::createFromTimestampMs((int) $m['send_time'])->setTimezone(config('app.timezone'));
+            $j = json_decode((string) ($m['content'] ?? ''), true) ?: [];
+            if ($at >= $since && (int) ($m['status'] ?? 0) === 0) {
+                $out[] = ['id' => (string) $m['message_id'], 'teks' => (string) ($j['txt'] ?? '[berkas]'), 'arah' => (int) ($m['from_account_type'] ?? 1) === 1 ? 'masuk' : 'keluar', 'waktu' => $at];
+            }
+        }
+        $session = $this->call('GET', '/im/session/get', ['session_id' => $only])['data'] ?? [];
+        yield ['id' => $only, 'nama' => $session['title'] ?? null, 'pesan' => $out];
+    }
+
+    public function say(string $conversation, string $text): ?string
+    {
+        return $this->call('POST', '/im/message/send', ['session_id' => $conversation, 'template_id' => '1', 'txt' => $text])['data']['message_id'] ?? null;
+    }
 }

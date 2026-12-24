@@ -5,10 +5,12 @@ namespace App\Erp\Pages;
 use App\Erp\Act;
 use App\Erp\Exporter;
 use App\Erp\F;
+use App\Models\Account;
 use App\Models\CustomField;
 use App\Models\Document;
 use App\Models\Location;
 use App\Models\Product;
+use App\Models\WorkCenter;
 use App\Services\ApprovalService;
 use App\Support\Rp;
 use Carbon\Carbon;
@@ -112,6 +114,8 @@ abstract class ViewPage extends ViewRecord
         return match ($key) {
             'location_id', 'to_location_id' => Location::find($id)?->code ?? '',
             'document_id' => Document::find($id)?->number ?? '',
+            'work_center_id' => WorkCenter::find($id)?->name ?? '',
+            'account_id' => Account::find($id)?->name ?? '',
             'product_id', 'pengganti_id' => Product::find($id)?->name ?? '',
             default => (string) $id,
         };

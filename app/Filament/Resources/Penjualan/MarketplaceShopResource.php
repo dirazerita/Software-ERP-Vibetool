@@ -9,6 +9,7 @@ use App\Models\MarketplaceShop;
 use App\Services\MarketplaceSync;
 use App\Support\Perm;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Illuminate\Database\Eloquent\Model;
 
 class MarketplaceShopResource extends ErpResource
@@ -34,6 +35,7 @@ class MarketplaceShopResource extends ErpResource
             F::bool('pull_orders', 'Tarik pesanan')->default(true),
             F::bool('post_orders', 'Langsung konfirmasi pesanan')->form(),
             F::bool('push_stock', 'Kirim stok')->help('Stok di marketplace akan ditimpa dengan stok siap jual di sini.'),
+            F::bool('pull_chats', 'Tarik obrolan pembeli')->form()->help('Tokopedia & Shop dan Lazada. Memerlukan izin obrolan dari marketplace.'),
             F::select('status', 'Status', ['aktif' => 'Aktif', 'jeda' => 'Dijeda', 'izin habis' => 'Izin habis'])->filter(),
             F::datetime('orders_synced_at', 'Pesanan terakhir ditarik')->list(),
             F::datetime('refresh_expires_at', 'Izin berlaku sampai')->list()->more(),
@@ -55,8 +57,15 @@ class MarketplaceShopResource extends ErpResource
     public static function headerActions(): array
     {
         return [Act::make('hubungkan', 'Hubungkan toko', 'heroicon-m-link', fn (array $data) => redirect()->away(MarketplaceSync::connectUrl($data['platform'])), null, 'primary', [
-            Select::make('platform')->label('Marketplace')->options(MarketplaceSync::NAMES)->required()->helperText('Anda akan dibawa ke halaman marketplace untuk memberi izin.'),
-        ])->visible(fn () => Perm::can('pengaturan', 'ubah'))];
+            Select::make('platform')->label('Marketplace')->options(array_diff_key(MarketplaceSync::NAMES, ['blibli' => 1]))->required()->helperText('Anda akan dibawa ke halaman marketplace untuk memberi izin.'),
+        ])->visible(fn () => Perm::can('pengaturan', 'ubah')),
+            Act::make('blibli', 'Hubungkan Blibli', 'heroicon-m-link', fn (array $data) => 'Toko '.MarketplaceSync::connectBlibli($data['nama'], $data['kode'], $data['pengguna'], $data['kunci'])->name.' tersambung.', null, 'gray', [
+                TextInput::make('nama')->label('Nama toko')->required()->maxLength(100),
+                TextInput::make('kode')->label('Kode toko (Merchant Code)')->required()->maxLength(60),
+                TextInput::make('pengguna')->label('Email akun Seller Center')->required()->maxLength(120),
+                TextInput::make('kunci')->label('API Seller Key')->password()->required()->autocomplete('new-password')->maxLength(200)->helperText('Dari Seller Center > Profil > Seller API Manager.'),
+            ])->visible(fn () => Perm::can('pengaturan', 'ubah')),
+        ];
     }
 
     public static function rowActions(): array

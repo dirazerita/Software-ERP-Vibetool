@@ -25,7 +25,7 @@ class Ledger
 
     public const SUBTYPES = [
         'kas' => 'Kas', 'bank' => 'Bank', 'piutang' => 'Piutang usaha', 'persediaan' => 'Persediaan',
-        'aset_lancar' => 'Aset lancar lain', 'aset_tetap' => 'Aset tetap', 'akum_susut' => 'Akumulasi penyusutan',
+        'aset_lancar' => 'Aset lancar lain', 'aset_tetap' => 'Aset tetap', 'akum_susut' => 'Akumulasi penyusutan', 'aset_lain' => 'Aset tidak lancar lain',
         'hutang' => 'Hutang usaha', 'kewajiban_lancar' => 'Kewajiban lancar', 'kewajiban_panjang' => 'Kewajiban jangka panjang',
         'ekuitas' => 'Ekuitas', 'pendapatan' => 'Pendapatan usaha', 'pendapatan_lain' => 'Pendapatan lain',
         'hpp' => 'Harga pokok penjualan', 'beban' => 'Beban usaha', 'beban_lain' => 'Beban lain',
@@ -37,7 +37,15 @@ class Ledger
         $code = Tenant::setting("accounts.$role") ?? (CompanySetup::DEFAULTS[$role] ?? null);
         $account = $code ? Account::where('code', $code)->first() : null;
 
-        return $account ?? throw new BizException("Akun untuk \"$role\" belum diatur. Buka Pengaturan > Perusahaan > Akun bawaan.");
+        return $account ?? static::missing($role, $code) ?? throw new BizException("Akun untuk \"$role\" belum diatur. Buka Pengaturan > Perusahaan > Akun bawaan.");
+    }
+
+    /** Akun bawaan yang baru ada di versi ini dibuat sendiri saat pertama kali dipakai. */
+    protected static function missing(string $role, ?string $code): ?Account
+    {
+        $row = $code === (CompanySetup::DEFAULTS[$role] ?? null) ? collect(CompanySetup::CHART)->firstWhere(0, $code) : null;
+
+        return $row ? Account::create(['code' => $code, 'name' => $row[1], 'type' => $row[2], 'subtype' => $row[3], 'is_group' => false, 'parent_id' => Account::where('code', $code[0].'000')->value('id')]) : null;
     }
 
     public static function assertOpen(mixed $date): void

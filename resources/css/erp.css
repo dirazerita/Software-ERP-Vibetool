@@ -914,3 +914,42 @@
 .erp-peta g:not(.terkirim):not(.gagal) text {
     fill: var(--erp-teks);
 }
+
+/* Kotak masuk dan obrolan situs */
+.erp-pesan > article.catatan {
+    align-self: center;
+    border-style: dashed;
+}
+.obrol-situs {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+.obrol-situs > header {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--erp-garis);
+}
+.obrol-situs > header small {
+    display: block;
+    color: var(--erp-redup);
+}
+.obrol-situs > form {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--erp-garis);
+}
+.obrol-situs #siapa:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+.obrol-situs .obrol-tulis {
+    display: flex;
+    align-items: end;
+    gap: 0.5rem;
+}
+.obrol-situs #galat,
+.obrol-situs > footer {
+    padding: 0.25rem 1rem;
+}

@@ -39,7 +39,7 @@ class Act
     {
         return $bulk
             ? fn ($action, $livewire, array $data, $records) => static::run($do, $done, $action, ['records' => $records, 'data' => $data, 'livewire' => $livewire, 'action' => $action])
-            : fn ($action, $livewire, array $data, $record = null) => static::run($do, $done, $action, ['record' => $record, 'data' => $data, 'livewire' => $livewire, 'action' => $action]);
+            : fn ($action, $livewire, array $data, array $arguments, $record = null) => static::run($do, $done, $action, ['arguments' => $arguments, 'record' => $record, 'data' => $data, 'livewire' => $livewire, 'action' => $action]);
     }
 
     protected static function run(Closure $do, ?string $done, Action $action, array $with): mixed

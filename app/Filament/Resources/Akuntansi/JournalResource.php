@@ -45,7 +45,7 @@ class JournalResource extends ErpResource
             F::text('number', 'Nomor')->search(),
             F::date('date', 'Tanggal')->filter(),
             F::text('description', 'Keterangan')->search(),
-            F::select('type', 'Jenis', ['umum' => 'Umum', 'dokumen' => 'Dokumen', 'pembayaran' => 'Pembayaran', 'kas' => 'Kas', 'stok' => 'Stok', 'produksi' => 'Produksi', 'aset' => 'Aset', 'amortisasi' => 'Amortisasi', 'gaji' => 'Gaji', 'klaim' => 'Klaim', 'kasbon' => 'Kasbon', 'sewa' => 'Sewa', 'perawatan' => 'Perawatan', 'kurs' => 'Kurs', 'tutup' => 'Tutup buku', 'balik' => 'Jurnal balik'])->filter(),
+            F::select('type', 'Jenis', ['umum' => 'Umum', 'dokumen' => 'Dokumen', 'pembayaran' => 'Pembayaran', 'kas' => 'Kas', 'stok' => 'Stok', 'produksi' => 'Produksi', 'aset' => 'Aset', 'amortisasi' => 'Amortisasi', 'gaji' => 'Gaji', 'klaim' => 'Klaim', 'kasbon' => 'Kasbon', 'sewa' => 'Sewa', 'perawatan' => 'Perawatan', 'kurs' => 'Kurs', 'pendapatan' => 'Pendapatan kontrak', 'pajak' => 'Pajak', 'tutup' => 'Tutup buku', 'balik' => 'Jurnal balik'])->filter(),
             F::money('nilai', 'Nilai')->list()->column(fn ($c) => $c->state(fn (Journal $record) => $record->lines()->sum('debit'))->sortable(false)),
             F::status(['posted' => 'Diposting', 'dibalik' => 'Dibalik']),
         ];

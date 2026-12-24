@@ -2,35 +2,64 @@
 
 namespace Database\Seeders;
 
+use App\Jobs\SendOutbox;
+use App\Models\AccountingBook;
+use App\Models\AgentTask;
+use App\Models\Asset;
 use App\Models\Bom;
 use App\Models\Configurator;
 use App\Models\Consignment;
 use App\Models\CourierRate;
+use App\Models\CustomsDocument;
 use App\Models\DeliveryRoute;
 use App\Models\DiningTable;
 use App\Models\Disassembly;
 use App\Models\Document;
+use App\Models\EmissionEntry;
+use App\Models\EmissionFactor;
+use App\Models\EmissionOffset;
+use App\Models\EmissionTarget;
+use App\Models\Employee;
+use App\Models\Incident;
 use App\Models\IotDevice;
 use App\Models\IotReading;
 use App\Models\KitchenStation;
+use App\Models\Lease;
 use App\Models\Machine;
 use App\Models\ModifierGroup;
 use App\Models\Partner;
+use App\Models\PaymentBatch;
+use App\Models\PpeIssue;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\QuickReply;
+use App\Models\RevenueContract;
 use App\Models\RfidTag;
+use App\Models\RiskItem;
+use App\Models\SafetyInspection;
 use App\Models\TableBooking;
+use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\Warehouse;
+use App\Models\WasteRecord;
 use App\Models\WorkCenter;
+use App\Models\WorkPermit;
+use App\Services\BookService;
+use App\Services\CarbonService;
 use App\Services\ConfiguratorService;
 use App\Services\ConsignmentService;
 use App\Services\CourierService;
+use App\Services\CustomsService;
 use App\Services\DisassemblyService;
+use App\Services\InboxService;
 use App\Services\IotService;
+use App\Services\Ledger;
+use App\Services\PaymentBatchService;
 use App\Services\ProductionService;
 use App\Services\RestaurantService;
+use App\Services\RevenueService;
 use App\Services\RouteService;
+use App\Services\SafetyService;
 use App\Services\StockService;
 use App\Services\WeighService;
 use App\Support\Tenant;
@@ -43,6 +72,105 @@ trait DemoPerluasan
         $this->restoran();
         $this->perdagangan();
         $this->pabrik();
+        $this->keuangan();
+        $this->lingkungan();
+        $this->kotakMasuk();
+    }
+
+    protected function kotakMasuk(): void
+    {
+        foreach (['Ucapan terima kasih' => 'Terima kasih, {nama}. Pesanan Anda kami proses hari ini.', 'Minta nomor pesanan' => 'Halo {nama}, boleh minta nomor pesanannya supaya kami periksa?', 'Jam buka' => 'Kami buka Senin sampai Sabtu, jam 8 pagi sampai 5 sore.'] as $k => $v) {
+            QuickReply::create(['shortcut' => $k, 'body' => $v]);
+        }
+        $c = $this->customer[1];
+        $chat = [
+            ['whatsapp', SendOutbox::phone($c->whatsapp ?: $c->phone ?: '081200001111'), ['nama' => $c->name, 'kontak' => $c->whatsapp ?: $c->phone], [['Pagi, pesanan kami minggu lalu sudah dikirim?', 'masuk', 95], ['Pagi. Sudah berangkat kemarin sore, resinya menyusul.', 'keluar', 80], ['Siap. Sekalian tambah 10 kg Gayo ya.', 'masuk', 12]]],
+            ['email', 'dina@kafesenja.test', ['nama' => 'Dina, Kafe Senja', 'kontak' => 'dina@kafesenja.test', 'meta' => ['subjek' => 'Minta daftar harga']], [["Minta daftar harga\n\nHalo, kami kafe baru di Malang. Boleh minta daftar harga biji kopi untuk pembelian 50 kg per bulan?", 'masuk', 200]]],
+            ['situs', hash('sha256', 'contoh-obrolan-situs'), ['nama' => 'Pengunjung situs'], [['Apakah bisa kirim ke Kupang?', 'masuk', 45]]],
+        ];
+        foreach ($chat as [$channel, $id, $who, $rows]) {
+            foreach ($rows as $i => [$text, $dir, $ago]) {
+                InboxService::receive($channel, $id, $who, ['id' => "contoh-$channel-$i", 'teks' => $text, 'arah' => $dir, 'waktu' => now()->subMinutes($ago)]);
+            }
+        }
+        $p = $this->product['ALT-V60'];
+        AgentTask::create(['kind' => 'faktur', 'title' => 'Contoh: faktur dari foto', 'status' => 'usulan', 'user_id' => $this->owner->id ?? User::orderBy('id')->value('id'), 'notes' => 'Ini data contoh. Setelah kunci API diisi, agen membaca foto faktur sendiri.', 'proposal' => ['usulan' => [[
+            'jenis' => 'dokumen', 'status' => 'menunggu', 'tipe' => 'faktur_beli', 'partner_id' => $this->vendor[1]->id, 'mitra' => $this->vendor[1]->name, 'source_id' => null, 'reference' => 'FJ-2291', 'date' => now()->subDay()->format('Y-m-d'), 'due_date' => now()->addDays(29)->format('Y-m-d'), 'tax_inclusive' => false, 'discount_amount' => 0, 'shipping' => 0, 'notes' => null,
+            'lines' => [['product_id' => $p->id, 'description' => $p->name, 'qty' => 12, 'price' => (float) round($p->cost), 'discount' => 0, 'tax_id' => $p->purchase_tax_id], ['product_id' => null, 'description' => 'Ongkos kirim ekspedisi', 'qty' => 1, 'price' => 75000, 'discount' => 0, 'tax_id' => null]],
+            'peringatan' => ['Barang "Ongkos kirim ekspedisi" belum cocok dengan data produk.'],
+        ]]]]);
+    }
+
+    protected function keuangan(): void
+    {
+        $vendors = Partner::where('is_vendor', true)->orderBy('id')->get();
+        foreach ([['014', '5220012345'], ['008', '1310009988776'], ['002', '034101000123456'], ['009', '0223344556']] as $i => [$code, $number]) {
+            isset($vendors[$i]) && $vendors[$i]->update(['bank_code' => $code, 'bank_number' => $number, 'bank_holder' => $vendors[$i]->name]);
+        }
+        $batch = PaymentBatch::create(['date' => now()->addDays(2), 'account_id' => Ledger::account('bank')->id, 'user_id' => $this->user['keuangan']->id ?? null, 'notes' => 'Tagihan pemasok minggu ini']);
+        PaymentBatchService::addBills($batch, PaymentBatchService::bills()->take(3)->pluck('id')->all());
+
+        foreach (Asset::all() as $a) {
+            $a->update(['tax_group' => stripos($a->category.' '.$a->name, 'kendaraan') !== false || stripos($a->name, 'mobil') !== false ? 'kel2' : 'kel1']);
+        }
+        Lease::create(['name' => 'Sewa ruko Dago', 'starts_at' => now()->subMonths(5)->startOfMonth(), 'months' => 36, 'payment' => 8500000, 'rate' => 10]);
+        BookService::defaults();
+        $month = now()->subMonthNoOverflow()->format('Y-m');
+        AccountingBook::all()->each(fn ($b) => BookService::sync($b, $month));
+
+        $customer = Partner::where('is_customer', true)->where('code', '!=', 'UMUM')->orderBy('id')->value('id');
+        $c = RevenueContract::create(['name' => 'Mesin espresso dan perawatan setahun', 'partner_id' => $customer, 'date' => now()->subMonths(2), 'price' => 96000000]);
+        $machine = $c->obligations()->create(['name' => 'Mesin espresso', 'standalone_price' => 84000000, 'method' => 'sekaligus', 'account_id' => Ledger::account('penjualan')->id]);
+        $c->obligations()->create(['name' => 'Perawatan 12 bulan', 'standalone_price' => 18000000, 'method' => 'garis_lurus', 'starts_at' => now()->subMonths(2)->startOfMonth(), 'ends_at' => now()->subMonths(2)->startOfMonth()->addYear()->subDay()]);
+        $c->obligations()->create(['name' => 'Pelatihan barista', 'standalone_price' => 6000000, 'method' => 'progres']);
+        RevenueService::activate($c);
+        RevenueService::satisfy($c->refresh(), $machine->id, now()->subMonths(2)->endOfMonth());
+        RevenueService::due();
+
+        $types = ['penerimaan' => ['masuk', 'BC 4.0'], 'pengiriman' => ['keluar', 'BC 4.1']];
+        foreach (Document::whereIn('type', array_keys($types))->where('status', 'selesai')->whereNotNull('partner_id')->latest('id')->limit(5)->get() as $i => $d) {
+            [$dir, $type] = $types[$d->type];
+            $x = CustomsDocument::create(CustomsService::complete(['direction' => $dir, 'doc_type' => $type, 'registration_number' => sprintf('%06d', 41230 + $i), 'registration_date' => $d->date->format('Y-m-d'), 'document_id' => $d->id]));
+            CustomsService::fill($x);
+            $x->lines()->exists() && CustomsService::finish($x);
+        }
+    }
+
+    protected function lingkungan(): void
+    {
+        CarbonService::seed('jamali');
+        $f = EmissionFactor::pluck('id', 'code');
+        Vehicle::whereNull('emission_factor_id')->update(['emission_factor_id' => $f['RON92']]);
+        CarbonService::collect();
+        for ($m = 5; $m >= 0; $m--) {
+            $d = now()->startOfMonth()->subMonths($m)->addDays(4)->min(now())->format('Y-m-d');
+            foreach (['LISTRIK' => 5200 + 310 * sin($m), 'LPG' => 260 + 18 * cos($m), 'GENSET' => 45 + 5 * $m] as $code => $qty) {
+                EmissionEntry::create(CarbonService::fill(['date' => $d, 'emission_factor_id' => $f[$code], 'qty' => round($qty)]));
+            }
+        }
+        EmissionTarget::create(['year' => now()->year, 'co2e' => 60]);
+        EmissionOffset::create(['date' => now()->subMonth(), 'name' => 'Restorasi mangrove', 'registry' => 'SRN PPI', 'tons' => 5, 'price' => 95000, 'retired_at' => now()->subDays(12)]);
+        Product::where('type', 'stok')->where('is_manufactured', false)->where('sku', 'like', 'GRB-%')->update(['co2e' => 5.2]);
+        WorkCenter::where('code', 'SGR')->update(['kwh_per_hour' => 14]);
+
+        $e = Employee::orderBy('id')->limit(4)->get();
+        $i = Incident::create(['occurred_at' => now()->subDays(41)->setTime(10, 20), 'place' => 'Area sangrai', 'kind' => 'fac', 'employee_id' => $e[1]->id ?? null, 'description' => 'Tangan terkena permukaan panas saat membuka cooling tray.', 'injury' => 'Luka bakar ringan di telapak tangan', 'root_cause' => 'Sarung tangan tahan panas belum tersedia di dekat mesin.']);
+        $i->actions()->create(['action' => 'Gantung dua pasang sarung tangan di samping mesin', 'employee_id' => $e[0]->id ?? null, 'due_date' => now()->subDays(35), 'done_at' => now()->subDays(36)]);
+        SafetyService::close($i);
+        $n = Incident::create(['occurred_at' => now()->subDays(6)->setTime(15, 5), 'place' => 'Gudang bahan', 'kind' => 'near_miss', 'description' => 'Karung kopi hampir jatuh dari tumpukan keempat.']);
+        $n->actions()->create(['action' => 'Batasi tumpukan tiga karung dan beri garis batas', 'employee_id' => $e[2]->id ?? null, 'due_date' => now()->addDays(5)]);
+        $p = WorkPermit::create(SafetyService::permit(['kind' => 'panas', 'work' => 'Las dudukan cerobong', 'place' => 'Atap pabrik', 'starts_at' => now()->addDay()->setTime(9, 0), 'ends_at' => now()->addDay()->setTime(15, 0), 'employee_id' => $e[0]->id ?? null, 'hazards' => 'Percikan api dan jatuh dari ketinggian']));
+        foreach ([['Menyangrai kopi', 'Permukaan dan uap panas', 'Luka bakar', 4, 3, 'Sarung tangan tahan panas, pelindung mesin', 2, 2], ['Menata karung', 'Tumpukan roboh', 'Tertimpa', 3, 4, 'Batas tiga karung, jalur pejalan kaki', 1, 4], ['Mengantar barang', 'Kecelakaan lalu lintas', 'Cedera berat', 3, 5, 'Pemeriksaan harian kendaraan, batas jam mengemudi', 2, 4]] as [$a, $h, $x, $l, $s, $c, $l2, $s2]) {
+            RiskItem::create(SafetyService::score(['activity' => $a, 'hazard' => $h, 'effect' => $x, 'likelihood' => $l, 'severity' => $s, 'controls' => $c, 'likelihood_after' => $l2, 'severity_after' => $s2, 'review_at' => now()->addMonths(6)]));
+        }
+        $list = SafetyService::checklist();
+        $list[1] = ['hasil' => 'tidak', 'ket' => 'Satu tabung lewat masa isi'] + $list[1];
+        SafetyInspection::create(SafetyService::inspect(['date' => now()->subDays(3)->format('Y-m-d'), 'place' => 'Pabrik', 'employee_id' => $e[0]->id ?? null, 'items' => $list]));
+        foreach ($e as $x) {
+            PpeIssue::create(['date' => now()->subMonths(4), 'employee_id' => $x->id, 'item' => 'Sepatu keselamatan', 'qty' => 1, 'expires_at' => now()->addMonths(8)]);
+        }
+        WasteRecord::create(['direction' => 'masuk', 'date' => now()->subDays(80), 'name' => 'Oli bekas', 'code' => 'B105d', 'qty' => 18, 'unit' => 'liter', 'source' => 'Perawatan mesin']);
+        WasteRecord::create(['direction' => 'masuk', 'date' => now()->subDays(20), 'name' => 'Ampas kulit ari', 'qty' => 140, 'source' => 'Sangrai']);
     }
 
     protected function pabrik(): void

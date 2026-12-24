@@ -19,7 +19,7 @@ class NeracaSaldo extends ReportPage
 
     public static string $label = 'Neraca saldo';
 
-    protected array $uses = ['tanggal', 'dimensi'];
+    protected array $uses = ['tanggal', 'dimensi', 'buku'];
 
     public function tables(): array
     {

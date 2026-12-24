@@ -1,6 +1,9 @@
 {
   "realm": "uji", "enabled": true, "sslRequired": "none",
-  "clients": [{ "clientId": "erp", "secret": "rahasia-uji", "enabled": true, "protocol": "openid-connect", "publicClient": false, "standardFlowEnabled": true, "redirectUris": ["http://127.0.0.1:8000/masuk/oidc/kembali"], "attributes": { "pkce.code.challenge.method": "S256" } }],
+  "clients": [{ "clientId": "erp", "secret": "rahasia-uji", "enabled": true, "protocol": "openid-connect", "publicClient": false, "standardFlowEnabled": true, "redirectUris": ["http://127.0.0.1:8000/masuk/oidc/kembali"], "attributes": { "pkce.code.challenge.method": "S256" } },
+    { "clientId": "http://127.0.0.1:8000/masuk/saml/metadata", "enabled": true, "protocol": "saml", "redirectUris": ["http://127.0.0.1:8000/masuk/saml/terima"], "fullScopeAllowed": true, "defaultClientScopes": [],
+      "attributes": { "saml.server.signature": "true", "saml.assertion.signature": "true", "saml.client.signature": "false", "saml.force.post.binding": "true", "saml.authnstatement": "true", "saml.signature.algorithm": "RSA_SHA256", "saml_name_id_format": "persistent", "saml_force_name_id_format": "true", "saml_assertion_consumer_url_post": "http://127.0.0.1:8000/masuk/saml/terima" },
+      "protocolMappers": [{ "name": "email", "protocol": "saml", "protocolMapper": "saml-user-property-mapper", "config": { "user.attribute": "email", "friendly.name": "email", "attribute.name": "email", "attribute.nameformat": "Basic" } }] }],
   "users": [
     { "username": "keuangan", "email": "keuangan@demo.test", "emailVerified": true, "enabled": true, "firstName": "Uji", "lastName": "Keuangan", "credentials": [{ "type": "password", "value": "sandi-uji", "temporary": false }] },
     { "username": "orang", "email": "orang@luar.test", "emailVerified": true, "enabled": true, "firstName": "Orang", "lastName": "Luar", "credentials": [{ "type": "password", "value": "sandi-uji", "temporary": false }] }

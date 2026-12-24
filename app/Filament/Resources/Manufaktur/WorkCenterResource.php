@@ -31,6 +31,7 @@ class WorkCenterResource extends ErpResource
             F::money('cost_per_hour', 'Upah per jam')->default(0),
             F::money('overhead_per_hour', 'Overhead per jam')->default(0),
             F::pct('efficiency', 'Efisiensi')->default(100),
+            F::num('kwh_per_hour', 'Listrik per jam (kWh)')->default(0)->form(),
             F::bool('is_active', 'Aktif')->default(true),
         ];
     }

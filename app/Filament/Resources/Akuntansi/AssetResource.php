@@ -8,6 +8,7 @@ use App\Erp\F;
 use App\Erp\Pick;
 use App\Models\Asset;
 use App\Services\AccountingService;
+use App\Services\BookService;
 use App\Support\Perm;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
@@ -40,6 +41,7 @@ class AssetResource extends ErpResource
             F::money('salvage', 'Nilai sisa')->default(0)->form(),
             F::num('life_months', 'Umur (bulan)')->req()->default(48),
             F::select('method', 'Metode', ['garis_lurus' => 'Garis lurus', 'saldo_menurun' => 'Saldo menurun ganda'])->default('garis_lurus')->form(),
+            F::select('tax_group', 'Kelompok harta pajak', BookService::taxGroups())->form()->help('Dipakai buku fiskal. Kosongkan bila sama dengan buku utama.'),
             F::money('accumulated', 'Akumulasi susut')->list()->total(),
             F::money('buku', 'Nilai buku')->list()->column(fn ($c) => $c->state(fn (Asset $record) => $record->cost - $record->accumulated)->sortable(false)),
             F::rel('account_id', 'Akun aset', 'account', 'name', fn ($q) => $q->where('subtype', 'aset_tetap'))->form(),

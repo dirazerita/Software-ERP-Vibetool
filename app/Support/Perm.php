@@ -22,6 +22,8 @@ class Perm
         'proyek' => 'Proyek',
         'layanan' => 'Layanan & Aset Operasional',
         'dokumen' => 'Dokumen & Kolaborasi',
+        'pabean' => 'Kawasan berikat',
+        'lingkungan' => 'Emisi & K3',
         'laporan' => 'Laporan & Analitik',
         'pengaturan' => 'Pengaturan',
     ];

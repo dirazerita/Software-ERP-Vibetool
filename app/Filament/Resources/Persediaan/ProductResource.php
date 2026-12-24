@@ -7,6 +7,7 @@ use App\Erp\ErpResource;
 use App\Erp\F;
 use App\Models\Product;
 use App\Models\Unit;
+use App\Services\CustomsService;
 use App\Services\ProductService;
 use App\Support\Perm;
 use Filament\Actions\Action;
@@ -39,6 +40,9 @@ class ProductResource extends ErpResource
             F::text('sku', 'SKU')->search()->help('Kosongkan untuk nomor otomatis.'),
             F::text('name', 'Nama')->req()->search(),
             F::text('barcode', 'Barcode')->search()->more(),
+            F::text('hs_code', 'Pos tarif/HS')->more(),
+            F::num('co2e', 'Emisi per satuan (kg CO2e)')->form()->help('Dari pemasok atau daftar faktor emisi. Untuk barang yang dibuat sendiri dihitung dari BOM.'),
+            F::select('customs_category', 'Golongan kawasan berikat', CustomsService::CATEGORIES)->form()->help('Kosongkan bila perusahaan bukan kawasan berikat.'),
             F::select('type', 'Jenis', ['stok' => 'Barang berstok', 'habis' => 'Barang tanpa stok', 'jasa' => 'Jasa', 'paket' => 'Paket/bundel'])->req()->default('stok')->filter()->tune(fn ($c) => $c->live()),
             F::rel('category_id', 'Kategori', 'category')->filter(),
             F::rel('unit_id', 'Satuan', 'unit')->req()->default(fn () => Unit::orderBy('id')->value('id')),

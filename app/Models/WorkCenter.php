@@ -22,6 +22,7 @@ class WorkCenter extends BaseModel
         'overhead_per_hour' => 'float',
         'efficiency' => 'float',
         'slots' => 'integer',
+        'kwh_per_hour' => 'float',
         'is_active' => 'boolean',
     ];
 }

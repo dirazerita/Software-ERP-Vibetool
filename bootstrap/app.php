@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: fn () => Route::group([], base_path('routes/mesin.php')),
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->preventRequestForgery(except: ['webhook/*']);
+        $middleware->preventRequestForgery(except: ['webhook/*', 'chat/*/kirim', 'masuk/saml/*']);
         $middleware->web(append: [Bahasa::class]);
         $middleware->api(append: [Bahasa::class]);
         $middleware->trustProxies(at: env('TRUSTED_PROXIES'));

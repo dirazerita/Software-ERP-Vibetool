@@ -131,4 +131,49 @@ class Tiktok extends Driver
             $this->fail('Tokopedia & Shop: '.($bad['message'] ?? 'stok ditolak'));
         }
     }
+
+    public static function chatty(): bool
+    {
+        return true;
+    }
+
+    public function chats(Carbon $since, ?string $only = null): iterable
+    {
+        $page = '';
+        do {
+            $d = $only ? ['conversations' => [['id' => $only]]] : $this->call('GET', '/customer_service/202309/conversations', ['page_size' => 20] + ($page !== '' ? ['page_token' => $page] : []));
+            foreach ($d['conversations'] ?? [] as $c) {
+                $last = $c['latest_message']['create_time'] ?? null;
+                if ($last && $this->time($last) < $since) {
+                    return;
+                }
+                $rows = $this->call('GET', "/customer_service/202309/conversations/{$c['id']}/messages", ['page_size' => 10, 'sort_order' => 'DESC', 'sort_field' => 'create_time'])['messages'] ?? [];
+                $out = [];
+                $name = collect($c['participants'] ?? [])->firstWhere('role', 'BUYER')['nickname'] ?? null;
+                foreach (array_reverse($rows) as $m) {
+                    $buyer = ($m['sender']['role'] ?? '') === 'BUYER';
+                    $buyer && $name ??= $m['sender']['nickname'] ?? null;
+                    if (in_array($m['sender']['role'] ?? '', ['BUYER', 'CUSTOMER_SERVICE', 'SHOP'], true) && $this->time($m['create_time']) >= $since) {
+                        $out[] = ['id' => (string) $m['id'], 'teks' => static::text($m['type'] ?? '', (string) ($m['content'] ?? '')), 'arah' => $buyer ? 'masuk' : 'keluar', 'waktu' => $this->time($m['create_time'])];
+                    }
+                }
+                yield ['id' => (string) $c['id'], 'nama' => $name, 'pesan' => $out];
+            }
+            $page = $only ? '' : ($d['next_page_token'] ?? '');
+        } while ($page !== '');
+    }
+
+    protected static function text(string $type, string $content): string
+    {
+        $j = json_decode($content, true) ?: [];
+
+        return match ($type) {
+            'TEXT' => (string) ($j['content'] ?? $content), 'ORDER_CARD' => 'Pesanan '.($j['order_id'] ?? ''), 'PRODUCT_CARD' => 'Produk '.($j['product_id'] ?? ''), default => '['.strtolower($type).']',
+        };
+    }
+
+    public function say(string $conversation, string $text): ?string
+    {
+        return $this->call('POST', "/customer_service/202606/conversations/$conversation/messages", [], ['type' => 'TEXT', 'content' => json_encode(['content' => $text], JSON_UNESCAPED_UNICODE), 'sender_role' => 'CUSTOMER_SERVICE'])['message_id'] ?? null;
+    }
 }

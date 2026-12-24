@@ -3,6 +3,7 @@
 use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\CetakController;
+use App\Http\Controllers\KotakMasukController;
 use App\Http\Controllers\LapanganController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\PemasokController;
@@ -15,6 +16,8 @@ Route::get('bahasa/{kode}', BahasaController::class)->name('bahasa');
 Route::redirect('/login', '/app/login')->name('login');
 
 Route::middleware('throttle:30,1,sso')->controller(SsoController::class)->group(function () {
+    Route::get('masuk/saml/metadata', 'samlMetadata')->name('saml.metadata');
+    Route::post('masuk/saml/terima', 'saml')->name('saml.terima');
     Route::get('masuk/{penyedia}', 'mulai')->name('sso');
     Route::get('masuk/{penyedia}/kembali', 'kembali')->name('sso.kembali');
 });
@@ -36,6 +39,8 @@ Route::middleware('auth')->prefix('berkas')->controller(BerkasController::class)
     Route::get('ttd/{id}', 'ttd')->name('berkas.ttd');
     Route::get('faktur-pemasok/{id}', 'fakturPemasok')->name('berkas.faktur-pemasok');
     Route::get('antar/{id}', 'antar')->name('berkas.antar');
+    Route::get('kotak-masuk/{id}', 'kotakMasuk')->name('berkas.kotak-masuk');
+    Route::get('agen/{id}/{ke}', 'agen')->whereNumber('ke')->name('berkas.agen');
 });
 
 Route::controller(PublikController::class)->group(function () {
@@ -66,8 +71,17 @@ Route::controller(PublikController::class)->group(function () {
         Route::post('toko/{slug}/pesan', 'pesan')->name('toko.pesan');
     });
     Route::post('webhook/bank/{slug}', 'webhookBank')->middleware('throttle:300,1,webhook')->name('webhook.bank');
+    Route::match(['get', 'post'], 'webhook/whatsapp/{slug}', [KotakMasukController::class, 'whatsapp'])->middleware('throttle:600,1,webhook')->name('webhook.whatsapp');
+    Route::post('webhook/fonnte/{slug}/{kunci}', [KotakMasukController::class, 'fonnte'])->middleware('throttle:600,1,webhook')->name('webhook.fonnte');
+    Route::post('webhook/marketplace/{platform}', [KotakMasukController::class, 'marketplace'])->middleware('throttle:600,1,webhook')->name('webhook.marketplace');
     Route::post('webhook/mekari/{token}', 'webhookMekari')->middleware('throttle:300,1,webhook')->name('webhook.mekari');
     Route::post('webhook/bayar/{slug}/{provider}', 'webhook')->middleware('throttle:300,1,webhook')->name('webhook.bayar');
+});
+
+Route::controller(KotakMasukController::class)->prefix('chat/{slug}')->group(function () {
+    Route::get('/', 'situs')->middleware('throttle:60,1,lihat')->name('chat');
+    Route::get('pesan', 'pesan')->middleware('throttle:120,1,chat-baca')->name('chat.pesan');
+    Route::post('kirim', 'kirim')->middleware('throttle:20,1,chat-kirim')->name('chat.kirim');
 });
 
 Route::controller(LapanganController::class)->whereNumber('id')->group(function () {

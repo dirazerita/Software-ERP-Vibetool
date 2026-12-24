@@ -37,6 +37,7 @@ class AccountResource extends ErpResource
             F::bool('is_group', 'Akun induk')->form(),
             F::text('bank_name', 'Nama bank')->form(),
             F::text('bank_number', 'Nomor rekening')->form(),
+            F::select('tax_rule', 'Perlakuan pajak', ['tidak_diakui' => 'Tidak diakui pajak (koreksi penuh)', 'setengah' => 'Diakui separuh', 'final' => 'Sudah kena PPh final'])->form()->help('Untuk akun pendapatan dan beban. Dipakai di Rekonsiliasi fiskal.'),
             F::money('saldo', 'Saldo')->list()->column(fn ($c) => $c->state(fn (Account $record) => $record->is_group ? null : Ledger::balance($record->id) * (in_array($record->type, ['aset', 'beban'], true) ? 1 : -1))->sortable(false)),
             F::bool('is_active', 'Aktif')->default(true)->filter(),
         ];

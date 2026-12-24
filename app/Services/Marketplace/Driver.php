@@ -37,6 +37,27 @@ abstract class Driver
     /** @param MarketplaceItem $item kirim jumlah siap jual */
     abstract public function push(MarketplaceItem $item, int $qty): void;
 
+    /** Marketplace yang obrolannya bisa dibaca dan dibalas lewat API resminya. */
+    public static function chatty(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Percakapan baru sejak waktu tertentu, atau satu percakapan saja.
+     *
+     * @return iterable<array{id: string, nama: ?string, pesan: array<int, array{id: string, teks: string, arah: string, waktu: Carbon}>}>
+     */
+    public function chats(Carbon $since, ?string $only = null): iterable
+    {
+        return [];
+    }
+
+    public function say(string $conversation, string $text): ?string
+    {
+        $this->fail('Marketplace ini belum bisa membalas dari sini.');
+    }
+
     protected static function key(): string
     {
         return strtolower(class_basename(static::class));

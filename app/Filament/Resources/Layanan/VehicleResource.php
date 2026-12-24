@@ -30,6 +30,7 @@ class VehicleResource extends ErpResource
             F::num('year', 'Tahun')->column(fn ($c) => $c->formatStateUsing(fn ($state) => $state)),
             F::num('odometer', 'Kilometer')->default(0),
             F::num('capacity', 'Muatan (kg)')->help('Dipakai saat menyusun rute kirim.'),
+            F::rel('emission_factor_id', 'Bahan bakar', 'emissionFactor', 'name', fn ($q) => $q->where('category', 'bergerak'))->form()->help('Dipakai menghitung emisi dari catatan BBM.'),
             F::date('tax_due', 'Pajak (STNK)')->column(fn ($c) => $c->color(fn ($record) => $record->tax_due && $record->tax_due < now()->addDays(30) ? 'danger' : null)),
             F::date('kir_due', 'KIR')->column(fn ($c) => $c->color(fn ($record) => $record->kir_due && $record->kir_due < now()->addDays(30) ? 'danger' : null)),
             F::date('insurance_due', 'Asuransi'),

@@ -31,6 +31,7 @@ class Product extends BaseModel
     ];
 
     protected $casts = [
+        'co2e' => 'float',
         'sale_price' => 'float',
         'min_price' => 'float',
         'cost' => 'float',

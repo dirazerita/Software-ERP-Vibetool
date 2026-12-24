@@ -9,9 +9,12 @@ use App\Models\Contract;
 use App\Models\Document;
 use App\Models\Role;
 use App\Services\AccountingService;
+use App\Services\BookService;
 use App\Services\IotService;
 use App\Services\MarketingService;
 use App\Services\ProductionService;
+use App\Services\RevenueService;
+use App\Services\SafetyService;
 use App\Support\Rp;
 use App\Support\Tenant;
 use Filament\Notifications\Notification;
@@ -34,9 +37,12 @@ class ErpHarian extends Command
                     // Penyusutan bulan lalu dibukukan di awal bulan; menjalankan ulang tidak menggandakan.
                     'penyusutan' => fn () => now()->day <= 5 ? AccountingService::depreciate(now()->subMonthNoOverflow()->format('Y-m')) : 0,
                     'amortisasi' => fn () => now()->day <= 5 ? AccountingService::amortize(now()->subMonthNoOverflow()->format('Y-m')) : 0,
+                    'pendapatan kontrak diakui' => fn () => RevenueService::due(),
+                    'penyesuaian standar akuntansi' => fn () => now()->day <= 5 ? BookService::syncAll() : 0,
                     'perawatan' => fn () => ProductionService::planMaintenance(),
                     'kampanye' => fn () => Campaign::where('status', 'draft')->whereNotNull('scheduled_at')->where('scheduled_at', '<=', now())->get()->sum(fn ($c) => MarketingService::send($c)),
                     'bacaan alat lama dihapus' => fn () => IotService::prune(),
+                    'pengingat K3' => fn () => SafetyService::remind(),
                     'pengingat' => fn () => $this->remind($company),
                 ] as $name => $work) {
                     try {

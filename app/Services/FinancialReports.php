@@ -16,10 +16,12 @@ use Illuminate\Support\Facades\DB;
 /** Laporan keuangan langsung dari buku besar. */
 class FinancialReports
 {
-    /** Mutasi (debit - kredit) per akun. $filters: branch_id, cost_center_id, project_id. */
+    /** Mutasi (debit - kredit) per akun. $filters: branch_id, cost_center_id, project_id, book_id (standar akuntansi lain). */
     public static function movements(?string $from, string $to, array $filters = [], bool $skipClosing = false): Collection
     {
-        return DB::table('journal_lines as l')->join('journals as j', 'j.id', '=', 'l.journal_id')
+        $book = (int) ($filters['book_id'] ?? 0);
+        unset($filters['book_id']);
+        $rows = DB::table('journal_lines as l')->join('journals as j', 'j.id', '=', 'l.journal_id')
             ->where('l.company_id', Tenant::id())->where('l.date', '<=', $to)
             ->when($from, fn ($q) => $q->where('l.date', '>=', $from))
             ->when($skipClosing, fn ($q) => $q->where('j.type', '!=', 'tutup')->where(fn ($q) => $q->whereNull('j.reversal_of')
@@ -30,6 +32,14 @@ class FinancialReports
                 }
             })
             ->groupBy('l.account_id')->selectRaw('l.account_id, COALESCE(SUM(l.debit),0) debit, COALESCE(SUM(l.credit),0) credit')->get()->keyBy('account_id');
+        // Penyesuaian standar lain tidak dipecah per cabang, pusat biaya, atau proyek.
+        if ($book && ! array_filter($filters)) {
+            foreach (BookService::movements($book, $from, $to) as $id => $m) {
+                $rows[$id] = (object) ['account_id' => $id, 'debit' => ($rows[$id]->debit ?? 0) + $m->debit, 'credit' => ($rows[$id]->credit ?? 0) + $m->credit];
+            }
+        }
+
+        return $rows;
     }
 
     public static function trialBalance(string $from, string $to, array $filters = []): array

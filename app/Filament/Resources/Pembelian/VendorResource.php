@@ -6,6 +6,7 @@ use App\Erp\Act;
 use App\Erp\ErpResource;
 use App\Erp\F;
 use App\Models\Partner;
+use App\Services\BankSnapService;
 use App\Services\PriceService;
 use App\Services\PurchaseService;
 use App\Services\VendorPortalService;
@@ -44,6 +45,9 @@ class VendorResource extends ErpResource
             F::text('npwp', 'NPWP (16 digit)')->form(),
             F::num('term_days', 'Tempo (hari)')->default(0),
             F::select('currency', 'Mata uang', [])->opts(fn () => PriceService::currencyOptions())->default('IDR')->form(),
+            F::select('bank_code', 'Bank', BankSnapService::CODES)->form(),
+            F::text('bank_number', 'Nomor rekening')->form(),
+            F::text('bank_holder', 'Nama pemilik rekening')->form()->help('Dipakai saat membayar massal.'),
             F::bool('is_customer', 'Juga pelanggan')->form(),
             F::bool('is_blocked', 'Daftar hitam')->filter(),
             F::text('block_reason', 'Alasan diblokir')->form(),

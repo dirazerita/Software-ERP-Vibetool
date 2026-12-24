@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\EmployeeLoan;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
+use App\Models\PaymentBatchItem;
 use App\Models\PayrollComponent;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
@@ -226,6 +227,9 @@ class PayrollService
         Once::run($run, function () use ($run, $accountId, $date) {
             if ($run->status !== 'posted') {
                 throw new BizException('Posting dulu penggajian ini.');
+            }
+            if (PaymentBatchItem::whereIn('payslip_id', $run->payslips()->pluck('id'))->where('status', '!=', 'gagal')->whereHas('paymentBatch', fn ($q) => $q->where('status', '!=', 'batal'))->exists()) {
+                throw new BizException('Gaji ini sudah masuk daftar pembayaran massal. Selesaikan atau batalkan daftarnya dulu.');
             }
             DB::transaction(function () use ($run, $accountId, $date) {
                 $journal = Ledger::post(['date' => $date, 'type' => 'gaji', 'description' => 'Pembayaran '.$run->name], [['hutang_gaji', $run->net, 0], [$accountId, 0, $run->net]], $run);

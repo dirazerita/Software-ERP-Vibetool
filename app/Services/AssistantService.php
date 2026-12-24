@@ -2,17 +2,12 @@
 
 namespace App\Services;
 
-use Anthropic\Client;
-use Anthropic\Core\Exceptions\APIConnectionException;
-use Anthropic\Core\Exceptions\APIStatusException;
 use App\Exceptions\BizException;
 use App\Models\Product;
 use App\Models\ProductionOrder;
 use App\Models\Project;
 use App\Models\Ticket;
 use App\Support\Perm;
-use App\Support\Tenant;
-use GuzzleHttp\Client as Guzzle;
 
 /**
  * Tanya jawab tentang angka perusahaan dengan kunci API milik perusahaan sendiri.
@@ -22,7 +17,7 @@ class AssistantService
 {
     public static function enabled(): bool
     {
-        return (bool) Tenant::setting('ai.key');
+        return AiClient::ready();
     }
 
     /** $chat: [['dari' => 'saya'|'ai'|'galat', 'teks' => ...], ...] */
@@ -41,36 +36,9 @@ class AssistantService
         while ($messages && $messages[0]['role'] === 'assistant') {
             array_shift($messages);
         }
-        try {
-            $client = new Client(apiKey: Tenant::setting('ai.key'), requestOptions: ['transporter' => new Guzzle(['timeout' => 90]), 'maxRetries' => 1]);
-            $answer = $client->beta->messages->create(
-                model: Tenant::setting('ai.model') ?: 'claude-opus-5-6',
-                maxTokens: 8000,
-                system: static::instructions(),
-                messages: $messages,
-                outputConfig: ['effort' => 'medium'],
-                fallbacks: [['model' => 'claude-opus-4-8']],
-                betas: ['server-side-fallback-2026-07-01'],
-            );
-        } catch (APIStatusException $e) {
-            throw new BizException(match ($e->getType()) {
-                'authentication_error', 'permission_error' => 'Kunci API ditolak. Periksa lagi di Pengaturan.',
-                'rate_limit_error', 'overloaded_error' => 'Layanan AI sedang ramai. Coba lagi sebentar.',
-                'billing_error' => 'Saldo akun API habis.',
-                default => 'Layanan AI menolak permintaan ini.',
-            });
-        } catch (APIConnectionException) {
-            throw new BizException('Layanan AI tidak bisa dihubungi dari server ini.');
-        }
-        if ($answer->stopReason === 'refusal') {
-            throw new BizException('Pertanyaan ini tidak bisa dijawab asisten.');
-        }
-        $text = '';
-        foreach ($answer->content as $block) {
-            $block->type === 'text' && $text .= $block->text;
-        }
+        $text = AiClient::text(AiClient::send(['maxTokens' => 8000, 'system' => static::instructions(), 'messages' => $messages]));
 
-        return trim($text) ?: throw new BizException('Jawaban kosong. Coba tanyakan dengan kata lain.');
+        return $text ?: throw new BizException('Jawaban kosong. Coba tanyakan dengan kata lain.');
     }
 
     protected static function instructions(): string

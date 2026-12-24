@@ -16,6 +16,7 @@
                         <label><span class="erp-label">{{ $l }}</span><select class="erp-input" wire:model.live="{{ $k }}"><option value="">Semua</option>@foreach ($o as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></label>
                     @endif
                 @endforeach
+                @if ($bukus)<label><span class="erp-label">Standar akuntansi</span><select class="erp-input" wire:model.live="buku"><option value="">Buku utama</option>@foreach ($bukus as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></label>@endif
                 @if (in_array('tanggal', $pakai))
                     <div class="flex flex-wrap gap-1.5">@foreach (['bulan' => 'Bulan ini', 'bulan_lalu' => 'Bulan lalu', 'kuartal' => 'Kuartal ini', 'tahun' => 'Tahun ini', 'tahun_lalu' => 'Tahun lalu'] as $k => $n)<button type="button" class="erp-tombol" wire:click="preset('{{ $k }}')">{{ $n }}</button>@endforeach</div>
                 @endif
