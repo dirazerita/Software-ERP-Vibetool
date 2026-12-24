@@ -47,7 +47,7 @@ class Beranda extends Page
 
     public function getSubheading(): string
     {
-        return now()->translatedFormat('l, j F Y');
+        return now()->translatedFormat(app()->getLocale() === 'zh_CN' ? 'Y年n月j日 l' : 'l, j F Y');
     }
 
     /** Aktivitas saya ditandai selesai dari daftar pengingat. */

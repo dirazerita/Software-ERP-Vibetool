@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p foto-ios
           xcrun simctl status_bar "$SIM" override --time 09:41 --batteryState charged --batteryLevel 100 || true
-          TEST_RUNNER_FOLDER_FOTO="$PWD/foto-ios" xcodebuild test-without-building -project ios/ERPVibetool.xcodeproj -scheme ERPVibetool -destination "id=$SIM" -derivedDataPath /tmp/bangun -only-testing:ERPVibetoolUITests > uji.log 2>&1 || { grep -nE "error:|Test Case|Executed" uji.log | cut -c1-6000 | tail -60; tail -30 perantara.log; exit 1; }
+          TEST_RUNNER_FOLDER_FOTO="$PWD/foto-ios" xcodebuild test-without-building -project ios/ERPVibetool.xcodeproj -scheme ERPVibetool -destination "id=$SIM" -derivedDataPath /tmp/bangun -only-testing:ERPVibetoolUITests > uji.log 2>&1 || { grep -nE "error:|Test Case|Executed" uji.log | cut -c1-6000 | tail -60; tail -30 perantara.log; for f in foto-ios/gagal-*.png; do sips -s format jpeg -s formatOptions 40 --resampleWidth 300 "$f" --out /tmp/g.jpg > /dev/null && echo "FOTO $(basename "$f") $(base64 -i /tmp/g.jpg | tr -d '\n')"; done; exit 1; }
           grep -E "Test Case|Executed" uji.log
           ls -la foto-ios
       - name: Bangun versi rilis untuk iPhone (tanpa tanda tangan)

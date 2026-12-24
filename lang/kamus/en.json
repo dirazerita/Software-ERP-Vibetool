@@ -3946,5 +3946,16 @@
 "Unduh daftar teksnya, isi kolom Terjemahan di Excel atau Google Sheets, lalu unggah lagi sebagai CSV. Tidak harus selesai sekaligus.": "Download the text list, fill in the Terjemahan column in Excel or Google Sheets, then upload it again as CSV. You do not have to finish at once.",
 "Unduh daftar teks": "Download text list",
 "Sudah diterjemahkan": "Translated",
-"Hapus bahasa ini? Pengguna yang memakainya kembali ke bahasa Indonesia.": "Delete this language? Users who use it return to Indonesian."
+"Hapus bahasa ini? Pengguna yang memakainya kembali ke bahasa Indonesia.": "Delete this language? Users who use it return to Indonesian.",
+"Jejak karbon": "Carbon footprint",
+"Jejak karbon produk": "Product carbon footprint",
+"Jejak karbon, insiden, izin kerja": "Carbon footprint, incidents, work permits",
+"Laporan Bea Cukai": "Customs reports",
+"Laporan pendapatan kontrak": "Contract revenue report",
+"Laporan sederhana untuk usaha mikro, kecil, dan menengah.": "Simple reports for micro, small, and medium businesses.",
+"Penyusutan aset": "Asset depreciation",
+"Penyusutan mengikuti kelompok harta pajak. Isi kelompoknya di tiap aset.": "Depreciation follows the tax asset group. Set the group on each asset.",
+"Per unit": "Per unit",
+"Tahun Baru": "New Year",
+"Ubah harga kontrak": "Change contract price"
 }

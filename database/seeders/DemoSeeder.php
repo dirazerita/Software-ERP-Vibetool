@@ -108,7 +108,7 @@ class DemoSeeder extends Seeder
         auth()->login($owner);
         Tenant::run($company, function () use ($company, $owner) {
             $this->user['pemilik'] = $owner;
-            $company->saveSettings(['loyalty.spend_per_point' => 10000, 'loyalty.point_value' => 100, 'shop.open' => true, 'shop.tagline' => 'Kopi segar dari petani Nusantara', 'shop.shipping' => 15000, 'pos.footer' => 'Terima kasih. Sampai jumpa lagi!']);
+            $company->saveSettings(['loyalty.spend_per_point' => 10000, 'loyalty.point_value' => 100, 'shop.open' => true, 'inbox.site.on' => true, 'shop.tagline' => 'Kopi segar dari petani Nusantara', 'shop.shipping' => 15000, 'pos.footer' => 'Terima kasih. Sampai jumpa lagi!']);
             Tenant::set($company->refresh());
             $this->people();
             $this->goods();

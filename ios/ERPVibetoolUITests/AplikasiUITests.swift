@@ -1,5 +1,7 @@
 import XCTest
 
+struct Tersangkut: LocalizedError { var errorDescription: String? }
+
 /// Menjalankan aplikasi di simulator dengan server contoh sungguhan lewat ios/perantara.py.
 final class AplikasiUITests: XCTestCase {
     private let server = "http://127.0.0.1:8001"
@@ -28,22 +30,44 @@ final class AplikasiUITests: XCTestCase {
 
     @MainActor
     @discardableResult
-    private func tunggu(_ tanda: String, _ detik: TimeInterval = 40, baris: UInt = #line) -> XCUIElement {
+    private func tunggu(_ tanda: String, _ detik: TimeInterval = 40, baris: UInt = #line) throws -> XCUIElement {
         let e = benda(tanda)
-        XCTAssertTrue(e.waitForExistence(timeout: detik), "\(tanda) tidak muncul\n\(app.debugDescription)", line: baris)
+        guard e.waitForExistence(timeout: detik) else {
+            foto("gagal-\(tanda)-\(baris)")
+            throw Tersangkut(errorDescription: "baris \(baris): \(tanda) tidak muncul\n\(app.debugDescription)")
+        }
         return e
     }
 
     @MainActor
-    private func ketuk(_ tanda: String, _ detik: TimeInterval = 40, baris: UInt = #line) {
-        let e = tunggu(tanda, detik, baris: baris)
-        for _ in 0..<6 where !e.isHittable { app.swipeUp() }
+    private func ketuk(_ tanda: String, _ detik: TimeInterval = 40, baris: UInt = #line) throws {
+        let e = try tunggu(tanda, detik, baris: baris)
+        for i in 0..<8 where !e.isHittable {
+            if tolakSimpanSandi() { continue }
+            if i > 1 { app.swipeUp() }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        guard e.isHittable else {
+            foto("gagal-\(tanda)-\(baris)")
+            throw Tersangkut(errorDescription: "baris \(baris): \(tanda) tertutup\n\(app.debugDescription)")
+        }
         e.tap()
     }
 
+    /// iOS kadang menawarkan menyimpan sandi setelah masuk.
     @MainActor
-    private func ketik(_ tanda: String, _ teks: String) {
-        let e = tunggu(tanda)
+    private func tolakSimpanSandi() -> Bool {
+        let tolak = NSPredicate(format: "label IN {'Not Now', 'Nanti', 'Jangan Sekarang', 'Lain Kali'}")
+        for a in [app!, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
+            let b = a.buttons.matching(tolak).firstMatch
+            if b.exists && b.isHittable { b.tap(); return true }
+        }
+        return false
+    }
+
+    @MainActor
+    private func ketik(_ tanda: String, _ teks: String) throws {
+        let e = try tunggu(tanda)
         e.tap()
         if let isi = e.value as? String, !isi.isEmpty, isi != e.placeholderValue { e.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: isi.count)) }
         e.typeText(teks)
@@ -61,23 +85,21 @@ final class AplikasiUITests: XCTestCase {
     }
 
     @MainActor
-    private func masuk(_ siapa: String) {
-        if benda("keluar").exists || benda("menu-persetujuan").waitForExistence(timeout: 3) { keluar() }
-        ketik("server", server)
-        ketik("email", "\(siapa)@demo.test")
-        ketik("sandi", "demo12345\n")
-        ketuk("masuk")
-        // Tawaran iOS untuk menyimpan sandi, bila muncul.
-        let nanti = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Not Now', 'Nanti'}")).firstMatch
-        if nanti.waitForExistence(timeout: 4) { nanti.tap() }
-        tunggu("menu-persetujuan", 60)
+    private func masuk(_ siapa: String) throws {
+        if benda("keluar").exists || benda("menu-persetujuan").waitForExistence(timeout: 3) { try keluar() }
+        try ketik("server", server)
+        try ketik("email", "\(siapa)@demo.test")
+        try ketik("sandi", "demo12345\n")
+        try ketuk("masuk")
+        for _ in 0..<8 where !tolakSimpanSandi() { Thread.sleep(forTimeInterval: 0.5) }
+        try tunggu("menu-persetujuan", 60)
     }
 
     @MainActor
-    private func keluar() {
-        while !benda("menu-persetujuan").exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
-        ketuk("keluar")
-        tunggu("server")
+    private func keluar() throws {
+        for _ in 0..<5 where !benda("menu-persetujuan").exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        try ketuk("keluar")
+        try tunggu("server")
     }
 
     /// Angka dari server langsung, bukan dari aplikasi yang sedang diuji.
@@ -102,12 +124,12 @@ final class AplikasiUITests: XCTestCase {
     }
 
     @MainActor
-    private func jual() {
-        ketuk("barang-0", 60)
-        ketuk("barang-1")
-        ketuk("barang-1")
-        ketuk("bayar")
-        tunggu("selesaikan", 60)
+    private func jual() throws {
+        try ketuk("barang-0", 60)
+        try ketuk("barang-1")
+        try ketuk("barang-1")
+        try ketuk("bayar")
+        try tunggu("selesaikan", 60)
     }
 
     // MARK: Uji
@@ -115,48 +137,48 @@ final class AplikasiUITests: XCTestCase {
     @MainActor
     func testKasirTetapJalanTanpaJaringanDanTidakMenggandakan() async throws {
         buka()
-        masuk("kasir")
+        try masuk("kasir")
         foto("i-beranda")
-        ketuk("menu-kasir")
-        if benda("buka-shift").waitForExistence(timeout: 20) { ketuk("buka-shift") }
-        tunggu("barang-1", 60)
+        try ketuk("menu-kasir")
+        if benda("buka-shift").waitForExistence(timeout: 20) { try ketuk("buka-shift") }
+        try tunggu("barang-1", 60)
         let awal = try await transaksi()
 
-        jual()
+        try jual()
         foto("i-bayar")
-        ketuk("selesaikan")
-        tunggu("jual-lagi", 60)
+        try ketuk("selesaikan")
+        try tunggu("jual-lagi", 60)
         XCTAssertFalse(benda("luring").exists)
-        ketuk("jual-lagi")
+        try ketuk("jual-lagi")
         var kini = try await transaksi()
         XCTAssertEqual(kini, awal + 1)
 
         // Server mencatat penjualan, tetapi jawabannya tidak pernah sampai ke ponsel.
-        jual()
+        try jual()
         try await jaringan("telan")
-        ketuk("selesaikan")
-        tunggu("luring", 60)
-        ketuk("jual-lagi")
+        try ketuk("selesaikan")
+        try tunggu("luring", 60)
+        try ketuk("jual-lagi")
         kini = try await transaksi()
         XCTAssertEqual(kini, awal + 2)
 
         try await jaringan("putus")
         for i in 0..<2 {
-            jual()
-            ketuk("selesaikan")
-            tunggu("luring", 60)
+            try jual()
+            try ketuk("selesaikan")
+            try tunggu("luring", 60)
             if i == 0 { foto("i-luring") }
-            ketuk("jual-lagi")
+            try ketuk("jual-lagi")
         }
-        tunggu("antrean")
+        try tunggu("antrean")
         foto("i-kasir")
 
         // Aplikasi ditutup paksa dan dibuka lagi tanpa jaringan: katalog, shift, dan antrean masih ada.
         app.terminate()
         app.launch()
-        ketuk("menu-kasir")
-        tunggu("barang-0")
-        tunggu("antrean")
+        try ketuk("menu-kasir")
+        try tunggu("barang-0")
+        try tunggu("antrean")
 
         // Begitu tersambung, antrean terkirim sendiri tanpa ditekan.
         try await jaringan("normal")
@@ -164,46 +186,46 @@ final class AplikasiUITests: XCTestCase {
         kini = try await transaksi()
         XCTAssertEqual(kini, awal + 4, "setiap penjualan masuk tepat sekali")
 
-        ketuk("menu-shift")
-        ketuk("tutup-shift")
-        let sah = tunggu("sah-tutup")
+        try ketuk("menu-shift")
+        try ketuk("tutup-shift")
+        let sah = try tunggu("sah-tutup")
         for _ in 0..<40 where !sah.isEnabled { Thread.sleep(forTimeInterval: 0.5) }
         sah.tap()
-        XCTAssertTrue(tunggu("selisih").label.contains("Rp 0"))
-        ketuk("selesai-tutup")
-        tunggu("buka-shift")
-        keluar()
+        XCTAssertTrue(try tunggu("selisih").label.contains("Rp 0"))
+        try ketuk("selesai-tutup")
+        try tunggu("buka-shift")
+        try keluar()
     }
 
     @MainActor
     func testPersetujuanStokAbsenDanCuti() async throws {
         buka()
-        masuk("sales")
-        ketuk("menu-stok")
-        tunggu("stok")
+        try masuk("sales")
+        try ketuk("menu-stok")
+        try tunggu("stok")
         foto("i-stok")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        ketuk("menu-absen")
-        tunggu("status-absen")
+        try ketuk("menu-absen")
+        try tunggu("status-absen")
         foto("i-absen")
-        ketuk("ajukan-cuti")
-        ketik("alasan", "Acara keluarga")
-        ketuk("kirim-cuti")
-        XCTAssertTrue(tunggu("kabar").label.contains("cuti"))
-        keluar()
+        try ketuk("ajukan-cuti")
+        try ketik("alasan", "Acara keluarga")
+        try ketuk("kirim-cuti")
+        XCTAssertTrue(try tunggu("kabar").label.contains("cuti"))
+        try keluar()
 
-        masuk("pemilik")
+        try masuk("pemilik")
         foto("i-pemilik")
-        ketuk("menu-persetujuan")
-        tunggu("setujui")
+        try ketuk("menu-persetujuan")
+        try tunggu("setujui")
         foto("i-persetujuan")
         let awal = app.buttons.matching(identifier: "setujui").count
-        ketuk("setujui")
+        try ketuk("setujui")
         let batas = Date().addingTimeInterval(40)
         while app.buttons.matching(identifier: "setujui").count >= awal && Date() < batas { Thread.sleep(forTimeInterval: 0.5) }
         XCTAssertLessThan(app.buttons.matching(identifier: "setujui").count, awal)
-        keluar()
+        try keluar()
     }
 
     @MainActor
@@ -212,8 +234,8 @@ final class AplikasiUITests: XCTestCase {
             app = XCUIApplication()
             app.launchArguments = ["-AppleLanguages", "(\(kode))"]
             app.launch()
-            XCTAssertEqual(tunggu("masuk").label, tombol)
-            XCTAssertTrue(tunggu("merek").label.contains("Dibuat Oleh : Harindra Darmawan. Powered By Vibetool.Id"))
+            XCTAssertEqual(try tunggu("masuk").label, tombol)
+            XCTAssertTrue(try tunggu("merek").label.contains("Dibuat Oleh : Harindra Darmawan. Powered By Vibetool.Id"))
             foto("i-masuk-\(kode)")
             app.terminate()
         }

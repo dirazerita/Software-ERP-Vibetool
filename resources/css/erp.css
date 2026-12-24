@@ -1,4 +1,9 @@
+/* Aturan display lain tidak boleh memunculkan yang disembunyikan. */
+[hidden]:not([hidden='until-found']) {
+    display: none !important;
+}
 :root {
+    accent-color: #0f766e;
     --erp-bidang: #fff;
     --erp-dasar: #fafaf9;
     --erp-garis: #e7e5e4;
