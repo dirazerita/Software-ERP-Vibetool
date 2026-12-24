@@ -89,7 +89,7 @@ Status tiap fitur dan perbandingannya dengan 23 ERP lain, lengkap dengan sumbern
 
 ## Perlu diketahui sebelum dipakai
 
-- **Belum dicoba dengan akun asli:** Midtrans, Xendit, WhatsApp, asisten AI, Shopee, Tokopedia & Shop, Lazada, Moota, Klikpajak, Mekari Sign, dan impor XML ke Coretax. Kodenya diuji dengan layanan tiruan. Kunci semuanya diisi di **Pengaturan > Perusahaan > Integrasi**.
+- **Belum dicoba dengan akun asli:** Midtrans, Xendit, WhatsApp, asisten AI, Shopee, Tokopedia & Shop, Lazada, Moota, Klikpajak, Mekari Sign, dan impor XML ke Coretax. Kodenya diuji dengan layanan tiruan. Daftar akun yang diperlukan ada di [docs/akun-yang-diperlukan.md](docs/akun-yang-diperlukan.md).
 - **Moota** membaca mutasi dengan akses internet banking yang didaftarkan di layanan mereka. Pertimbangkan dulu, atau pakai impor CSV/MT940.
 - **SSO** diatur di `.env`; contohnya ada di `.env.example`. Hanya pengguna yang sudah ditambahkan pemilik yang bisa masuk.
 - **SQLite** cocok untuk mencoba. Bila tetap dipakai, buat cadangannya dengan `sqlite3 database/database.sqlite ".backup cadangan.sqlite"`, bukan menyalin berkasnya langsung.
