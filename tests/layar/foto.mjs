@@ -6,6 +6,7 @@ const base = process.env.ALAMAT ?? 'http://127.0.0.1:8000';
 const slug = 'kopi-nusantara-jaya';
 const app = `/app/${slug}`;
 mkdirSync('foto', { recursive: true });
+mkdirSync('docs/gambar', { recursive: true });
 const browser = await chromium.launch();
 const catatan = [];
 
@@ -19,12 +20,16 @@ async function konteks(opsi) {
     return page;
 }
 
+// Foto yang dipakai di dokumentasi; sisanya hanya ada di artefak CI.
+const DOKUMEN = (process.env.DOKUMEN ?? '').split(' ').filter(Boolean);
+
 async function foto(page, nama, penuh = true) {
     await page.waitForLoadState('networkidle').catch(() => {});
     await page.waitForTimeout(350);
     const lebar = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (lebar > 2) catatan.push(`MELEBAR ${nama} ${lebar}px`);
     await page.screenshot({ path: `foto/${nama}.jpg`, type: 'jpeg', quality: 72, fullPage: penuh });
+    if (DOKUMEN.includes(nama)) await page.screenshot({ path: `docs/gambar/${nama}.jpg`, type: 'jpeg', quality: 55, scale: 'css', fullPage: false });
 }
 
 async function buka(page, alamat, nama, penuh = true) {
@@ -53,29 +58,17 @@ await buka(p, '/app/login', '00-masuk');
 await masuk(p, 'Pemilik');
 for (const [u, n] of layar) await buka(p, app + u, 'd-' + n);
 
-// Daftar, rincian, dan formulir diambil dari menu samping supaya alamatnya selalu cocok.
-const menu = await p.evaluate(() => [...document.querySelectorAll('.fi-sidebar a[href]')].map((a) => a.href));
-writeFileSync('foto/menu.txt', [...new Set(menu)].join('\n'));
-const cari = (kata) => menu.find((h) => h.endsWith('/' + kata));
-for (const kata of ['faktur-jual', 'pesanan-jual', 'produk', 'perintah-produksi', 'jurnal-umum', 'karyawan', 'proyek', 'tiket', 'penggajian', 'rfq', 'aset-tetap', 'pelanggan']) {
-    const alamat = cari(kata);
-    if (!alamat) {
-        catatan.push(`MENU tidak ada: ${kata}`);
-        continue;
-    }
-    await p.goto(alamat);
-    await foto(p, 'e-' + kata);
-    const baris = p.locator('.fi-ta-row a[href]').first();
+// Daftar, rincian pertama, dan formulir baru.
+for (const kata of ['faktur-jual', 'pesanan-jual', 'pesanan-beli', 'produk', 'perintah-produksi', 'jurnal-umum', 'karyawan', 'proyek', 'tiket', 'penggajian', 'rfq', 'aset-tetap', 'pelanggan']) {
+    await buka(p, `${app}/${kata}`, 'e-' + kata);
+    const baris = p.locator('.fi-ta-row a[href*="' + kata + '/"]').first();
     if (await baris.count()) {
         await p.goto(await baris.getAttribute('href'));
         await foto(p, 'f-' + kata);
-    }
+    } else catatan.push(`RINCIAN tidak ada: ${kata}`);
 }
-const faktur = cari('faktur-jual');
-if (faktur) {
-    await p.goto(faktur + '/baru');
-    await foto(p, 'g-faktur-baru');
-}
+await buka(p, `${app}/faktur-jual/baru`, 'g-faktur-baru');
+await buka(p, `${app}/produk/baru`, 'g-produk-baru');
 
 // Kasir dipakai sungguhan: buka shift, tambah barang, bayar.
 const k = await konteks({ viewport: { width: 1280, height: 800 } });
@@ -100,12 +93,8 @@ const hp = await konteks({ viewport: { width: 390, height: 844 }, deviceScaleFac
 await buka(hp, '/app/login', 'm-masuk', false);
 await masuk(hp, 'Pemilik');
 for (const [u, n] of layar) await buka(hp, app + u, 'm-' + n, false);
-if (faktur) {
-    await hp.goto(faktur);
-    await foto(hp, 'm-faktur', false);
-    await hp.goto(faktur + '/baru');
-    await foto(hp, 'm-faktur-baru');
-}
+await buka(hp, `${app}/faktur-jual`, 'm-faktur', false);
+await buka(hp, `${app}/faktur-jual/baru`, 'm-faktur-baru');
 
 for (const [ukuran, w, h] of [['d', 1280, 800], ['m', 390, 844]]) {
     const t = await konteks({ viewport: { width: w, height: h }, isMobile: w < 500 });

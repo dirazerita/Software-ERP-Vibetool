@@ -46,6 +46,9 @@ jobs:
   layar:
     name: Foto layar
     runs-on: ubuntu-latest
+    # Menulis hanya dipakai untuk memperbarui foto dokumentasi, saat pesan commit memuat [foto].
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -69,6 +72,17 @@ jobs:
           PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload > server.log 2>&1 &
           sleep 3
           node tests/layar/foto.mjs
+        env:
+          DOKUMEN: d-beranda d-papan-prospek d-laba-rugi d-kalender d-pembuat-laporan d-mrp d-lantai d-gantt d-ruang-saya d-pengaturan e-faktur-jual f-faktur-jual f-produk f-proyek g-faktur-baru k-kosong k-bayar n-beranda m-beranda m-faktur-baru m-papan-prospek p-toko-d p-keranjang-m 00-masuk
+      - name: Perbarui foto dokumentasi
+        if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[foto]')
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/gambar
+          git commit -qm 'Perbarui foto layar [skip ci]' || exit 0
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: layar, path: foto, retention-days: 7 }
