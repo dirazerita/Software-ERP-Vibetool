@@ -77,6 +77,10 @@ Memperbarui: `git pull`, `composer install --no-dev --optimize-autoloader`, `php
 | Lingkungan & K3 | Emisi karbon cakupan 1, 2, dan 3, jejak karbon produk, insiden, izin kerja, risiko, inspeksi, APD, limbah |
 | Platform | Multi perusahaan dan cabang, peran, persetujuan bertingkat, jejak audit, verifikasi dua langkah, SSO (OpenID Connect dan SAML), bahasa Indonesia, Inggris, Melayu, Mandarin, dan bahasa unggahan, obrolan, kolom kustom, Studio untuk membuat aplikasi tanpa kode, agen AI, otomasi, laporan buatan sendiri, REST API, webhook, tanda tangan, segel digital PDF, portal pelanggan |
 
+![Layar restoran](docs/gambar/d-restoran.jpg)
+
+![Jadwal produksi otomatis](docs/gambar/d-jadwal-otomatis.jpg)
+
 ### Di ponsel dan tanpa internet
 
 - **Android:** aplikasi asli di folder [android](android/README.md), berisi kasir yang tetap jalan tanpa internet, absen, cuti, persetujuan, dan cek stok.
