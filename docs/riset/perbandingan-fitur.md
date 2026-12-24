@@ -41,24 +41,37 @@ Riset Desember 2026: 11 produk Indonesia dan 12 produk internasional, dibandingk
 
 Jumlah di atas tidak menunjukkan aplikasi mana yang terbaik. Ia hanya menghitung berapa dari daftar ini yang disebut di halaman yang terbaca.
 
-## Yang dimiliki pesaing dan belum ada di sini
+## Fitur khas pesaing yang sudah ditambahkan
 
-- Aplikasi iPhone asli di App Store
-- Sinkron langsung ke Blibli
-- Sambungan langsung ke API bank (tanpa perantara) dan pembayaran massal dari aplikasi
-- SSO dengan SAML
-- Bahasa selain Indonesia dan Inggris
-- Konfigurator produk (CPQ) dan jadwal produksi berkapasitas terbatas (APS) otomatis
-- IoT mesin, digital twin, RFID, dan timbangan
-- Agen AI yang mengerjakan tugas sendiri, seperti membaca faktur pemasok dari foto (OCR) atau membuat pesanan dari email
-- Kotak masuk omnichannel WhatsApp dan marketplace
-- Konsinyasi, dropship, dan pembongkaran barang sebagai alur khusus
-- Mode restoran: meja, dapur, dan pesan lewat QR
-- Beberapa standar akuntansi sekaligus dan pengakuan pendapatan PSAK 72 otomatis
-- Akuntansi emisi karbon dan K3 (EHS)
-- Optimasi rute kirim, perbandingan tarif kurir, dan pelacakan resi otomatis
-- Kawasan berikat (IT Inventory DJBC)
-- Studio tanpa kode untuk membuat layar dan modul baru
+16 fitur ini tidak masuk hitungan di atas karena hanya dimiliki sebagian produk.
+
+- 🔑 **Aplikasi iPhone asli:** Dibangun dan diuji di simulator iPhone dengan server contoh, termasuk saat jaringan putus. Untuk App Store perlu akun Apple Developer dan penandatanganan. Kamera dan pemindai belum dicoba di iPhone sungguhan.
+- 🔑 **Sinkron langsung ke Blibli:** Pesanan dan stok lewat Blibli Seller API, diuji dengan layanan tiruan. Perlu Client ID, Client Key, dan API Seller Key.
+- 🔑 **Sambungan langsung ke API bank dan pembayaran massal:** Saldo, mutasi, cek nama rekening, dan transfer menurut standar SNAP, diuji dengan bank tiruan. Perlu perjanjian dan kunci dari bank. Pembayaran massal lewat berkas sudah bisa dipakai. Setiap daftar bayar harus disetujui dulu sebelum dikirim, dan bawaannya oleh orang lain.
+- ✅ **SSO dengan SAML:** Diuji masuk lewat Keycloak sungguhan.
+- ✅ **Bahasa selain Indonesia dan Inggris:** Melayu dan Mandarin, serta bahasa lain yang bisa diunggah sendiri. Terjemahannya belum diperiksa penutur asli.
+- ✅ **Konfigurator produk (CPQ) dan jadwal produksi berkapasitas terbatas (APS):** Jawaban pelanggan menjadi harga, bahan, proses, penawaran, dan perintah produksi. Jadwal disusun menurut jam kerja dan mesin yang kosong.
+- 🔑 **Mesin tersambung, pantauan pabrik langsung, RFID, dan timbangan:** Penerima data, batas aman, hitung stok RFID, dan timbang dua kali diuji dengan data tiruan. Perlu dicoba dengan alat sungguhan. Pantauan pabriknya berupa papan per mesin, bukan tiruan pabrik tiga dimensi.
+- 🔑 **Agen AI untuk faktur dari foto dan pesanan dari email:** Hasilnya selalu berupa usulan yang disetujui dulu, lalu menjadi draf. Diuji dengan layanan tiruan dan perlu kunci API Claude, jadi ketelitiannya pada faktur asli belum terukur.
+- 🔑 **Kotak masuk semua saluran:** Obrolan di situs dan email sudah jalan; email diuji dengan server IMAP sungguhan. WhatsApp, Tokopedia & Shop, dan Lazada perlu akunnya. Chat Shopee belum bisa karena dokumentasi resminya tidak terbuka.
+- ✅ **Konsinyasi, dropship, dan pembongkaran barang:** Titip jual dua arah, kirim langsung dari pemasok, dan bongkar barang dengan nilai stok yang tetap cocok.
+- ✅ **Mode restoran:** Meja, layar dapur, tambahan menu, pesan lewat QR, reservasi, pisah tagihan, dan biaya layanan.
+- ✅ **Beberapa standar akuntansi dan pengakuan pendapatan PSAK 72 (kini PSAK 115):** Buku penyesuaian per standar, rekonsiliasi fiskal, sewa, dan pendapatan kontrak yang diakui bertahap. Minta akuntan memeriksa pengaturannya.
+- ✅ **Akuntansi emisi karbon dan K3:** Emisi cakupan 1, 2, dan 3, jejak karbon per produk, insiden, izin kerja, risiko, inspeksi, APD, dan limbah. Faktor emisi bawaan perlu dicocokkan dengan sumber yang dipakai perusahaan.
+- 🔑 **Rute kirim, tarif kurir, dan pelacakan resi:** Rute dan tarif sendiri sudah jalan. Jaraknya perkiraan dari garis lurus, belum memakai peta jalan. Tarif dan pelacakan kurir perlu akun Biteship atau RajaOngkir.
+- 🔑 **Kawasan berikat (IT Inventory):** Laporan pemasukan, pengeluaran, mutasi, dan posisi barang dalam proses, dengan akses khusus pemeriksa. Belum dinilai Bea Cukai dan belum tersambung ke CEISA.
+- ✅ **Studio tanpa kode:** Membuat layar, tahap, hak akses, rumus, formulir umum, cetak, dan API sendiri.
+
+## Yang masih lebih baik di pesaing
+
+- Terbukti di lapangan. Odoo, ERPNext, SAP, NetSuite, dan produk lain di sini sudah lama dipakai banyak perusahaan. Aplikasi ini baru diuji dengan tes dan data contoh, belum oleh perusahaan sungguhan.
+- Kedalaman. Di fitur yang sama-sama bertanda ada, produk besar umumnya punya lebih banyak pengaturan, pengecualian, dan panduan.
+- Aturan pajak dan penggajian negara lain. Aplikasi ini hanya mengikuti aturan Indonesia.
+- Sambungan siap pakai. Pesaing punya toko modul, mitra, dan sambungan yang akunnya sudah disetujui. Di sini setiap sambungan perlu didaftarkan sendiri.
+- Dukungan. Vendor menyediakan tim pemasangan, pelatihan, bantuan, dan jaminan layanan.
+- Pabrik besar. Epicor, Infor, dan SAP punya penjadwalan, kendali mesin, dan tiruan digital yang jauh lebih matang.
+- Peta jalan dan lalu lintas untuk rute kirim, serta ongkir kurir otomatis di halaman toko.
+- Chat Shopee, dan aplikasi yang sudah terbit di Google Play serta App Store.
 
 ## Rincian per fitur
 
@@ -106,7 +119,7 @@ Jumlah di atas tidak menunjukkan aplikasi mana yang terbaik. Ia hanya menghitung
 
 Catatan tentang aplikasi ini:
 
-- **Rekonsiliasi bank (impor/otomatis):** Impor mutasi CSV dan MT940 serta pencocokan otomatis sudah jalan. Mutasi yang masuk sendiri lewat Moota perlu akun Moota.
+- **Rekonsiliasi bank (impor/otomatis):** Impor mutasi CSV dan MT940 serta pencocokan otomatis sudah jalan. Mutasi yang masuk sendiri perlu akun Moota atau perjanjian API SNAP dengan bank.
 - **Konsolidasi multi perusahaan / antar perusahaan:** Neraca dan laba rugi gabungan dengan eliminasi antar perusahaan.
 - **Pajak Indonesia PPN/PPh, e-Faktur/Coretax:** PPN, PPh, dan bukti potong dihitung, lalu diekspor ke XML Coretax (faktur, retur, BPPU, BP21, BPMP, BPA1) atau dikirim langsung lewat Klikpajak. Perlu akun Mekari Klikpajak; berkas XML belum dicoba di Coretax asli.
 - **Pembayaran online/payment gateway pelanggan:** Midtrans dan Xendit diuji dengan layanan tiruan. Perlu kunci akun Midtrans atau Xendit.
@@ -159,8 +172,8 @@ Catatan tentang aplikasi ini:
 
 Catatan tentang aplikasi ini:
 
-- **Toko online/website sendiri:** Katalog, keranjang, dan pesan; belum ada hitung ongkir kurir otomatis.
-- **Integrasi marketplace (Tokopedia/Shopee dll):** Tarik pesanan dan kirim stok ke Shopee, Tokopedia & Shop, dan Lazada, diuji dengan layanan tiruan; Blibli lewat berkas CSV. Perlu aplikasi yang disetujui di portal pengembang tiap marketplace.
+- **Toko online/website sendiri:** Katalog, keranjang, dan pesan dengan ongkir tetap. Tarif kurir dibandingkan saat menyiapkan kiriman, belum di halaman toko.
+- **Integrasi marketplace (Tokopedia/Shopee dll):** Tarik pesanan dan kirim stok ke Shopee, Tokopedia & Shop, Lazada, dan Blibli, diuji dengan layanan tiruan. Perlu aplikasi yang disetujui di portal pengembang tiap marketplace.
 - **Kirim WhatsApp/email/kampanye marketing:** Email sudah diuji dengan server SMTP sungguhan. WhatsApp lewat Fonnte atau Cloud API diuji dengan layanan tiruan dan perlu akunnya.
 
 ### Pembelian
@@ -275,7 +288,7 @@ Catatan tentang aplikasi ini:
 
 Catatan tentang aplikasi ini:
 
-- **Bill of Materials (bertingkat):** Bertingkat, dengan versi dan subkontrak.
+- **Bill of Materials (bertingkat):** Bertingkat, dengan versi, subkontrak, dan bongkar barang.
 
 ### SDM & Penggajian
 
@@ -399,13 +412,13 @@ Catatan tentang aplikasi ini:
 
 Catatan tentang aplikasi ini:
 
-- **Kolom kustom/no-code studio:** Kolom tambahan per jenis data; belum ada pembuat layar.
-- **Fitur AI/asisten:** Tanya data perusahaan, diuji dengan layanan tiruan. Perlu kunci API Claude. Pemeriksa transaksi janggal dan ramalan sudah jalan tanpa AI.
-- **Aplikasi seluler:** Aplikasi Android asli dengan kasir luring, absen, cuti, persetujuan, dan stok, diuji di emulator. iPhone memakai versi web yang bisa dipasang dan kasir luring di browser.
+- **Kolom kustom/no-code studio:** Kolom tambahan per jenis data, dan Studio untuk membuat aplikasi baru tanpa kode.
+- **Fitur AI/asisten:** Tanya data perusahaan dan agen yang membaca faktur dari foto atau pesanan dari email, diuji dengan layanan tiruan. Perlu kunci API Claude. Pemeriksa transaksi janggal dan ramalan sudah jalan tanpa AI.
+- **Aplikasi seluler:** Aplikasi asli Android dan iPhone dengan kasir luring, absen, cuti, persetujuan, dan stok. Diuji di emulator dan simulator, belum diterbitkan di toko aplikasi.
 - **Tanda tangan elektronik:** Tanda tangan di layar dan segel digital PDF sudah jalan. Tanda tangan tersertifikasi PSrE dan e-Meterai lewat Mekari Sign perlu akunnya.
 - **Diskusi/chat/komentar internal:** Obrolan berdua dan grup dengan lampiran, ditambah diskusi per data.
-- **Multi bahasa:** Indonesia dan Inggris di layar, halaman pelanggan, aplikasi Android, dan kasir luring. Dokumen cetak mengikuti bahasa pencetaknya.
-- **Keamanan 2FA/SSO:** Kode autentikator, dan SSO OpenID Connect (Google, Microsoft, atau lainnya) yang diuji dengan server Keycloak sungguhan.
+- **Multi bahasa:** Indonesia, Inggris, Melayu, dan Mandarin di layar, halaman pelanggan, aplikasi ponsel, dan kasir luring, ditambah bahasa yang diunggah sendiri. Terjemahan Melayu dan Mandarin belum diperiksa penutur asli.
+- **Keamanan 2FA/SSO:** Kode autentikator, dan SSO lewat OpenID Connect atau SAML 2.0 yang diuji dengan server Keycloak sungguhan.
 - **Bisa on-premise/dipasang di server sendiri:** Dipasang di server sendiri, VPS, atau hosting bersama.
 
 ## Fitur khas tiap pesaing

@@ -113,7 +113,7 @@ jobs:
           sleep 3
           node tests/layar/foto.mjs
         env:
-          DOKUMEN: d-beranda d-beranda-en d-papan-prospek d-laba-rugi d-kalender d-pembuat-laporan d-mrp d-lantai d-gantt d-ruang-saya d-pengaturan e-faktur-jual f-faktur-jual f-produk f-proyek g-faktur-baru k-kosong k-bayar n-beranda m-beranda m-faktur-baru m-papan-prospek p-toko-d p-keranjang-m 00-masuk
+          DOKUMEN: d-beranda d-beranda-en d-papan-prospek d-laba-rugi d-kalender d-pembuat-laporan d-mrp d-lantai d-restoran d-dapur d-kotak-masuk d-agen-ai d-jadwal-otomatis d-pabrik-langsung d-jejak-karbon d-konfigurator d-aplikasi d-studio d-bandingkan-standar d-beranda-zh d-gantt d-ruang-saya d-pengaturan e-faktur-jual f-faktur-jual f-produk f-proyek g-faktur-baru k-kosong k-bayar n-beranda m-beranda m-faktur-baru m-papan-prospek p-toko-d p-keranjang-m p-meja-m m-kotak-masuk m-restoran f-rute-kirim 00-masuk
       - name: Kasir luring
         run: |
           (for i in 1 2 3; do node tests/layar/kasir-luring.mjs && MESIN=webkit node tests/layar/kasir-luring.mjs || exit 1; done) || (grep -m5 'ERROR:' storage/logs/*.log | cut -c1-600; tail -5 server.log; exit 1)

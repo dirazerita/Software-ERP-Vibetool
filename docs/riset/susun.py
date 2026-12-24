@@ -31,8 +31,11 @@ for c, p, a in rows:
     harga = sel(p.get('harga') or 'Tidak dicantumkan')
     w(f'| [{sel(p["nama"])}]({p["situs"]}) | {a} | {c} | {sel(p.get("target") or "")} | ' + (f'[{harga}]({p["harga_url"]})' if p.get('harga_url') else harga) + ' |')
 w('\nJumlah di atas tidak menunjukkan aplikasi mana yang terbaik. Ia hanya menghitung berapa dari daftar ini yang disebut di halaman yang terbaca.\n')
-w('## Yang dimiliki pesaing dan belum ada di sini\n')
-o.extend('- ' + x for x in st['belum_khas'])
+w('## Fitur khas pesaing yang sudah ditambahkan\n')
+w(f'{len(st["khas"])} fitur ini tidak masuk hitungan di atas karena hanya dimiliki sebagian produk.\n')
+o.extend(f'- {TANDA[x["status"]]} **{x["nama"]}:** {x["ket"]}.' for x in st['khas'])
+w('\n## Yang masih lebih baik di pesaing\n')
+o.extend('- ' + x for x in st['unggul'])
 w('\n## Rincian per fitur\n')
 for g, fs in tax.items():
     w(f'### {g}\n')

@@ -56,9 +56,19 @@ Isi alamat ini di dasbor payment gateway. Alamat lengkapnya tampil di **Pengatur
 - Midtrans: `/webhook/bayar/{slug}/midtrans`, diperiksa dengan `signature_key`.
 - Xendit: `/webhook/bayar/{slug}/xendit`, diperiksa dengan `x-callback-token`.
 
+## Aplikasi buatan Studio
+
+`{slug}` adalah nama alamat aplikasinya, seperti di **Studio**. Hak aksesnya mengikuti pemilik token.
+
+| Alamat | Isi |
+|---|---|
+| `GET /aplikasi` | Daftar aplikasi yang boleh dibuka |
+| `GET /aplikasi/{slug}`, `GET /aplikasi/{slug}/{id}` | Daftar isi dan satu data |
+| `POST /aplikasi/{slug}`, `PUT /aplikasi/{slug}/{id}` | Tambah dan ubah. Isinya mengikuti kolom yang dirancang; nilainya diperiksa seperti di layar |
+
 ## Aplikasi ponsel dan kasir luring
 
-Alamat di bawah `/ponsel` dipakai aplikasi Android dan `/kasir/index.html`. Masuknya memakai email dan kata sandi, bukan token dari Pengaturan.
+Alamat di bawah `/ponsel` dipakai aplikasi Android, aplikasi iPhone, dan `/kasir/index.html`. Masuknya memakai email dan kata sandi, bukan token dari Pengaturan.
 
 | Alamat | Isi |
 |---|---|
@@ -75,6 +85,9 @@ Alamat di bawah `/ponsel` dipakai aplikasi Android dan `/kasir/index.html`. Masu
 
 ## Pemberitahuan masuk lain
 
+- WhatsApp Cloud API: `/webhook/whatsapp/{slug}`, diperiksa dengan `X-Hub-Signature-256`. Fonnte: `/webhook/fonnte/{slug}/{kunci}`.
+- Chat marketplace: `/webhook/marketplace/{platform}`.
+- Mesin, sensor, RFID, dan timbangan: `POST /api/alat`, lihat [alat.md](alat.md).
 - Moota: `/webhook/bank/{slug}`, diperiksa dengan header `Signature`.
 - Mekari: `/webhook/mekari/{token}`, lalu statusnya dibaca ulang dari Mekari.
 - Mesin absensi protokol ADMS: `/iclock/cdata`. Hanya nomor seri yang didaftarkan di **SDM > Mesin absensi** yang diterima.

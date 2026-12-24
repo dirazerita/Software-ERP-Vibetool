@@ -66,20 +66,22 @@ Memperbarui: `git pull`, `composer install --no-dev --optimize-autoloader`, `php
 
 | Modul | Isi |
 |---|---|
-| Akuntansi | Jurnal, buku besar, neraca, laba rugi, arus kas, kas/bank, giro, rekonsiliasi dan mutasi bank otomatis, aset, amortisasi, anggaran, pusat biaya, multi mata uang, tutup buku, konsolidasi, PPN, bukti potong PPh, XML Coretax, e-Faktur lewat Klikpajak |
-| Penjualan & CRM | Prospek, kalender, kampanye, penawaran, pesanan, surat jalan, faktur, uang muka, retur, daftar harga, promo, limit kredit, komisi, langganan, toko online, sinkron Shopee, Tokopedia & Shop, dan Lazada |
-| Kasir | Shift, pindai barcode, bayar campuran, tahan transaksi, poin, struk, kasir luring |
+| Akuntansi | Jurnal, buku besar, neraca, laba rugi, arus kas, kas/bank, giro, rekonsiliasi dan mutasi bank otomatis, aset, amortisasi, anggaran, pusat biaya, multi mata uang, tutup buku, konsolidasi, beberapa standar akuntansi, sewa, pendapatan kontrak PSAK 72/115, pembayaran massal dan API bank, PPN, bukti potong PPh, XML Coretax, e-Faktur lewat Klikpajak |
+| Penjualan & CRM | Prospek, kalender, kampanye, penawaran, pesanan, surat jalan, faktur, uang muka, retur, daftar harga, promo, limit kredit, komisi, langganan, konfigurator produk, dropship, rute kirim, kurir dan resi, toko online, sinkron Shopee, Tokopedia & Shop, Lazada, dan Blibli, kotak masuk WhatsApp, email, dan obrolan situs |
+| Kasir | Shift, pindai barcode, bayar campuran, tahan transaksi, poin, struk, kasir luring, restoran dengan meja, layar dapur, dan pesan lewat QR |
 | Pembelian | Permintaan, RFQ dan perbandingan harga, pesanan, penerimaan, pencocokan tiga arah, retur, biaya masuk, penilaian dan portal pemasok |
-| Persediaan | Multi gudang dan rak, transfer, opname, lot, nomor seri, kedaluwarsa, FIFO/rata-rata, varian, paket, label barcode, tugas ambil/kemas/simpan, ramalan |
-| Manufaktur | BOM bertingkat, SPK, pusat kerja, MRP, kapasitas, lantai produksi, biaya, subkontrak, mutu, perawatan, perubahan rekayasa, OEE |
+| Persediaan | Multi gudang dan rak, transfer, opname, lot, nomor seri, kedaluwarsa, FIFO/rata-rata, varian, paket, label barcode, tugas ambil/kemas/simpan, ramalan, konsinyasi, RFID, timbangan, kawasan berikat |
+| Manufaktur | BOM bertingkat, SPK, pusat kerja, MRP, kapasitas, lantai produksi, biaya, subkontrak, mutu, perawatan, perubahan rekayasa, OEE, jadwal otomatis, bongkar barang, mesin dan sensor tersambung |
 | SDM & penggajian | Karyawan, absensi GPS, foto, dan mesin sidik jari, cuti, lembur, klaim, rekrutmen, penilaian, kursus online, kasbon, gaji, BPJS, PPh 21 TER, THR, slip, ruang karyawan |
 | Proyek & layanan | Tugas, Gantt, RAB, termin, retensi, timesheet, tiket dan SLA, servis lapangan, armada, sewa, kontrak, basis pengetahuan |
-| Platform | Multi perusahaan dan cabang, peran, persetujuan bertingkat, jejak audit, verifikasi dua langkah, SSO, bahasa Indonesia dan Inggris, obrolan, kolom kustom, otomasi, laporan buatan sendiri, REST API, webhook, tanda tangan, segel digital PDF, portal pelanggan |
+| Lingkungan & K3 | Emisi karbon cakupan 1, 2, dan 3, jejak karbon produk, insiden, izin kerja, risiko, inspeksi, APD, limbah |
+| Platform | Multi perusahaan dan cabang, peran, persetujuan bertingkat, jejak audit, verifikasi dua langkah, SSO (OpenID Connect dan SAML), bahasa Indonesia, Inggris, Melayu, Mandarin, dan bahasa unggahan, obrolan, kolom kustom, Studio untuk membuat aplikasi tanpa kode, agen AI, otomasi, laporan buatan sendiri, REST API, webhook, tanda tangan, segel digital PDF, portal pelanggan |
 
 ### Di ponsel dan tanpa internet
 
 - **Android:** aplikasi asli di folder [android](android/README.md), berisi kasir yang tetap jalan tanpa internet, absen, cuti, persetujuan, dan cek stok.
-- **iPhone, tablet, dan laptop:** buka `/kasir/index.html` sekali saat tersambung, lalu pasang ke layar utama. Kasirnya tetap bisa berjualan tanpa internet dan mengirim penjualannya saat tersambung lagi.
+- **iPhone dan iPad:** aplikasi asli dengan isi yang sama di folder [ios](ios/README.md). Untuk memasangnya dari App Store perlu akun Apple Developer Anda.
+- **Tablet, laptop, dan ponsel tanpa pasang aplikasi:** buka `/kasir/index.html` sekali saat tersambung, lalu pasang ke layar utama. Kasirnya tetap bisa berjualan tanpa internet dan mengirim penjualannya saat tersambung lagi.
 
 <img src="docs/gambar/a-kasir.jpg" width="200" alt="Kasir di aplikasi Android"> <img src="docs/gambar/a-luring.jpg" width="200" alt="Kasir Android tanpa internet"> <img src="docs/gambar/a-persetujuan.jpg" width="200" alt="Persetujuan di aplikasi Android">
 
@@ -89,7 +91,9 @@ Status tiap fitur dan perbandingannya dengan 23 ERP lain, lengkap dengan sumbern
 
 ## Perlu diketahui sebelum dipakai
 
-- **Belum dicoba dengan akun asli:** Midtrans, Xendit, WhatsApp, asisten AI, Shopee, Tokopedia & Shop, Lazada, Moota, Klikpajak, Mekari Sign, dan impor XML ke Coretax. Kodenya diuji dengan layanan tiruan. Daftar akun yang diperlukan ada di [docs/akun-yang-diperlukan.md](docs/akun-yang-diperlukan.md).
+- **Belum dicoba dengan akun asli:** Midtrans, Xendit, WhatsApp, asisten AI, agen AI, Shopee, Tokopedia & Shop, Lazada, Blibli, API bank, Biteship, RajaOngkir, Moota, Klikpajak, Mekari Sign, dan impor XML ke Coretax. Kodenya diuji dengan layanan tiruan. Daftar akun yang diperlukan ada di [docs/akun-yang-diperlukan.md](docs/akun-yang-diperlukan.md).
+- **Belum dicoba dengan alat asli:** mesin absensi, mesin pabrik, pembaca RFID, timbangan, dan kamera iPhone. Cara menyambungkannya ada di [docs/alat.md](docs/alat.md).
+- **Terjemahan** Inggris, Melayu, dan Mandarin belum diperiksa penutur asli. Perbaikannya bisa diunggah di **Pengaturan > Bahasa lain**.
 - **Moota** membaca mutasi dengan akses internet banking yang didaftarkan di layanan mereka. Pertimbangkan dulu, atau pakai impor CSV/MT940.
 - **SSO** diatur di `.env`; contohnya ada di `.env.example`. Hanya pengguna yang sudah ditambahkan pemilik yang bisa masuk.
 - **SQLite** cocok untuk mencoba. Bila tetap dipakai, buat cadangannya dengan `sqlite3 database/database.sqlite ".backup cadangan.sqlite"`, bukan menyalin berkasnya langsung.
@@ -106,4 +110,4 @@ php artisan test                 # tes dengan SQLite di memori
 npm install && npm run build     # setelah mengubah resources/css
 ```
 
-GitHub Actions menjalankan tes yang sama di SQLite, MySQL, dan PostgreSQL, membuka layar utamanya di browser, menguji kasir luring di Chromium dan WebKit, menguji SSO dan email dengan Keycloak dan Mailpit, serta menguji aplikasi Android di emulator.
+GitHub Actions menjalankan tes yang sama di SQLite, MySQL, dan PostgreSQL, membuka layar utamanya di browser, menguji kasir luring di Chromium dan WebKit, menguji SSO dan email dengan Keycloak, Mailpit, dan GreenMail, serta menguji aplikasi Android di emulator dan aplikasi iPhone di simulator.

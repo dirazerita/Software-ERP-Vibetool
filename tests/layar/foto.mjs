@@ -1,4 +1,5 @@
 // Membuka layar utama di browser sungguhan, menyimpan fotonya, dan gagal bila ada galat JavaScript atau halaman yang melebar.
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -53,13 +54,27 @@ const layar = [
     ['/pengaturan-perusahaan', 'pengaturan'], ['/pengguna', 'pengguna'], ['/asisten', 'asisten'], ['/laporan-penjualan', 'laporan-penjualan'],
 ];
 
+// Alamat yang memuat token acak dibaca langsung dari data contoh.
+const tanya = (kode) => execFileSync('php', ['artisan', 'tinker', '--execute', kode]).toString().trim().split('\n').pop();
+const studio = tanya("echo App\\Models\\StudioModule::withoutGlobalScopes()->first()?->slug;");
+const meja = tanya("echo App\\Models\\DiningTable::withoutGlobalScopes()->first()?->token;");
+const khusus = [
+    ['/restoran', 'restoran'], ['/dapur', 'dapur'], ['/kotak-masuk', 'kotak-masuk'], ['/agen-ai', 'agen-ai'], ['/konfigurator', 'konfigurator'], ['/jadwal-otomatis', 'jadwal-otomatis'], ['/pabrik-langsung', 'pabrik-langsung'],
+    ['/timbang', 'timbang'], ['/hitung-rfid', 'hitung-rfid'], ['/stok-konsinyasi', 'stok-konsinyasi'], ['/konsinyasi', 'konsinyasi'], ['/bongkar-barang', 'bongkar'], ['/rute-kirim', 'rute-kirim'], ['/kiriman-kurir', 'kiriman'],
+    ['/pembayaran-massal', 'pembayaran-massal'], ['/sambungan-api-bank', 'api-bank'], ['/bandingkan-standar', 'bandingkan-standar'], ['/kontrak-pendapatan', 'kontrak'], ['/laporan-pendapatan-kontrak', 'lap-kontrak'], ['/sewa-jangka-panjang', 'sewa'],
+    ['/pemasukan-pabean', 'pabean-masuk'], ['/mutasi-barang', 'pabean-mutasi'], ['/jejak-karbon', 'jejak-karbon'], ['/karbon-produk', 'karbon-produk'], ['/kinerja-k3', 'kinerja-k3'], ['/insiden', 'insiden'],
+    ['/studio', 'studio'], ['/aplikasi?m=' + studio, 'aplikasi'], ['/bahasa', 'bahasa'], ['/alat-tersambung', 'alat'],
+];
+
 const p = await konteks({ viewport: { width: 1440, height: 900 } });
 await buka(p, '/app/login', '00-masuk');
 await masuk(p, 'Pemilik');
 for (const [u, n] of layar) await buka(p, app + u, 'd-' + n);
 
+for (const [u, n] of khusus) await buka(p, app + u, 'd-' + n);
+
 // Daftar, rincian pertama, dan formulir baru.
-for (const kata of ['faktur-jual', 'pesanan-jual', 'pesanan-beli', 'produk', 'perintah-produksi', 'jurnal-umum', 'karyawan', 'proyek', 'tiket', 'penggajian', 'rfq', 'aset-tetap', 'pelanggan']) {
+for (const kata of ['faktur-jual', 'pesanan-jual', 'pesanan-beli', 'produk', 'perintah-produksi', 'jurnal-umum', 'karyawan', 'proyek', 'tiket', 'penggajian', 'rfq', 'aset-tetap', 'pelanggan', 'rute-kirim', 'pembayaran-massal', 'kontrak-pendapatan', 'insiden']) {
     await buka(p, `${app}/${kata}`, 'e-' + kata);
     const baris = p.locator('.fi-ta-row a[href*="' + kata + '/"]').first();
     if (await baris.count()) {
@@ -92,13 +107,13 @@ for (const [u, n] of [['', 'beranda'], ['/papan-prospek', 'papan'], ['/laba-rugi
 const hp = await konteks({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 await buka(hp, '/app/login', 'm-masuk', false);
 await masuk(hp, 'Pemilik');
-for (const [u, n] of layar) await buka(hp, app + u, 'm-' + n, false);
+for (const [u, n] of [...layar, ...khusus]) await buka(hp, app + u, 'm-' + n, false);
 await buka(hp, `${app}/faktur-jual`, 'm-faktur', false);
 await buka(hp, `${app}/faktur-jual/baru`, 'm-faktur-baru');
 
 for (const [ukuran, w, h] of [['d', 1280, 800], ['m', 390, 844]]) {
     const t = await konteks({ viewport: { width: w, height: h }, isMobile: w < 500 });
-    for (const [u, n] of [[`/toko/${slug}`, 'toko'], [`/bantuan/${slug}`, 'bantuan'], [`/karier/${slug}`, 'karier']]) await buka(t, u, `p-${n}-${ukuran}`);
+    for (const [u, n] of [[`/toko/${slug}`, 'toko'], [`/bantuan/${slug}`, 'bantuan'], [`/karier/${slug}`, 'karier'], [`/chat/${slug}`, 'chat'], [`/meja/${meja}`, 'meja']]) await buka(t, u, `p-${n}-${ukuran}`);
     await t.goto(`${base}/toko/${slug}`);
     await t.locator('form button').filter({ hasText: /keranjang|tambah/i }).first().click().catch((e) => catatan.push('TOKO ' + e.message.slice(0, 120)));
     await buka(t, `/toko/${slug}/keranjang`, `p-keranjang-${ukuran}`);

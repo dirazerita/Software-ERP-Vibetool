@@ -1,49 +1,123 @@
 {
- "sebagian": {},
- "belum": {},
- "catatan": {
-  "konsolidasi": "Neraca dan laba rugi gabungan dengan eliminasi antar perusahaan",
-  "ecommerce": "Katalog, keranjang, dan pesan; belum ada hitung ongkir kurir otomatis",
-  "wms": "Tugas ambil, kemas, dan simpan ke rak",
-  "barcode": "Cetak label Code 128 dan pemindai USB/Bluetooth di kasir",
-  "payroll_id": "BPJS, PPh 21 TER, hitung ulang setahun, THR. Tarif bisa diubah di Pengaturan",
-  "luring": "Dipasang di server sendiri, VPS, atau hosting bersama",
-  "kolom_kustom": "Kolom tambahan per jenis data; belum ada pembuat layar",
-  "prediksi_stok": "Ramalan dari riwayat penjualan dengan tren",
-  "dua_faktor": "Kode autentikator, dan SSO OpenID Connect (Google, Microsoft, atau lainnya) yang diuji dengan server Keycloak sungguhan",
-  "bom": "Bertingkat, dengan versi dan subkontrak",
-  "portal_vendor": "Pemasok mendaftar, masuk dengan kode email, mengisi harga RFQ, mengonfirmasi pesanan, dan mengirim faktur",
-  "pelatihan": "Kursus dengan materi, video, kuis, batas ulang, dan sertifikat, ditambah pelatihan tatap muka",
-  "absensi": "Batas lokasi, foto wajah, deteksi lokasi palsu di Android, shift, dan mesin sidik jari protokol ADMS atau berkas USB. Belum dicoba dengan mesin fisik",
-  "mobile": "Aplikasi Android asli dengan kasir luring, absen, cuti, persetujuan, dan stok, diuji di emulator. iPhone memakai versi web yang bisa dipasang dan kasir luring di browser",
-  "chat_internal": "Obrolan berdua dan grup dengan lampiran, ditambah diskusi per data",
-  "multi_bahasa": "Indonesia dan Inggris di layar, halaman pelanggan, aplikasi Android, dan kasir luring. Dokumen cetak mengikuti bahasa pencetaknya"
- },
- "belum_khas": [
-  "Aplikasi iPhone asli di App Store",
-  "Sinkron langsung ke Blibli",
-  "Sambungan langsung ke API bank (tanpa perantara) dan pembayaran massal dari aplikasi",
-  "SSO dengan SAML",
-  "Bahasa selain Indonesia dan Inggris",
-  "Konfigurator produk (CPQ) dan jadwal produksi berkapasitas terbatas (APS) otomatis",
-  "IoT mesin, digital twin, RFID, dan timbangan",
-  "Agen AI yang mengerjakan tugas sendiri, seperti membaca faktur pemasok dari foto (OCR) atau membuat pesanan dari email",
-  "Kotak masuk omnichannel WhatsApp dan marketplace",
-  "Konsinyasi, dropship, dan pembongkaran barang sebagai alur khusus",
-  "Mode restoran: meja, dapur, dan pesan lewat QR",
-  "Beberapa standar akuntansi sekaligus dan pengakuan pendapatan PSAK 72 otomatis",
-  "Akuntansi emisi karbon dan K3 (EHS)",
-  "Optimasi rute kirim, perbandingan tarif kurir, dan pelacakan resi otomatis",
-  "Kawasan berikat (IT Inventory DJBC)",
-  "Studio tanpa kode untuk membuat layar dan modul baru"
- ],
- "menunggu": {
-  "pajak_id": "PPN, PPh, dan bukti potong dihitung, lalu diekspor ke XML Coretax (faktur, retur, BPPU, BP21, BPMP, BPA1) atau dikirim langsung lewat Klikpajak. Perlu akun Mekari Klikpajak; berkas XML belum dicoba di Coretax asli",
-  "payment_gateway": "Midtrans dan Xendit diuji dengan layanan tiruan. Perlu kunci akun Midtrans atau Xendit",
-  "marketplace": "Tarik pesanan dan kirim stok ke Shopee, Tokopedia & Shop, dan Lazada, diuji dengan layanan tiruan; Blibli lewat berkas CSV. Perlu aplikasi yang disetujui di portal pengembang tiap marketplace",
-  "wa_email": "Email sudah diuji dengan server SMTP sungguhan. WhatsApp lewat Fonnte atau Cloud API diuji dengan layanan tiruan dan perlu akunnya",
-  "ai": "Tanya data perusahaan, diuji dengan layanan tiruan. Perlu kunci API Claude. Pemeriksa transaksi janggal dan ramalan sudah jalan tanpa AI",
-  "tanda_tangan": "Tanda tangan di layar dan segel digital PDF sudah jalan. Tanda tangan tersertifikasi PSrE dan e-Meterai lewat Mekari Sign perlu akunnya",
-  "rekonsiliasi_bank": "Impor mutasi CSV dan MT940 serta pencocokan otomatis sudah jalan. Mutasi yang masuk sendiri lewat Moota perlu akun Moota"
- }
+  "sebagian": {},
+  "belum": {},
+  "catatan": {
+    "konsolidasi": "Neraca dan laba rugi gabungan dengan eliminasi antar perusahaan",
+    "ecommerce": "Katalog, keranjang, dan pesan dengan ongkir tetap. Tarif kurir dibandingkan saat menyiapkan kiriman, belum di halaman toko",
+    "wms": "Tugas ambil, kemas, dan simpan ke rak",
+    "barcode": "Cetak label Code 128 dan pemindai USB/Bluetooth di kasir",
+    "payroll_id": "BPJS, PPh 21 TER, hitung ulang setahun, THR. Tarif bisa diubah di Pengaturan",
+    "luring": "Dipasang di server sendiri, VPS, atau hosting bersama",
+    "kolom_kustom": "Kolom tambahan per jenis data, dan Studio untuk membuat aplikasi baru tanpa kode",
+    "prediksi_stok": "Ramalan dari riwayat penjualan dengan tren",
+    "dua_faktor": "Kode autentikator, dan SSO lewat OpenID Connect atau SAML 2.0 yang diuji dengan server Keycloak sungguhan",
+    "bom": "Bertingkat, dengan versi, subkontrak, dan bongkar barang",
+    "portal_vendor": "Pemasok mendaftar, masuk dengan kode email, mengisi harga RFQ, mengonfirmasi pesanan, dan mengirim faktur",
+    "pelatihan": "Kursus dengan materi, video, kuis, batas ulang, dan sertifikat, ditambah pelatihan tatap muka",
+    "absensi": "Batas lokasi, foto wajah, deteksi lokasi palsu di Android, shift, dan mesin sidik jari protokol ADMS atau berkas USB. Belum dicoba dengan mesin fisik",
+    "mobile": "Aplikasi asli Android dan iPhone dengan kasir luring, absen, cuti, persetujuan, dan stok. Diuji di emulator dan simulator, belum diterbitkan di toko aplikasi",
+    "chat_internal": "Obrolan berdua dan grup dengan lampiran, ditambah diskusi per data",
+    "multi_bahasa": "Indonesia, Inggris, Melayu, dan Mandarin di layar, halaman pelanggan, aplikasi ponsel, dan kasir luring, ditambah bahasa yang diunggah sendiri. Terjemahan Melayu dan Mandarin belum diperiksa penutur asli"
+  },
+  "menunggu": {
+    "pajak_id": "PPN, PPh, dan bukti potong dihitung, lalu diekspor ke XML Coretax (faktur, retur, BPPU, BP21, BPMP, BPA1) atau dikirim langsung lewat Klikpajak. Perlu akun Mekari Klikpajak; berkas XML belum dicoba di Coretax asli",
+    "payment_gateway": "Midtrans dan Xendit diuji dengan layanan tiruan. Perlu kunci akun Midtrans atau Xendit",
+    "marketplace": "Tarik pesanan dan kirim stok ke Shopee, Tokopedia & Shop, Lazada, dan Blibli, diuji dengan layanan tiruan. Perlu aplikasi yang disetujui di portal pengembang tiap marketplace",
+    "wa_email": "Email sudah diuji dengan server SMTP sungguhan. WhatsApp lewat Fonnte atau Cloud API diuji dengan layanan tiruan dan perlu akunnya",
+    "ai": "Tanya data perusahaan dan agen yang membaca faktur dari foto atau pesanan dari email, diuji dengan layanan tiruan. Perlu kunci API Claude. Pemeriksa transaksi janggal dan ramalan sudah jalan tanpa AI",
+    "tanda_tangan": "Tanda tangan di layar dan segel digital PDF sudah jalan. Tanda tangan tersertifikasi PSrE dan e-Meterai lewat Mekari Sign perlu akunnya",
+    "rekonsiliasi_bank": "Impor mutasi CSV dan MT940 serta pencocokan otomatis sudah jalan. Mutasi yang masuk sendiri perlu akun Moota atau perjanjian API SNAP dengan bank"
+  },
+  "khas": [
+    {
+      "nama": "Aplikasi iPhone asli",
+      "status": "menunggu",
+      "ket": "Dibangun dan diuji di simulator iPhone dengan server contoh, termasuk saat jaringan putus. Untuk App Store perlu akun Apple Developer dan penandatanganan. Kamera dan pemindai belum dicoba di iPhone sungguhan"
+    },
+    {
+      "nama": "Sinkron langsung ke Blibli",
+      "status": "menunggu",
+      "ket": "Pesanan dan stok lewat Blibli Seller API, diuji dengan layanan tiruan. Perlu Client ID, Client Key, dan API Seller Key"
+    },
+    {
+      "nama": "Sambungan langsung ke API bank dan pembayaran massal",
+      "status": "menunggu",
+      "ket": "Saldo, mutasi, cek nama rekening, dan transfer menurut standar SNAP, diuji dengan bank tiruan. Perlu perjanjian dan kunci dari bank. Pembayaran massal lewat berkas sudah bisa dipakai. Setiap daftar bayar harus disetujui dulu sebelum dikirim, dan bawaannya oleh orang lain"
+    },
+    {
+      "nama": "SSO dengan SAML",
+      "status": "jadi",
+      "ket": "Diuji masuk lewat Keycloak sungguhan"
+    },
+    {
+      "nama": "Bahasa selain Indonesia dan Inggris",
+      "status": "jadi",
+      "ket": "Melayu dan Mandarin, serta bahasa lain yang bisa diunggah sendiri. Terjemahannya belum diperiksa penutur asli"
+    },
+    {
+      "nama": "Konfigurator produk (CPQ) dan jadwal produksi berkapasitas terbatas (APS)",
+      "status": "jadi",
+      "ket": "Jawaban pelanggan menjadi harga, bahan, proses, penawaran, dan perintah produksi. Jadwal disusun menurut jam kerja dan mesin yang kosong"
+    },
+    {
+      "nama": "Mesin tersambung, pantauan pabrik langsung, RFID, dan timbangan",
+      "status": "menunggu",
+      "ket": "Penerima data, batas aman, hitung stok RFID, dan timbang dua kali diuji dengan data tiruan. Perlu dicoba dengan alat sungguhan. Pantauan pabriknya berupa papan per mesin, bukan tiruan pabrik tiga dimensi"
+    },
+    {
+      "nama": "Agen AI untuk faktur dari foto dan pesanan dari email",
+      "status": "menunggu",
+      "ket": "Hasilnya selalu berupa usulan yang disetujui dulu, lalu menjadi draf. Diuji dengan layanan tiruan dan perlu kunci API Claude, jadi ketelitiannya pada faktur asli belum terukur"
+    },
+    {
+      "nama": "Kotak masuk semua saluran",
+      "status": "menunggu",
+      "ket": "Obrolan di situs dan email sudah jalan; email diuji dengan server IMAP sungguhan. WhatsApp, Tokopedia & Shop, dan Lazada perlu akunnya. Chat Shopee belum bisa karena dokumentasi resminya tidak terbuka"
+    },
+    {
+      "nama": "Konsinyasi, dropship, dan pembongkaran barang",
+      "status": "jadi",
+      "ket": "Titip jual dua arah, kirim langsung dari pemasok, dan bongkar barang dengan nilai stok yang tetap cocok"
+    },
+    {
+      "nama": "Mode restoran",
+      "status": "jadi",
+      "ket": "Meja, layar dapur, tambahan menu, pesan lewat QR, reservasi, pisah tagihan, dan biaya layanan"
+    },
+    {
+      "nama": "Beberapa standar akuntansi dan pengakuan pendapatan PSAK 72 (kini PSAK 115)",
+      "status": "jadi",
+      "ket": "Buku penyesuaian per standar, rekonsiliasi fiskal, sewa, dan pendapatan kontrak yang diakui bertahap. Minta akuntan memeriksa pengaturannya"
+    },
+    {
+      "nama": "Akuntansi emisi karbon dan K3",
+      "status": "jadi",
+      "ket": "Emisi cakupan 1, 2, dan 3, jejak karbon per produk, insiden, izin kerja, risiko, inspeksi, APD, dan limbah. Faktor emisi bawaan perlu dicocokkan dengan sumber yang dipakai perusahaan"
+    },
+    {
+      "nama": "Rute kirim, tarif kurir, dan pelacakan resi",
+      "status": "menunggu",
+      "ket": "Rute dan tarif sendiri sudah jalan. Jaraknya perkiraan dari garis lurus, belum memakai peta jalan. Tarif dan pelacakan kurir perlu akun Biteship atau RajaOngkir"
+    },
+    {
+      "nama": "Kawasan berikat (IT Inventory)",
+      "status": "menunggu",
+      "ket": "Laporan pemasukan, pengeluaran, mutasi, dan posisi barang dalam proses, dengan akses khusus pemeriksa. Belum dinilai Bea Cukai dan belum tersambung ke CEISA"
+    },
+    {
+      "nama": "Studio tanpa kode",
+      "status": "jadi",
+      "ket": "Membuat layar, tahap, hak akses, rumus, formulir umum, cetak, dan API sendiri"
+    }
+  ],
+  "unggul": [
+    "Terbukti di lapangan. Odoo, ERPNext, SAP, NetSuite, dan produk lain di sini sudah lama dipakai banyak perusahaan. Aplikasi ini baru diuji dengan tes dan data contoh, belum oleh perusahaan sungguhan.",
+    "Kedalaman. Di fitur yang sama-sama bertanda ada, produk besar umumnya punya lebih banyak pengaturan, pengecualian, dan panduan.",
+    "Aturan pajak dan penggajian negara lain. Aplikasi ini hanya mengikuti aturan Indonesia.",
+    "Sambungan siap pakai. Pesaing punya toko modul, mitra, dan sambungan yang akunnya sudah disetujui. Di sini setiap sambungan perlu didaftarkan sendiri.",
+    "Dukungan. Vendor menyediakan tim pemasangan, pelatihan, bantuan, dan jaminan layanan.",
+    "Pabrik besar. Epicor, Infor, dan SAP punya penjadwalan, kendali mesin, dan tiruan digital yang jauh lebih matang.",
+    "Peta jalan dan lalu lintas untuk rute kirim, serta ongkir kurir otomatis di halaman toko.",
+    "Chat Shopee, dan aplikasi yang sudah terbit di Google Play serta App Store."
+  ]
 }
