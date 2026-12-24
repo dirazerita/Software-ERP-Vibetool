@@ -8,6 +8,7 @@
             <label class="block"><span class="erp-label">Mesin kasir</span><select class="erp-input" wire:model="register">@foreach ($mesin as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select></label>
             <label class="block"><span class="erp-label">Uang tunai di laci (Rp)</span><input type="number" min="0" class="erp-input" wire:model="kasAwal"></label>
             <button type="button" class="erp-tombol utama w-full" wire:click="buka">Mulai berjualan</button>
+            <p class="erp-kecil erp-redup">Internet sering putus? <a class="erp-tautan" href="{{ asset('kasir/index.html') }}" target="_blank" rel="noopener">Pakai kasir luring</a></p>
         </section>
     @else
         <div x-data="kasir(@js(['pelanggan' => $pelanggan, 'nilaiPoin' => $nilaiPoin, 'cara' => \App\Services\PosService::METHODS, 'strukUrl' => route('cetak.struk', ['id' => '__'])]))" x-on:keydown.f2.window.prevent="$refs.cari.focus()" x-on:keydown.f9.window.prevent="bukaBayar()">

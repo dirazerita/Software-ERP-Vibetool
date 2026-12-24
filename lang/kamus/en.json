@@ -2596,5 +2596,7 @@
 "NIK 16 digit belum diisi untuk {}.": "The 16-digit NIK is missing for {}.",
 "{} jurnal": "{} journals",
 "Pembayaran {}/{}": "Payment {}/{}",
-"{} masuk, {} dilewati, {} gagal": "{} imported, {} skipped, {} failed"
+"{} masuk, {} dilewati, {} gagal": "{} imported, {} skipped, {} failed",
+"Internet sering putus?": "Unstable internet?",
+"Pakai kasir luring": "Use the offline POS"
 }
