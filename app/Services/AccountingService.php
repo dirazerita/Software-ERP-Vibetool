@@ -207,7 +207,7 @@ class AccountingService
     /** Impor mutasi bank dari CSV. Kolom dikenali dari judulnya. */
     public static function importStatement(int $accountId, string $path): array
     {
-        $rows = CsvReader::read($path);
+        $rows = Mt940::is($path) ? Mt940::read($path) : CsvReader::read($path);
         $new = $dup = 0;
         $seen = [];
         foreach ($rows as $row) {

@@ -9,6 +9,7 @@ use App\Models\Tax;
 use App\Models\Warehouse;
 use App\Services\CompanySetup;
 use App\Services\GatewayService;
+use App\Support\Pdf;
 use App\Support\Tenant;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -19,17 +20,19 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Support\Facades\Storage;
 
 /** Isi halaman Pengaturan > Perusahaan. Nilai di bawah "s." disimpan terenkripsi di kolom settings. */
 class CompanyForm
 {
-    public const SECRETS = ['gateway.key', 'gateway.callback', 'whatsapp.token', 'ai.key'];
+    public const SECRETS = ['gateway.key', 'gateway.callback', 'whatsapp.token', 'ai.key', 'market.shopee.key', 'market.tiktok.key', 'market.lazada.key', 'bank.moota.token', 'bank.moota.secret', 'mekari.secret', 'seal.p12', 'seal.password'];
 
     public static function schema(): array
     {
         $num = fn (string $key, string $label, mixed $default = null, ?string $help = null) => TextInput::make('s.'.$key)->label($label)->numeric()->placeholder($default === null ? null : (string) $default)->helperText($help);
         $on = fn (string $key, string $label, ?string $help = null) => Toggle::make('s.'.$key)->label($label)->inline(false)->helperText($help);
         $secret = fn (string $key, string $label, ?string $help = null) => TextInput::make('s.'.$key)->label($label)->password()->autocomplete('new-password')->placeholder(Tenant::setting($key) ? 'Sudah tersimpan. Kosongkan bila tidak diubah.' : null)->helperText($help ?? 'Tulis tanda - untuk menghapus.');
+        $text = fn (string $key, string $label, ?string $help = null) => TextInput::make('s.'.$key)->label($label)->maxLength(200)->helperText($help);
         $cols = ['default' => 1, 'md' => 2, 'xl' => 3];
         $labels = ['kas' => 'Kas', 'bank' => 'Bank', 'gateway' => 'Dana di payment gateway', 'piutang' => 'Piutang usaha', 'hutang' => 'Hutang usaha', 'persediaan' => 'Persediaan', 'barang_belum_ditagih' => 'Barang diterima belum ditagih', 'penjualan' => 'Penjualan', 'pendapatan_jasa' => 'Pendapatan jasa', 'retur_penjualan' => 'Retur penjualan', 'hpp' => 'HPP', 'ppn_keluaran' => 'PPN keluaran', 'ppn_masukan' => 'PPN masukan', 'uang_muka_penjualan' => 'Uang muka penjualan', 'uang_muka_pembelian' => 'Uang muka pembelian', 'barang_dalam_proses' => 'Barang dalam proses', 'selisih_stok' => 'Selisih stok', 'beban_gaji' => 'Beban gaji', 'hutang_gaji' => 'Hutang gaji', 'laba_ditahan' => 'Laba ditahan', 'antar_piutang' => 'Piutang antar perusahaan', 'antar_hutang' => 'Hutang antar perusahaan'];
         $defaults = CompanySetup::DEFAULTS + ['antar_piutang' => '1202', 'antar_hutang' => '2105'];
@@ -84,7 +87,23 @@ class CompanyForm
                 Section::make('Payment gateway')->description('Untuk tautan bayar di faktur. Alamat webhook: '.route('webhook.bayar', [Tenant::get()?->slug ?? '-', Tenant::setting('gateway.provider') ?: 'midtrans']))->columns($cols)->schema([
                     Select::make('s.gateway.provider')->label('Penyedia')->options(GatewayService::PROVIDERS), $secret('gateway.key', 'Server key / secret key'), $secret('gateway.callback', 'Token verifikasi webhook (Xendit)'), $on('gateway.live', 'Mode produksi', 'Matikan selama memakai kunci sandbox Midtrans.'),
                 ]),
-                Section::make('WhatsApp')->columns($cols)->schema([Select::make('s.whatsapp.driver')->label('Penyedia')->options(['fonnte' => 'Fonnte', 'cloud' => 'WhatsApp Cloud API (Meta)']), $secret('whatsapp.token', 'Token'), TextInput::make('s.whatsapp.phone_id')->label('Phone number ID (Cloud API)')]),
+                Section::make('WhatsApp')->columns($cols)->schema([Select::make('s.whatsapp.driver')->label('Penyedia')->options(['fonnte' => 'Fonnte', 'cloud' => 'WhatsApp Cloud API (Meta)']), $secret('whatsapp.token', 'Token'), TextInput::make('s.whatsapp.phone_id')->label('Phone number ID (Cloud API)'),
+                    TextInput::make('s.whatsapp.template')->label('Nama template (Cloud API)')->maxLength(100)->helperText('Template yang sudah disetujui Meta, berisi satu variabel {{1}}. Tanpa template, Meta hanya mengirim ke orang yang baru saja menghubungi Anda.'),
+                    TextInput::make('s.whatsapp.language')->label('Bahasa template')->placeholder('id')->maxLength(10)]),
+                Section::make('Marketplace')->description('Kunci aplikasi dari portal pengembang tiap marketplace. Setelah diisi, hubungkan tokonya di Penjualan > Toko marketplace.')->columns($cols)->collapsed()->schema([
+                    $text('market.shopee.id', 'Shopee: Partner ID', 'Alamat kembali: '.route('marketplace.kembali', 'shopee')), $secret('market.shopee.key', 'Shopee: Partner Key'), $on('market.shopee.sandbox', 'Shopee: mode uji'),
+                    $text('market.tiktok.id', 'Tokopedia & Shop: App Key', 'Alamat kembali: '.route('marketplace.kembali', 'tiktok')), $secret('market.tiktok.key', 'Tokopedia & Shop: App Secret'), $text('market.tiktok.service', 'Tokopedia & Shop: Service ID'),
+                    $text('market.lazada.id', 'Lazada: App Key', 'Alamat kembali: '.route('marketplace.kembali', 'lazada')), $secret('market.lazada.key', 'Lazada: App Secret'),
+                ]),
+                Section::make('Mutasi bank (Moota)')->description('Mutasi rekening masuk sendiri. Moota memakai akses internet banking yang Anda daftarkan di sana. Alamat webhook: '.route('webhook.bank', Tenant::get()?->slug ?? '-'))->columns($cols)->collapsed()->schema([$secret('bank.moota.token', 'Token API'), $secret('bank.moota.secret', 'Secret webhook')]),
+                Section::make('e-Faktur, tanda tangan tersertifikasi, dan e-Meterai (Mekari)')->description('Satu pasang kunci untuk Klikpajak dan Mekari Sign.')->columns($cols)->collapsed()->schema([
+                    $text('mekari.id', 'Client ID'), $secret('mekari.secret', 'Client secret'), $on('mekari.live', 'Mode produksi', 'Matikan selama memakai kunci sandbox.'),
+                    Select::make('s.mekari.efaktur')->label('Versi e-Faktur Klikpajak')->options(['v2' => 'Coretax (v2)', 'v1' => 'Lama (v1)'])->placeholder('Coretax (v2)'),
+                ]),
+                Section::make('Segel digital PDF')->description('Faktur, kuitansi, dan kontrak PDF disegel dengan sertifikat elektronik perusahaan, sehingga perubahan isinya ketahuan. '.(Pdf::certificateInfo() ?? 'Belum ada sertifikat.'))->columns($cols)->collapsed()->schema([
+                    FileUpload::make('sertifikat')->label('Sertifikat (.p12 atau .pfx)')->disk('local')->directory('impor')->maxSize(100), $secret('seal.password', 'Kata sandi sertifikat'),
+                    Toggle::make('hapus_sertifikat')->label('Hapus sertifikat')->inline(false)->visible(fn () => (bool) Tenant::setting('seal.p12')),
+                ]),
                 Section::make('Asisten data (AI)')->description('Opsional, memakai kunci API Claude milik Anda sendiri. Ringkasan angka perusahaan dikirim ke Anthropic setiap kali ada pertanyaan.')->columns($cols)->schema([$secret('ai.key', 'Kunci API'), TextInput::make('s.ai.model')->label('Model')->placeholder('claude-opus-5-6')->maxLength(60)]),
             ]),
         ])];
@@ -103,7 +122,9 @@ class CompanyForm
     public static function save(Company $company, array $data): void
     {
         $new = $data['s'] ?? [];
-        unset($data['s']);
+        $file = $data['sertifikat'] ?? null;
+        $drop = ! empty($data['hapus_sertifikat']);
+        unset($data['s'], $data['sertifikat'], $data['hapus_sertifikat']);
         if (! empty($data['parent_id']) && ! auth()->user()->getTenants(filament()->getPanel('app'))->contains('id', (int) $data['parent_id'])) {
             throw new BizException('Perusahaan induk tidak dikenal.');
         }
@@ -114,6 +135,14 @@ class CompanyForm
             } elseif ($value === '-') {
                 data_set($new, $key, null);
             }
+        }
+        if ($file) {
+            $p12 = (string) Storage::disk('local')->get($file);
+            Storage::disk('local')->delete($file);
+            Pdf::read($p12, (string) (data_get($new, 'seal.password') ?? Tenant::setting('seal.password')));
+            data_set($new, 'seal.p12', base64_encode($p12));
+        } elseif ($drop) {
+            data_set($new, 'seal', ['p12' => null, 'password' => null]);
         }
         $company->update($data + ['settings' => static::strip(array_replace_recursive($company->settings ?? [], $new))]);
         Tenant::set($company->refresh());

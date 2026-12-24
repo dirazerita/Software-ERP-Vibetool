@@ -56,10 +56,23 @@ class SendOutbox implements ShouldQueue
                 }
             })(),
             'cloud' => $http->withToken($token)->post('https://graph.facebook.com/v21.0/'.Tenant::setting('whatsapp.phone_id').'/messages', [
-                'messaging_product' => 'whatsapp', 'to' => $phone, 'type' => 'text', 'text' => ['body' => $m->body],
+                'messaging_product' => 'whatsapp', 'to' => $phone, ...static::content($m->body),
             ])->throw(),
             default => throw new \RuntimeException('WhatsApp belum diatur. Isi di Pengaturan > Perusahaan > Integrasi, atau kirim manual lewat tombol WhatsApp.'),
         };
+    }
+
+    /** Meta hanya mengizinkan pesan bebas dalam 24 jam setelah pelanggan menghubungi. Di luar itu harus lewat template. */
+    protected static function content(string $body): array
+    {
+        $template = Tenant::setting('whatsapp.template');
+        if (! $template) {
+            return ['type' => 'text', 'text' => ['body' => $body]];
+        }
+        // Variabel template tidak boleh berisi baris baru, tab, atau lebih dari empat spasi beruntun.
+        $line = mb_substr(trim(preg_replace(['/\s*\R+\s*/u', '/\s{2,}/u'], [' | ', ' '], $body)), 0, 1000);
+
+        return ['type' => 'template', 'template' => ['name' => $template, 'language' => ['code' => Tenant::setting('whatsapp.language') ?: 'id'], 'components' => [['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $line]]]]]];
     }
 
     public static function phone(?string $phone): string

@@ -105,6 +105,7 @@ class PaymentService
             foreach ($payment->allocations as $a) {
                 DocumentService::refreshPaid($a->document->fresh());
             }
+            TaxSlipService::fromPayment($payment);
             AutomationService::fire($payment, 'diposting');
 
             return $payment;
@@ -158,6 +159,7 @@ class PaymentService
                     }
                 }
                 $payment->update(['status' => 'batal']);
+                TaxSlipService::drop($payment);
                 foreach ($payment->allocations()->with('document')->get() as $a) {
                     DocumentService::refreshPaid($a->document);
                 }

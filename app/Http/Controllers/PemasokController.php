@@ -9,6 +9,7 @@ use App\Models\Partner;
 use App\Models\RfqBid;
 use App\Models\VendorInvoice;
 use App\Services\VendorPortalService;
+use App\Support\Pdf;
 use App\Support\Tenant;
 use Illuminate\Http\Request;
 
@@ -129,7 +130,7 @@ class PemasokController extends Controller
     {
         [, $po] = $this->order($slug, $id);
 
-        return app('dompdf.wrapper')->loadView('cetak.dokumen', ['doc' => $po->load('lines.product', 'lines.unit', 'lines.tax', 'partner', 'salesperson', 'warehouse'), 'c' => $this->c, 'logo' => null])->stream(str_replace('/', '-', $po->number).'.pdf');
+        return Pdf::make('cetak.dokumen', ['doc' => $po->load('lines.product', 'lines.unit', 'lines.tax', 'partner', 'salesperson', 'warehouse')], official: true)->stream($po->number);
     }
 
     public function konfirmasi(Request $request, string $slug, int $id)

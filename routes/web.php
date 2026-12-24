@@ -2,16 +2,25 @@
 
 use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\CetakController;
+use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PublikController;
+use App\Http\Controllers\SsoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/app');
 Route::redirect('/login', '/app/login')->name('login');
 
+Route::middleware('throttle:30,1,sso')->controller(SsoController::class)->group(function () {
+    Route::get('masuk/{penyedia}', 'mulai')->name('sso');
+    Route::get('masuk/{penyedia}/kembali', 'kembali')->name('sso.kembali');
+});
+
+Route::get('marketplace/{platform}/kembali', [MarketplaceController::class, 'kembali'])->middleware(['auth', 'throttle:30,1,sso'])->name('marketplace.kembali');
+
 Route::middleware('auth')->prefix('cetak')->controller(CetakController::class)->group(function () {
     Route::get('label', 'label')->name('cetak.label');
-    foreach (['dokumen' => 'dokumen', 'struk' => 'struk', 'kuitansi' => 'kuitansi', 'tanda-terima' => 'tandaTerima', 'stok' => 'stok', 'gudang' => 'gudang', 'spk' => 'spk', 'slip' => 'slip'] as $path => $method) {
+    foreach (['dokumen' => 'dokumen', 'struk' => 'struk', 'kuitansi' => 'kuitansi', 'tanda-terima' => 'tandaTerima', 'stok' => 'stok', 'gudang' => 'gudang', 'spk' => 'spk', 'slip' => 'slip', 'slip-semua' => 'slipSemua', 'kontrak' => 'kontrak'] as $path => $method) {
         Route::get($path.'/{id}', $method)->name('cetak.'.$path);
     }
 });
@@ -20,6 +29,7 @@ Route::middleware('auth')->prefix('berkas')->controller(BerkasController::class)
     Route::get('obrolan/{id}', 'obrolan')->name('berkas.obrolan');
     Route::get('materi/{id}', 'materi')->name('berkas.materi');
     Route::get('absen/{id}/{kapan}', 'absen')->whereIn('kapan', ['masuk', 'pulang'])->name('berkas.absen');
+    Route::get('ttd/{id}', 'ttd')->name('berkas.ttd');
     Route::get('faktur-pemasok/{id}', 'fakturPemasok')->name('berkas.faktur-pemasok');
 });
 
@@ -50,6 +60,8 @@ Route::controller(PublikController::class)->group(function () {
         Route::post('karier/{slug}/{job}', 'lamar');
         Route::post('toko/{slug}/pesan', 'pesan')->name('toko.pesan');
     });
+    Route::post('webhook/bank/{slug}', 'webhookBank')->middleware('throttle:300,1,webhook')->name('webhook.bank');
+    Route::post('webhook/mekari/{token}', 'webhookMekari')->middleware('throttle:300,1,webhook')->name('webhook.mekari');
     Route::post('webhook/bayar/{slug}/{provider}', 'webhook')->middleware('throttle:300,1,webhook')->name('webhook.bayar');
 });
 

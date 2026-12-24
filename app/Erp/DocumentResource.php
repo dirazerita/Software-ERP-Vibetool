@@ -277,6 +277,14 @@ abstract class DocumentResource extends ErpResource
             });
         }
 
+        if (static::$type === 'retur_beli') {
+            $bulk[] = Act::bulk('coretax', 'Ekspor XML Coretax', 'heroicon-m-document-arrow-down', function ($records) {
+                $xml = CoretaxService::returns($records->whereIn('status', ['terbuka', 'selesai'])->values());
+
+                return response()->streamDownload(fn () => print ($xml), 'retur-masukan-'.now()->format('Ymd-His').'.xml', ['Content-Type' => 'application/xml']);
+            });
+        }
+
         return $bulk;
     }
 

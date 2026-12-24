@@ -47,12 +47,12 @@ class BankStatementResource extends ErpResource
     public static function headerActions(): array
     {
         return [
-            Act::make('impor_mutasi', 'Impor mutasi (CSV)', 'heroicon-m-arrow-up-tray', function (array $data) {
+            Act::make('impor_mutasi', 'Impor mutasi', 'heroicon-m-arrow-up-tray', function (array $data) {
                 $r = AccountingService::importStatement((int) $data['account_id'], Storage::disk('local')->path($data['berkas']));
                 Storage::disk('local')->delete($data['berkas']);
 
                 return "{$r['baru']} baris baru, {$r['cocok']} langsung cocok, {$r['ganda']} dilewati karena sudah ada.";
-            }, null, 'primary', [Pick::cash('account_id', 'Rekening'), FileUpload::make('berkas')->label('Berkas CSV mutasi')->disk('local')->directory('impor')->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])->required()->helperText('Kolom: tanggal, keterangan, debit dan kredit (atau jumlah), saldo.')])->visible(fn () => Perm::can('akuntansi', 'proses')),
+            }, null, 'primary', [Pick::cash('account_id', 'Rekening'), FileUpload::make('berkas')->label('Berkas mutasi (CSV atau MT940)')->disk('local')->directory('impor')->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel', 'application/octet-stream'])->required()->helperText('Kolom CSV: tanggal, keterangan, debit dan kredit (atau jumlah), saldo.')])->visible(fn () => Perm::can('akuntansi', 'proses')),
             Act::make('cocokkan', 'Cocokkan otomatis', 'heroicon-m-sparkles', fn (array $data) => AccountingService::autoMatch((int) $data['account_id']).' baris dicocokkan.', null, 'gray', [Pick::cash('account_id', 'Rekening')])->visible(fn () => Perm::can('akuntansi', 'proses')),
         ];
     }

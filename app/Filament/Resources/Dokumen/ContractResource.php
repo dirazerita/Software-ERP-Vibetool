@@ -6,10 +6,14 @@ use App\Erp\Act;
 use App\Erp\ErpResource;
 use App\Erp\F;
 use App\Models\Contract;
+use App\Services\MekariService;
 use App\Services\PortalService;
 use App\Support\Perm;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 
 class ContractResource extends ErpResource
 {
@@ -46,7 +50,23 @@ class ContractResource extends ErpResource
     public static function viewActions(): array
     {
         return [
-            Act::make('ttd', 'Minta tanda tangan', 'heroicon-m-pencil', fn (Contract $record, array $data) => PortalService::requestSignature($record, $data), 'Tautan tanda tangan dibuat. Lihat di menu Tanda tangan.', 'primary', [TextInput::make('nama')->label('Nama penanda tangan')->required(), TextInput::make('email')->label('Email')->email()])->visible(fn () => Perm::can('dokumen', 'proses')),
+            Act::make('ttd', 'Minta tanda tangan', 'heroicon-m-pencil', function (Contract $record, array $data) {
+                if ($data['cara'] === 'biasa') {
+                    PortalService::requestSignature($record, $data);
+
+                    return 'Tautan tanda tangan dibuat. Lihat di menu Tanda tangan.';
+                }
+                MekariService::send($record, $data);
+
+                return $data['cara'] === 'psre' ? 'Dikirim lewat Mekari Sign. Penanda tangan menerima email.' : 'Permintaan e-Meterai dikirim. Berkasnya muncul di menu Tanda tangan.';
+            }, null, 'primary', [
+                Radio::make('cara')->label('Cara')->options(['biasa' => 'Tautan tanda tangan'] + (MekariService::ready() ? ['psre' => 'Tersertifikasi (Mekari Sign)', 'meterai' => 'Bubuhkan e-Meterai'] : []))->default('biasa')->required()->live()
+                    ->helperText(MekariService::ready() ? 'Bubuhkan e-Meterai dulu, baru minta tanda tangan.' : 'Tanda tangan tersertifikasi dan e-Meterai aktif setelah kunci Mekari diisi di Pengaturan.'),
+                TextInput::make('nama')->label('Nama penanda tangan')->required(fn (Get $get) => $get('cara') !== 'meterai')->visible(fn (Get $get) => $get('cara') !== 'meterai'),
+                TextInput::make('email')->label('Email')->email()->required(fn (Get $get) => $get('cara') === 'psre')->visible(fn (Get $get) => $get('cara') !== 'meterai'),
+                TextInput::make('telepon')->label('Telepon')->tel()->visible(fn (Get $get) => $get('cara') === 'psre'),
+            ])->visible(fn () => Perm::can('dokumen', 'proses')),
+            Action::make('cetak')->label('Cetak / PDF')->icon('heroicon-m-printer')->color('gray')->url(fn (Contract $record) => route('cetak.kontrak', $record))->openUrlInNewTab(),
             Act::make('perpanjang', 'Perpanjang', 'heroicon-m-arrow-path', fn (Contract $record, array $data) => $record->update(['ends_at' => $data['sampai'], 'status' => 'aktif']) ? 'Kontrak diperpanjang.' : null, null, 'gray', [DatePicker::make('sampai')->label('Sampai tanggal')->required()])->visible(fn () => Perm::can('dokumen', 'proses')),
         ];
     }

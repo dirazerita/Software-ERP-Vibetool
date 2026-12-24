@@ -16,12 +16,15 @@ use App\Models\ProductCategory;
 use App\Models\RfqBid;
 use App\Models\SignRequest;
 use App\Models\Ticket;
+use App\Services\BankFeedService;
 use App\Services\DocumentService;
 use App\Services\GatewayService;
+use App\Services\MekariService;
 use App\Services\PortalService;
 use App\Services\ProjectService;
 use App\Services\PurchaseService;
 use App\Services\StockService;
+use App\Support\Pdf;
 use App\Support\Tenant;
 use Closure;
 use Filament\Notifications\Notification;
@@ -99,7 +102,7 @@ class PublikController extends Controller
     {
         $doc = $this->openDoc($token)->load('lines.product', 'lines.unit', 'lines.tax', 'partner', 'salesperson', 'warehouse');
 
-        return app('dompdf.wrapper')->loadView('cetak.dokumen', ['doc' => $doc, 'c' => Tenant::require(), 'logo' => null])->stream(str_replace('/', '-', $doc->number).'.pdf');
+        return Pdf::make('cetak.dokumen', ['doc' => $doc], official: true)->stream($doc->number);
     }
 
     public function jawab(Request $request, string $token)
@@ -204,7 +207,7 @@ class PublikController extends Controller
         $e = $this->byToken(CourseEnrollment::class, $token)->load('course', 'employee');
         abort_unless($e->status === 'lulus', 404);
 
-        return app('dompdf.wrapper')->loadView('cetak.sertifikat', ['e' => $e, 'c' => Tenant::require(), 'logo' => null])->setPaper('a4', 'landscape')->stream(str_replace('/', '-', $e->certificate_no).'.pdf');
+        return Pdf::make('cetak.sertifikat', ['e' => $e], 'a4', 'landscape', true)->stream($e->certificate_no);
     }
 
     public function vendor(string $token)
@@ -328,5 +331,21 @@ class PublikController extends Controller
         $this->company($slug);
 
         return GatewayService::notify($provider, $request) ? response()->json(['ok' => true]) : response()->json(['ok' => false], 403);
+    }
+
+    public function webhookBank(Request $request, string $slug)
+    {
+        $this->company($slug);
+
+        return BankFeedService::notify($request) ? response()->json(['ok' => true]) : response()->json(['ok' => false], 403);
+    }
+
+    /** Isi kiriman tidak dipercaya; hanya menjadi tanda untuk membaca ulang status dari Mekari. */
+    public function webhookMekari(string $token)
+    {
+        $r = $this->byToken(SignRequest::class, $token);
+        rescue(fn () => MekariService::refreshSign($r));
+
+        return response()->json(['ok' => true]);
     }
 }

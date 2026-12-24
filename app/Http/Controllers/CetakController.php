@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\BaseModel;
 use App\Models\BillingReceipt;
+use App\Models\Contract;
 use App\Models\Document;
 use App\Models\Payment;
+use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\Picking;
 use App\Models\Product;
@@ -13,10 +15,10 @@ use App\Models\ProductionOrder;
 use App\Models\StockEntry;
 use App\Services\DocumentService;
 use App\Services\PosService;
+use App\Support\Pdf;
 use App\Support\Perm;
 use App\Support\Tenant;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 /** Semua cetakan. Perusahaannya dibaca dari datanya, lalu hak akses penggunanya diperiksa. */
 class CetakController extends Controller
@@ -33,12 +35,9 @@ class CetakController extends Controller
         return $record;
     }
 
-    protected function pdf(string $view, array $data, string $name, string $paper = 'a4')
+    protected function pdf(string $view, array $data, string $name, string $paper = 'a4', bool $official = false)
     {
-        $c = Tenant::require();
-        $logo = $c->logo && Storage::disk('public')->exists($c->logo) && ! str_ends_with(strtolower($c->logo), '.svg') ? 'data:'.Storage::disk('public')->mimeType($c->logo).';base64,'.base64_encode(Storage::disk('public')->get($c->logo)) : null;
-
-        return app('dompdf.wrapper')->loadView($view, $data + ['c' => $c, 'logo' => $logo])->setPaper($paper)->stream(str_replace('/', '-', $name).'.pdf');
+        return Pdf::make($view, $data, $paper, official: $official)->stream($name);
     }
 
     public function dokumen(string $id)
@@ -46,7 +45,7 @@ class CetakController extends Controller
         $doc = $this->open(Document::class, $id, null);
         Perm::authorize(DocumentService::config($doc->type)['module']);
 
-        return $this->pdf('cetak.dokumen', ['doc' => $doc->load('lines.product', 'lines.unit', 'lines.tax', 'partner', 'salesperson', 'warehouse')], $doc->number);
+        return $this->pdf('cetak.dokumen', ['doc' => $doc->load('lines.product', 'lines.unit', 'lines.tax', 'partner', 'salesperson', 'warehouse')], $doc->number, official: true);
     }
 
     public function struk(string $id)
@@ -61,7 +60,7 @@ class CetakController extends Controller
     {
         $p = $this->open(Payment::class, $id, 'akuntansi');
 
-        return $this->pdf('cetak.kuitansi', ['p' => $p->load('partner', 'account', 'allocations.document')], $p->number, 'a5');
+        return $this->pdf('cetak.kuitansi', ['p' => $p->load('partner', 'account', 'allocations.document')], $p->number, 'a5', true);
     }
 
     public function tandaTerima(string $id)
@@ -98,7 +97,23 @@ class CetakController extends Controller
         // Karyawan hanya boleh membuka slip miliknya, dan hanya setelah gajinya diposting.
         abort_unless(Perm::can('penggajian') || ($s->employee?->user_id === auth()->id() && $s->payrollRun->status !== 'draft'), 403);
 
-        return $this->pdf('cetak.slip', ['s' => $s], 'slip-'.$s->payrollRun->period.'-'.$s->employee?->code);
+        return $this->pdf('cetak.slip', ['slips' => collect([$s])], 'slip-'.$s->payrollRun->period.'-'.$s->employee?->code);
+    }
+
+    public function slipSemua(string $id)
+    {
+        $run = $this->open(PayrollRun::class, $id, 'penggajian');
+        $slips = $run->payslips()->with('employee.position', 'employee.department', 'payrollRun')->get()->sortBy('employee.name')->values();
+        abort_if($slips->isEmpty(), 404);
+
+        return $this->pdf('cetak.slip', ['slips' => $slips], 'slip-'.$run->period);
+    }
+
+    public function kontrak(string $id)
+    {
+        $k = $this->open(Contract::class, $id, 'dokumen');
+
+        return $this->pdf('cetak.kontrak', ['k' => $k->load('partner', 'employee')], $k->number, official: true);
     }
 
     public function label(Request $request)

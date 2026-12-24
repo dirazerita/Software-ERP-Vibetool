@@ -53,7 +53,7 @@ class AppPanelProvider extends PanelProvider
             ->navigation(fn (NavigationBuilder $builder) => static::menu($builder))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('bagian.merek', ['kelas' => 'erp-merek-samping']))
             ->renderHook(PanelsRenderHook::SIMPLE_PAGE_END, fn () => view('bagian.merek', ['kelas' => 'erp-merek-masuk']))
-            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => config('erp.demo') ? view('bagian.akun-demo') : '')
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('bagian.sso')->render().(config('erp.demo') ? view('bagian.akun-demo')->render() : ''))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('bagian.kepala'))
             ->middleware([
                 EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, AuthenticateSession::class, ShareErrorsFromSession::class,

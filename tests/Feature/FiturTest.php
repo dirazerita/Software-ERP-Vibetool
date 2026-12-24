@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Erp\ErpPage;
 use App\Erp\Importer;
 use App\Filament\Pages\Akuntansi\LabaRugi;
 use App\Filament\Pages\Crm\PapanProspek;
@@ -457,7 +458,7 @@ class FiturTest extends DemoTestCase
             }
         };
         foreach ($this->layar() as [$page, $with, $rows]) {
-            if (is_subclass_of($page, \App\Erp\ErpPage::class) && ! $page::canAccess()) {
+            if (is_subclass_of($page, ErpPage::class) && ! $page::canAccess()) {
                 continue;
             }
             $name = class_basename($page).' '.implode($with);
@@ -507,8 +508,8 @@ class FiturTest extends DemoTestCase
         $bad = $this->tiapTombol(function ($page, $with, $key) use (&$seen) {
             $seen[class_basename($page).' > '.$key] = true;
         });
-        // Mengunduh tidak mengubah data; cuti, lembur, dan klaim di Ruang saya adalah hak setiap karyawan.
-        $seen = array_values(array_filter(array_keys($seen), fn ($k) => ! preg_match('/> (ekspor_|xlsx|csv|pdf|xml|unduh|transfer$|bupot$|rinci$|jejak$|galat$)/', $k) && ! str_starts_with($k, 'RuangSaya')));
+        // Mengunduh tidak mengubah data; cuti, lembur, dan klaim di Ruang saya serta Obrolan adalah hak setiap pengguna.
+        $seen = array_values(array_filter(array_keys($seen), fn ($k) => ! preg_match('/> (ekspor_|xlsx|csv|pdf|xml|unduh|transfer$|bupot$|rinci$|jejak$|galat$)/', $k) && ! str_starts_with($k, 'RuangSaya') && ! str_starts_with($k, 'Obrolan')));
         $this->assertSame([], $seen, implode("\n", $seen));
         $this->assertSame([], $bad, implode("\n", $bad));
     }

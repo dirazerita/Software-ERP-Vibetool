@@ -18,6 +18,7 @@ use App\Services\AutomationService;
 use App\Services\CoretaxService;
 use App\Services\DocumentService;
 use App\Services\GatewayService;
+use App\Services\MekariService;
 use App\Services\PaymentService;
 use App\Services\PriceService;
 use App\Services\PurchaseService;
@@ -121,6 +122,10 @@ abstract class DocumentView extends ViewRecord
 
                     return response()->streamDownload(fn () => print ($xml), str_replace('/', '-', $record->number).'.xml');
                 })->visible(fn () => $open() && $doc()->tax_total > 0) : null,
+                $doc()->type === 'faktur_jual' ? Act::make('efaktur', $doc()->tax_external_id && ! in_array($doc()->tax_status, ['batal', 'ditolak'], true) ? 'Periksa status e-Faktur' : 'Kirim e-Faktur ke DJP', 'heroicon-m-cloud-arrow-up', fn (Document $record) => MekariService::submitTax($record), null, 'gray', [], $doc()->tax_external_id ? false : 'Faktur pajak dibuat dan langsung dimintakan persetujuan DJP lewat Klikpajak.')
+                    ->visible(fn () => $open() && $doc()->tax_total > 0 && $doc()->tax_status !== 'disetujui' && MekariService::ready() && Perm::can('akuntansi', 'proses')) : null,
+                $doc()->type === 'faktur_jual' ? Act::make('batal_efaktur', 'Batalkan e-Faktur', 'heroicon-m-cloud', fn (Document $record) => MekariService::cancelTax($record), null, 'danger', [], 'Pembatalan dikirim ke DJP lewat Klikpajak.')
+                    ->visible(fn () => $doc()->tax_status === 'disetujui' && MekariService::ready() && Perm::can('akuntansi', 'proses')) : null,
                 in_array($doc()->type, ['pesanan_jual', 'faktur_jual', 'penawaran'], true) ? Act::make('promo', 'Terapkan promo', 'heroicon-m-gift', fn (Document $record) => ($n = DocumentService::applyPromo($record)) ? 'Promo dipakai: '.implode(', ', $n).'.' : 'Tidak ada promo yang cocok.')->visible(fn () => $doc()->status === 'draft' && $can('ubah')) : null,
                 Act::make('salin', 'Salin jadi draf baru', 'heroicon-m-document-duplicate', fn (Document $record) => redirect($r::getUrl('edit', ['record' => AccountingService::copyDocument($record->load('lines'))])))->visible(fn () => $can('buat')),
                 Act::make('batal', 'Batalkan dokumen', 'heroicon-m-x-circle', fn (Document $record, array $data) => DocumentService::cancel($record, $data['alasan']), 'Dokumen dibatalkan. Stok dan jurnalnya dikembalikan.', 'danger', [TextInput::make('alasan')->label('Alasan')->required()])->visible(fn () => in_array($doc()->status, ['terbuka', 'selesai', 'menunggu'], true) && $can()),

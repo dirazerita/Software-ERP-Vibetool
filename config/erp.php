@@ -109,5 +109,23 @@ return [
         'work_days' => 22,
     ],
 
+    /*
+    | Objek pajak yang sering dipakai: nama, tarif %, dan bagian yang kena pajak bila bukan 100%.
+    | Hanya saran isian. Kode lain tetap bisa ditulis, dan yang berlaku adalah daftar di Coretax.
+    */
+    'pph' => [
+        '24-104-01' => ['Jasa teknik', 2.0],
+        '24-104-02' => ['Jasa manajemen', 2.0],
+        '24-104-03' => ['Jasa konsultan', 2.0],
+        '24-100-02' => ['Sewa harta selain tanah dan bangunan', 2.0],
+        '24-103-01' => ['Royalti', 15.0],
+        '24-102-01' => ['Bunga', 15.0],
+        '28-403-02' => ['Sewa tanah dan bangunan', 10.0],
+        '28-409-22' => ['Konstruksi oleh usaha kecil', 1.75],
+        '28-409-23' => ['Konstruksi tanpa sertifikat', 4.0],
+        '28-409-24' => ['Konstruksi oleh usaha menengah atau besar', 2.65],
+        '21-100-07' => ['Tenaga ahli perorangan', 5.0, 50.0],
+    ],
+
     'http_timeout' => 15,
 ];

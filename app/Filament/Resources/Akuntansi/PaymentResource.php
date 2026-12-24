@@ -10,6 +10,7 @@ use App\Models\Document;
 use App\Models\Payment;
 use App\Services\PaymentService;
 use App\Services\PriceService;
+use App\Services\TaxSlipService;
 use App\Support\Perm;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -41,7 +42,8 @@ class PaymentResource extends ErpResource
             F::select('method', 'Cara bayar', PaymentService::METHODS)->req()->default('transfer')->filter()->tune(fn ($c) => $c->live()),
             F::rel('account_id', 'Akun kas/bank', 'account', 'name', fn ($q) => $q->whereIn('subtype', ['kas', 'bank']))->tune(fn ($c) => $c->required(fn (Get $get) => $get('method') !== 'giro')->visible(fn (Get $get) => $get('method') !== 'giro')),
             F::money('amount', 'Jumlah')->req()->help('Nilai yang melunasi tagihan, sebelum potongan PPh dan biaya bank.'),
-            F::money('withholding', 'Potongan PPh')->default(0)->form(),
+            F::money('withholding', 'Potongan PPh')->default(0)->form()->tune(fn ($c) => $c->live(onBlur: true)),
+            F::text('tax_object_code', 'Kode objek pajak')->form()->tune(fn ($c) => $c->visible(fn (Get $get) => (float) $get('withholding') > 0)->datalist(TaxSlipService::codes())->regex(TaxSlipService::PATTERN)->helperText('Ketik jenisnya untuk mencari, misalnya jasa. Bukti potongnya dibuat otomatis.')),
             F::money('charge', 'Biaya bank')->default(0)->form(),
             F::select('currency', 'Mata uang', [])->opts(fn () => PriceService::currencyOptions())->default('IDR')->form(),
             F::num('rate', 'Kurs')->default(1)->form(),

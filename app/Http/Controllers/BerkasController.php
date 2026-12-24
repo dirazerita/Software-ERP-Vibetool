@@ -9,6 +9,7 @@ use App\Models\ChatMessage;
 use App\Models\CourseEnrollment;
 use App\Models\CourseLesson;
 use App\Models\Employee;
+use App\Models\SignRequest;
 use App\Models\VendorInvoice;
 use App\Support\Perm;
 use App\Support\Tenant;
@@ -57,6 +58,15 @@ class BerkasController extends Controller
         abort_unless(Perm::can('sdm') || Employee::where('id', $a->employee_id)->where('user_id', auth()->id())->exists(), 403);
 
         return $this->send($kapan === 'pulang' ? $a->photo_out : $a->photo_in);
+    }
+
+    public function ttd(int $id)
+    {
+        $r = SignRequest::withoutGlobalScopes()->findOrFail($id);
+        $this->open($r);
+        abort_unless(Perm::can('dokumen'), 403);
+
+        return $this->send($r->file, str_replace('/', '-', $r->title).'.pdf');
     }
 
     public function fakturPemasok(int $id)

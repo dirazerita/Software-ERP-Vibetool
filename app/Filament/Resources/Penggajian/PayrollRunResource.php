@@ -15,6 +15,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PayrollRunResource extends ErpResource
 {
@@ -66,8 +67,15 @@ class PayrollRunResource extends ErpResource
             Act::make('bayar', 'Catat dibayar', 'heroicon-m-banknotes', fn (PayrollRun $record, array $data) => PayrollService::pay($record, (int) $data['account_id'], $data['tanggal']), 'Pembayaran gaji dicatat.', 'primary', [Pick::cash(), DatePicker::make('tanggal')->label('Tanggal')->default(now())->required()])->visible(fn (PayrollRun $record) => $can() && $record->status === 'posted'),
             Act::make('transfer', 'Daftar transfer', 'heroicon-m-arrow-down-tray', fn (PayrollRun $record) => Exporter::sheet(['Kode', 'Nama', 'Bank', 'Rekening', 'Atas nama', 'Jumlah'], PayrollService::transferRows($record), 'transfer-'.Str::slug($record->name)), null, 'gray'),
             Act::make('bupot', 'Rekap PPh 21', 'heroicon-m-document-arrow-down', fn (PayrollRun $record) => Exporter::sheet(['NIK', 'NPWP', 'Nama', 'PTKP', 'TER', 'Tarif %', 'Bruto', 'PPh 21'], CoretaxService::pph21($record->period), 'pph21-'.$record->period), null, 'gray')->visible(fn (PayrollRun $record) => $record->status !== 'draft'),
-            Action::make('slip')->label('Cetak semua slip')->icon('heroicon-m-printer')->color('gray')->url(fn (PayrollRun $record) => route('cetak.slip', $record))->openUrlInNewTab(),
+            Act::make('xml_bpmp', 'XML Coretax bulanan', 'heroicon-m-document-arrow-down', fn (PayrollRun $record) => static::xml(CoretaxService::monthly($record->period), 'bpmp-'.$record->period), null, 'gray')->visible(fn (PayrollRun $record) => $record->status !== 'draft'),
+            Act::make('xml_bpa1', 'XML Coretax A1', 'heroicon-m-document-arrow-down', fn (PayrollRun $record) => static::xml(CoretaxService::yearly($record->period), 'bpa1-'.$record->period), null, 'gray')->visible(fn (PayrollRun $record) => $record->status !== 'draft'),
+            Action::make('slip')->label('Cetak semua slip')->icon('heroicon-m-printer')->color('gray')->url(fn (PayrollRun $record) => route('cetak.slip-semua', $record))->openUrlInNewTab(),
         ];
+    }
+
+    protected static function xml(string $xml, string $name): StreamedResponse
+    {
+        return response()->streamDownload(fn () => print ($xml), $name.'.xml', ['Content-Type' => 'application/xml']);
     }
 
     public static function getPages(): array
