@@ -8,6 +8,8 @@ use App\Models\Document;
 use App\Models\JournalLine;
 use App\Models\Partner;
 use App\Models\Product;
+use App\Models\StockBalance;
+use App\Models\StockMove;
 use App\Models\Tax;
 use App\Models\Unit;
 use App\Models\User;
@@ -90,8 +92,8 @@ abstract class ErpTestCase extends TestCase
         $stock = Account::where('subtype', 'persediaan')->pluck('id')->all();
         $this->assertEqualsWithDelta((float) Product::sum('stock_value'), Ledger::balance($stock), 0.05, 'Nilai stok berbeda dari buku besar');
         foreach (Product::where('type', 'stok')->get() as $p) {
-            $this->assertEqualsWithDelta($p->qty_on_hand, (float) \App\Models\StockBalance::where('product_id', $p->id)->sum('qty'), 0.0001);
-            $this->assertEqualsWithDelta($p->qty_on_hand, (float) \App\Models\StockMove::where('product_id', $p->id)->sum('qty'), 0.0001);
+            $this->assertEqualsWithDelta($p->qty_on_hand, (float) StockBalance::where('product_id', $p->id)->sum('qty'), 0.0001);
+            $this->assertEqualsWithDelta($p->qty_on_hand, (float) StockMove::where('product_id', $p->id)->sum('qty'), 0.0001);
         }
         $ar = (float) Document::where('type', 'faktur_jual')->whereIn('status', ['terbuka', 'selesai'])->get()->sum(fn ($d) => ($d->total - $d->paid) * $d->rate)
             - (float) Document::where('type', 'retur_jual')->where('status', 'selesai')->get()->sum(fn ($d) => ($d->total - $d->paid) * $d->rate);

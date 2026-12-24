@@ -37,7 +37,7 @@ class Product extends BaseModel
         'min_stock' => 'float',
         'reorder_qty' => 'float',
         'lead_days' => 'integer',
-        'attributes' => 'array',
+        'variant' => 'array',
         'is_sold' => 'boolean',
         'is_purchased' => 'boolean',
         'is_manufactured' => 'boolean',

@@ -80,7 +80,7 @@ return new class extends Migration
             $table->decimal('reorder_qty', 20, 4)->default(0);
             $table->bigInteger('lead_days')->default(0);
             $table->foreignId('parent_id')->nullable()->index();
-            $table->json('attributes')->nullable();
+            $table->json('variant')->nullable();
             $table->boolean('is_sold')->default(true);
             $table->boolean('is_purchased')->default(true);
             $table->boolean('is_manufactured')->default(false);

@@ -207,7 +207,7 @@ class StockService
         }
         $number = trim((string) ($opt['lot_number'] ?? ''));
         if ($number === '') {
-            throw new BizException("Isi nomor ".($product->tracking === 'seri' ? 'seri' : 'lot')." untuk {$product->name}.");
+            throw new BizException('Isi nomor '.($product->tracking === 'seri' ? 'seri' : 'lot')." untuk {$product->name}.");
         }
         if ($product->tracking === 'seri' && $qty != 1.0) {
             throw new BizException("{$product->name} memakai nomor seri, jadi jumlah tiap baris harus 1.");

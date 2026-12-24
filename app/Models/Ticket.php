@@ -8,6 +8,8 @@ class Ticket extends BaseModel
 {
     protected $table = 'tickets';
 
+    protected array $randomTokens = ['token'];
+
     protected $attributes = [
         'channel' => 'web',
         'priority' => 'sedang',

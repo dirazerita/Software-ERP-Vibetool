@@ -29,6 +29,22 @@ class AutomationService
 
     public const EVENTS = ['dibuat' => 'Dibuat', 'diubah' => 'Diubah', 'diposting' => 'Diposting', 'dibatalkan' => 'Dibatalkan'];
 
+    /** Pilihan peristiwa untuk formulir otomasi dan webhook. */
+    public static function eventOptions(): array
+    {
+        $out = [];
+        foreach (self::ENTITIES as $table => $label) {
+            foreach (self::EVENTS as $event => $name) {
+                if (in_array($event, ['diposting', 'dibatalkan'], true) && ! in_array($table, ['documents', 'payments'], true)) {
+                    continue;
+                }
+                $out["$table.$event"] = $label.': '.strtolower($name);
+            }
+        }
+
+        return $out;
+    }
+
     protected static array $cache = [];
 
     protected static bool $running = false;

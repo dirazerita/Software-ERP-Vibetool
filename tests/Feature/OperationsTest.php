@@ -22,6 +22,7 @@ use App\Models\Task;
 use App\Models\Timesheet;
 use App\Models\Warehouse;
 use App\Models\Webhook;
+use App\Models\WebhookDelivery;
 use App\Models\WorkCenter;
 use App\Services\DocumentService;
 use App\Services\ForecastService;
@@ -257,7 +258,7 @@ class OperationsTest extends ErpTestCase
         $this->doc('faktur_jual', $c, [['product_id' => $p->id, 'qty' => 1, 'price' => 100]]);
         $this->assertSame(1, $inv->activities()->count());
         $this->assertSame("Cek {$inv->number} milik Toko Maju", trim($inv->activities()->first()->title));
-        $delivery = \App\Models\WebhookDelivery::first();
+        $delivery = WebhookDelivery::first();
         (new SendWebhook($delivery->id))->handle();
         $this->assertSame(200, (int) $delivery->refresh()->status_code);
         Http::assertSent(fn ($r) => $r->hasHeader('X-ERP-Signature', hash_hmac('sha256', $r->body(), 'rahasia')) && ! str_contains($r->body(), '"token"'));

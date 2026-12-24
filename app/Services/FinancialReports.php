@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Account;
 use App\Models\Company;
 use App\Models\Document;
+use App\Models\Employee;
 use App\Models\JournalLine;
+use App\Models\Subscription;
 use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -223,12 +225,12 @@ class FinancialReports
                 $d->type === 'faktur_jual' ? $in[$i] += $left : $out[$i] += $left;
             }
         }
-        foreach (\App\Models\Subscription::with('lines')->where('status', 'aktif')->get() as $s) {
+        foreach (Subscription::with('lines')->where('status', 'aktif')->get() as $s) {
             for ($d = $s->next_date->copy(); $slot($d) < $weeks; $d->addMonthsNoOverflow(max(1, $s->interval_months))) {
                 $in[$slot($d)] += $s->lines->sum(fn ($l) => $l->qty * $l->price);
             }
         }
-        $payroll = (float) \App\Models\Employee::where('status', 'aktif')->sum(DB::raw('base_salary + allowance'));
+        $payroll = (float) Employee::where('status', 'aktif')->sum(DB::raw('base_salary + allowance'));
         for ($m = $today->copy()->endOfMonth(); $slot($m) < $weeks; $m = $m->copy()->addDay()->endOfMonth()) {
             $out[$slot($m)] += $payroll;
         }

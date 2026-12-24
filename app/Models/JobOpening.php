@@ -22,4 +22,10 @@ class JobOpening extends BaseModel
     {
         return $this->belongsTo(Department::class, 'department_id');
     }
+
+    protected static function booted(): void
+    {
+        parent::booted();
+        static::creating(fn (self $m) => $m->slug ??= \Illuminate\Support\Str::slug($m->title).'-'.strtolower(\Illuminate\Support\Str::random(4)));
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\BizException;
 use App\Models\Document;
 use App\Models\DocumentLine;
+use App\Models\Journal;
 use App\Models\LoyaltyEntry;
 use App\Models\Partner;
 use App\Models\Product;
@@ -83,7 +84,11 @@ class DocumentService
     /** Hitung ulang subtotal, diskon, uang muka, pajak, dan total. */
     public static function recalc(Document $doc): Document
     {
-        $lines = $doc->lines()->with('tax')->get();
+        $lines = $doc->lines()->with('tax', 'product')->get();
+        foreach ($lines as $line) {
+            // Isi satuan selalu diambil dari data produk, bukan dari formulir.
+            $line->product && $line->factor = static::factor($line->product, $line->unit_id);
+        }
         $sum = static::totals($lines->map(fn ($l) => ['qty' => $l->qty, 'price' => $l->price, 'discount' => $l->discount, 'tax' => $l->tax])->all(), [
             'tax_inclusive' => $doc->tax_inclusive, 'discount_amount' => $doc->discount_amount, 'dp_applied' => $doc->dp_applied, 'shipping' => $doc->shipping,
         ]);
@@ -721,7 +726,7 @@ class DocumentService
                         StockService::in($line->product, $doc->warehouse_id, $qty, $line->cost, $opt);
                     }
                 }
-                foreach (\App\Models\Journal::where('source_type', Document::class)->where('source_id', $doc->id)->where('type', '!=', 'balik')->where('status', 'posted')->with('lines')->get() as $journal) {
+                foreach (Journal::where('source_type', Document::class)->where('source_id', $doc->id)->where('type', '!=', 'balik')->where('status', 'posted')->with('lines')->get() as $journal) {
                     Ledger::reverse($journal, null, 'Pembatalan '.$doc->number);
                 }
                 static::syncSource($doc, -1);

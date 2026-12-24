@@ -5,13 +5,17 @@ namespace Tests\Feature;
 use App\Exceptions\BizException;
 use App\Models\ApprovalRule;
 use App\Models\Budget;
-use App\Models\Document;
+use App\Models\CurrencyRate;
 use App\Models\LandedCost;
+use App\Models\Lot;
 use App\Models\PriceList;
 use App\Models\ProductUnit;
 use App\Models\Promotion;
+use App\Models\Role;
+use App\Models\StockBalance;
 use App\Models\StockEntry;
 use App\Models\Unit;
+use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\AccountingService;
 use App\Services\ApprovalService;
@@ -171,9 +175,9 @@ class TradeTest extends ErpTestCase
         $this->stock($p, 5, 1000, [], ['lot_number' => 'L-LAMA', 'expired_at' => now()->addMonths(6)]);
         $this->stock($p, 5, 1000, [], ['lot_number' => 'L-DEKAT', 'expired_at' => now()->addMonth()]);
         $this->doc('faktur_jual', $this->customer(), [['product_id' => $p->id, 'qty' => 6]], ['update_stock' => true]);
-        $left = \App\Models\StockBalance::where('product_id', $p->id)->where('qty', '>', 0)->get();
+        $left = StockBalance::where('product_id', $p->id)->where('qty', '>', 0)->get();
         $this->assertCount(1, $left);
-        $this->assertSame('L-LAMA', \App\Models\Lot::find($left[0]->lot_id)->number);
+        $this->assertSame('L-LAMA', Lot::find($left[0]->lot_id)->number);
         $this->assertEquals(4, $left[0]->qty);
     }
 
@@ -265,8 +269,8 @@ class TradeTest extends ErpTestCase
 
     public function test_persetujuan_bertingkat(): void
     {
-        $manager = \App\Models\Role::where('name', 'Pembelian')->value('id');
-        $boss = \App\Models\Role::where('name', 'Pemilik')->value('id');
+        $manager = Role::where('name', 'Pembelian')->value('id');
+        $boss = Role::where('name', 'Pemilik')->value('id');
         ApprovalRule::create(['doc_type' => 'pesanan_beli', 'min_amount' => 1000000, 'level' => 1, 'role_id' => $manager]);
         ApprovalRule::create(['doc_type' => 'pesanan_beli', 'min_amount' => 1000000, 'level' => 2, 'role_id' => $boss]);
         $p = $this->product();
@@ -277,7 +281,7 @@ class TradeTest extends ErpTestCase
 
         $second = $po->approvals()->where('level', 2)->first();
         $this->assertFalse(ApprovalService::canDecide($second), 'Tingkat 2 harus menunggu tingkat 1');
-        $buyer = \App\Models\User::factory()->create();
+        $buyer = User::factory()->create();
         $this->company->users()->attach($buyer->id, ['role_id' => $manager]);
         $this->actingAs($buyer);
         ApprovalService::decide(ApprovalService::pending($po), true);
@@ -330,12 +334,12 @@ class TradeTest extends ErpTestCase
 
     public function test_mata_uang_asing_dan_selisih_kurs(): void
     {
-        \App\Models\CurrencyRate::create(['currency' => 'USD', 'date' => now()->subDay(), 'rate' => 16000]);
+        CurrencyRate::create(['currency' => 'USD', 'date' => now()->subDay(), 'rate' => 16000]);
         $p = $this->product(['type' => 'jasa']);
         $c = $this->customer(['currency' => 'USD']);
         $inv = $this->doc('faktur_jual', $c, [['product_id' => $p->id, 'qty' => 1, 'price' => 100]]);
         $this->assertEquals(1600000, $this->saldo('piutang'));
-        \App\Models\CurrencyRate::create(['currency' => 'USD', 'date' => now(), 'rate' => 16500]);
+        CurrencyRate::create(['currency' => 'USD', 'date' => now(), 'rate' => 16500]);
         PaymentService::settle($inv, Ledger::account('bank')->id);
         $this->assertEquals(0, $this->saldo('piutang'));
         $this->assertEquals(-50000, $this->saldo('laba_kurs'));

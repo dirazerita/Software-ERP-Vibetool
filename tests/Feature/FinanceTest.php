@@ -9,6 +9,7 @@ use App\Models\Asset;
 use App\Models\BankStatement;
 use App\Models\CashTransaction;
 use App\Models\Document;
+use App\Models\Partner;
 use App\Models\Recurring;
 use App\Models\Subscription;
 use App\Services\AccountingService;
@@ -16,7 +17,6 @@ use App\Services\AnomalyService;
 use App\Services\CompanySetup;
 use App\Services\CoretaxService;
 use App\Services\CsvReader;
-use App\Services\DocumentService;
 use App\Services\FinancialReports;
 use App\Services\Ledger;
 use App\Services\PaymentService;
@@ -143,7 +143,7 @@ class FinanceTest extends ErpTestCase
         Ledger::post([], [['kas', 1000, 0], ['modal', 0, 1000]]);
         $child = CompanySetup::create(['name' => 'PT Anak', 'parent_id' => $this->company->id], $this->owner);
         Tenant::run($child, function () use ($c) {
-            $this->assertNull(\App\Models\Partner::find($c->id));
+            $this->assertNull(Partner::find($c->id));
             Ledger::post([], [['kas', 500, 0], ['modal', 0, 500]]);
             Ledger::post([], [['kas', 300, 0], [Account::where('code', '2105')->value('id'), 0, 300]]);
         });

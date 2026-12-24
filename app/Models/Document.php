@@ -9,6 +9,8 @@ class Document extends BaseModel
 {
     protected $table = 'documents';
 
+    protected array $randomTokens = ['token'];
+
     protected $attributes = [
         'currency' => 'IDR',
         'rate' => 1,

@@ -6,6 +6,7 @@ use App\Models\Document;
 use App\Models\DocumentLine;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\User;
 use App\Support\Rp;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +69,7 @@ class AnomalyService
         $cancel = DB::table('audit_logs')->where('company_id', Tenant::id())->where('auditable_type', Document::class)->where('event', 'diubah')->where('created_at', '>=', now()->subDays(30))
             ->where('changes', 'like', '%"batal"]%')->whereNotNull('user_id')->groupBy('user_id')->selectRaw('user_id, COUNT(*) c')->having(DB::raw('COUNT(*)'), '>=', 5)->get();
         foreach ($cancel as $row) {
-            $add('sedang', 'Banyak pembatalan', \App\Models\User::find($row->user_id)?->name.' membatalkan '.$row->c.' dokumen dalam 30 hari terakhir.');
+            $add('sedang', 'Banyak pembatalan', User::find($row->user_id)?->name.' membatalkan '.$row->c.' dokumen dalam 30 hari terakhir.');
         }
         foreach (Product::where('type', 'stok')->where('qty_on_hand', '<', 0)->get() as $p) {
             $add('tinggi', 'Stok minus', $p->name.' tercatat '.Rp::n($p->qty_on_hand, 2));

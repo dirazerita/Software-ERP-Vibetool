@@ -32,6 +32,22 @@ class ProjectService
         $project->update(['progress' => $weight > 0 ? round($tasks->sum(fn ($t) => $t->weight * $t->progress) / $weight, 2) : 0]);
     }
 
+    /** Selaraskan status dan progres tugas, lalu progres proyeknya. */
+    public static function taskSaved(Task $task): void
+    {
+        if ($task->status === 'selesai' && (! $task->done_at || $task->progress < 100)) {
+            $task->update(['progress' => 100, 'done_at' => $task->done_at ?? now()]);
+        } elseif ($task->status !== 'selesai' && $task->done_at) {
+            $task->update(['done_at' => null, 'progress' => min(90, $task->progress)]);
+        }
+        if ($task->parent) {
+            $children = Task::where('parent_id', $task->parent_id)->where('status', '!=', 'batal')->get();
+            $weight = $children->sum('weight');
+            $weight > 0 && $task->parent->update(['progress' => (int) round($children->sum(fn ($c) => $c->weight * $c->progress) / $weight)]);
+        }
+        static::refreshProgress($task->project);
+    }
+
     /** Pendapatan, biaya, dan laba proyek dari buku besar ditambah tenaga dari timesheet. */
     public static function profit(Project $project): array
     {
