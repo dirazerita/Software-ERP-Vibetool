@@ -89,6 +89,7 @@ class BahasaTest extends DemoTestCase
         $this->assertSame('<input value="Harga" placeholder="Price"><textarea>Harga</textarea><b>Price</b><script>"Harga"</script>', Kamus::html('<input value="Harga" placeholder="Harga"><textarea>Harga</textarea><b>Harga</b><script>"Harga"</script>'));
         // Terjemahan tetap diamankan sebagai teks HTML.
         $this->assertStringNotContainsString('<img', Kamus::html('<b>Kirim ke &lt;img src=x onerror=alert(1)&gt;</b>'));
+        $this->assertStringContainsString("'Set the project\\&#039;s customer first.'", Kamus::html("<b x-text=\"'Isi dulu pelanggan proyeknya.'\">"));
         app()->setLocale('id');
         $this->assertSame('Harga', Kamus::teks('Harga'));
     }

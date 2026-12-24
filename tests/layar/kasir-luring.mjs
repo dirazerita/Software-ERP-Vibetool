@@ -53,6 +53,7 @@ await jual('l-luring');
 await jual();
 await p.waitForSelector('text=2 belum terkirim');
 await p.screenshot({ path: 'foto/l-kasir-luring.jpg', type: 'jpeg', quality: 70 });
+if (process.env.MESIN !== 'webkit') await p.screenshot({ path: 'docs/gambar/l-kasir-luring.jpg', type: 'jpeg', quality: 60 });
 await p.reload();
 await p.waitForSelector('text=2 belum terkirim');
 

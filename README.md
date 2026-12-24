@@ -81,6 +81,10 @@ Memperbarui: `git pull`, `composer install --no-dev --optimize-autoloader`, `php
 - **Android:** aplikasi asli di folder [android](android/README.md), berisi kasir yang tetap jalan tanpa internet, absen, cuti, persetujuan, dan cek stok.
 - **iPhone, tablet, dan laptop:** buka `/kasir/index.html` sekali saat tersambung, lalu pasang ke layar utama. Kasirnya tetap bisa berjualan tanpa internet dan mengirim penjualannya saat tersambung lagi.
 
+<img src="docs/gambar/a-kasir.jpg" width="200" alt="Kasir di aplikasi Android"> <img src="docs/gambar/a-luring.jpg" width="200" alt="Kasir Android tanpa internet"> <img src="docs/gambar/a-persetujuan.jpg" width="200" alt="Persetujuan di aplikasi Android">
+
+![Kasir luring di browser](docs/gambar/l-kasir-luring.jpg)
+
 Status tiap fitur dan perbandingannya dengan 23 ERP lain, lengkap dengan sumbernya, ada di [docs/riset/perbandingan-fitur.md](docs/riset/perbandingan-fitur.md).
 
 ## Perlu diketahui sebelum dipakai

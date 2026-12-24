@@ -158,14 +158,21 @@ class Kamus
         if (preg_match('/\s(?:'.self::ATTRS.')=/', $tag)) {
             $tag = preg_replace_callback('/(\s(?:'.self::ATTRS.')=)"([^"]*)"/', fn ($a) => $a[1].'"'.$say($a[2]).'"', $tag);
         }
+        // Di dalam JavaScript, tanda petik diamankan untuk JavaScript dulu, baru untuk HTML.
+        $js = function (string $raw) {
+            $plain = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $new = static::teks($plain);
+
+            return $new === $plain ? $raw : htmlspecialchars(addcslashes($new, "'\\"), ENT_QUOTES, 'UTF-8');
+        };
         // Keterangan yang muncul saat ditunjuk ditulis Filament sebagai isi JavaScript.
         if (str_contains($tag, 'content: ')) {
-            $tag = preg_replace_callback("/(content: )'([^'\\\\]*)'/", fn ($a) => $a[1]."'".addcslashes($say($a[2]), "'\\")."'", $tag);
+            $tag = preg_replace_callback("/(content: )'([^'\\\\]*)'/", fn ($a) => $a[1]."'".$js($a[2])."'", $tag);
         }
 
         // Teks di dalam x-text layar kasir dan absen.
         if (preg_match('/\s(?:x-text|:aria-label)="/', $tag)) {
-            $tag = preg_replace_callback('/(\s(?:x-text|:aria-label)=)"([^"]*)"/', fn ($a) => $a[1].'"'.preg_replace_callback("/'([^'\\\\]*\pL{3}[^'\\\\]*)'/u", fn ($t) => "'".addcslashes($say($t[1]), "'\\")."'", $a[2]).'"', $tag);
+            $tag = preg_replace_callback('/(\s(?:x-text|:aria-label)=)"([^"]*)"/', fn ($a) => $a[1].'"'.preg_replace_callback("/'([^'\\\\]*\pL{3}[^'\\\\]*)'/u", fn ($t) => "'".$js($t[1])."'", $a[2]).'"', $tag);
         }
 
         return $tag;

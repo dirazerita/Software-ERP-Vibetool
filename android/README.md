@@ -6,6 +6,8 @@ Kotlin, Jetpack Compose, Room, WorkManager. Isinya kasir yang tetap jalan tanpa 
 
 Buka folder ini di Android Studio, atau jalankan `./gradlew assembleDebug` (perlu JDK 17 dan Android SDK 35). Versi uji boleh memakai server lokal `http://10.0.2.2:8000`; versi rilis hanya menerima `https`.
 
+APK uji juga dibuat otomatis: buka tab **Actions > Android** di GitHub, pilih jalan terakhir, lalu unduh `aplikasi-android` di bagian Artifacts. Di layar masuk, isi alamat server Anda.
+
 ## Rilis ke Google Play
 
 1. Buat kunci sekali saja dan simpan baik-baik: `keytool -genkey -v -keystore kunci.jks -keyalg RSA -keysize 2048 -validity 10000 -alias erp`.

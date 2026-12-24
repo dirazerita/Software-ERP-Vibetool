@@ -103,6 +103,13 @@ for (const [ukuran, w, h] of [['d', 1280, 800], ['m', 390, 844]]) {
     await t.locator('form button').filter({ hasText: /keranjang|tambah/i }).first().click().catch((e) => catatan.push('TOKO ' + e.message.slice(0, 120)));
     await buka(t, `/toko/${slug}/keranjang`, `p-keranjang-${ukuran}`);
 }
+// Bahasa Inggris, dipilih dari halaman yang sedang dibuka lalu dikembalikan.
+for (const [u, n] of [['/laba-rugi', 'laba-rugi-en'], ['', 'beranda-en'], ['/kasir', 'kasir-en'], ['/faktur-jual/baru', 'faktur-baru-en']]) {
+    await p.goto(base + '/bahasa/en');
+    await buka(p, app + u, 'd-' + n, false);
+}
+if (! (await p.locator('html').getAttribute('lang')).startsWith('en')) catatan.push('STATUS bahasa Inggris tidak aktif');
+await p.goto(base + '/bahasa/id');
 await browser.close();
 writeFileSync('foto/catatan.txt', catatan.join('\n') || 'bersih');
 console.log(catatan.join('\n') || 'bersih');
