@@ -33,6 +33,11 @@ Route::prefix('v1')->middleware(['throttle:120,1,api', ApiAuth::class])->control
     Route::get('dokumen/{type}', 'documents');
     Route::get('dokumen/{type}/{id}', 'document')->whereNumber('id');
     Route::post('dokumen/{type}', 'createDocument');
+    Route::get('aplikasi', 'studioList');
+    Route::get('aplikasi/{slug}', 'studioIndex');
+    Route::get('aplikasi/{slug}/{id}', 'studioShow')->whereNumber('id');
+    Route::post('aplikasi/{slug}', 'studioSave');
+    Route::put('aplikasi/{slug}/{id}', 'studioSave')->whereNumber('id');
     Route::get('{name}', 'index');
     Route::get('{name}/{id}', 'show')->whereNumber('id');
     Route::post('{name}', 'store');

@@ -14,10 +14,13 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\StockBalance;
+use App\Models\StudioModule;
+use App\Models\StudioRecord;
 use App\Models\Ticket;
 use App\Services\DocumentService;
 use App\Services\PaymentService;
 use App\Services\ProjectService;
+use App\Services\StudioService;
 use App\Support\Perm;
 use App\Support\Tenant;
 use Illuminate\Http\Request;
@@ -184,5 +187,50 @@ class ApiController extends Controller
         }
 
         return response()->json(['data' => $p->only(['id', 'number', 'amount', 'status']), 'sisa' => round($doc->refresh()->total - $doc->paid, 2)], 201);
+    }
+
+    protected function studio(string $slug, string $what = 'lihat'): StudioModule
+    {
+        $m = StudioModule::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        abort_unless(StudioService::can($m, $what), 403, 'Peran Anda tidak punya hak untuk ini.');
+
+        return $m;
+    }
+
+    public function studioList()
+    {
+        return response()->json(['data' => StudioService::mine()->map(fn ($m) => ['slug' => $m->slug, 'nama' => $m->name, 'kolom' => collect($m->fields)->map(fn ($f) => collect($f)->only(['key', 'label', 'jenis', 'wajib', 'pilihan', 'kolom'])->all())->all(), 'tahap' => array_column($m->statuses ?? [], 'nama')])]);
+    }
+
+    protected const STUDIO = ['id', 'number', 'title', 'status', 'data', 'created_at', 'updated_at'];
+
+    public function studioIndex(Request $request, string $slug)
+    {
+        return $this->page(StudioRecord::where('studio_module_id', $this->studio($slug)->id)->when($request->query('tahap'), fn ($q, $v) => $q->where('status', (string) $v)), $request, self::STUDIO, ['search']);
+    }
+
+    public function studioShow(string $slug, int $id)
+    {
+        return response()->json(['data' => StudioRecord::where('studio_module_id', $this->studio($slug)->id)->findOrFail($id)->only(self::STUDIO)]);
+    }
+
+    /** Isi permintaan: {"data": {kode_kolom: nilai}, "tahap": "..."} */
+    public function studioSave(Request $request, string $slug, ?int $id = null)
+    {
+        $m = $this->studio($slug, 'ubah');
+        $in = $request->validate(['data' => 'nullable|array', 'tahap' => 'nullable|string|max:40']);
+        $r = $id ? StudioRecord::where('studio_module_id', $m->id)->findOrFail($id) : null;
+        try {
+            $r = DB::transaction(function () use ($m, $in, $r) {
+                $r = $r && ! isset($in['data']) ? $r : StudioService::save($m, $in['data'] ?? [], $r, 'api');
+                isset($in['tahap']) && $in['tahap'] !== $r->status && StudioService::move($m, $r, $in['tahap']);
+
+                return $r;
+            });
+        } catch (BizException $e) {
+            return response()->json(['pesan' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['data' => $r->refresh()->only(self::STUDIO)], $id ? 200 : 201);
     }
 }

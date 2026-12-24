@@ -24,6 +24,7 @@ class Perm
         'dokumen' => 'Dokumen & Kolaborasi',
         'pabean' => 'Kawasan berikat',
         'lingkungan' => 'Emisi & K3',
+        'studio' => 'Studio (aplikasi sendiri)',
         'laporan' => 'Laporan & Analitik',
         'pengaturan' => 'Pengaturan',
     ];

@@ -23,7 +23,7 @@ $pasti = function (bool $ok, string $apa) {
         exit(1);
     }
 };
-$smtp = new Mailer(Transport::fromDsn('smtp://127.0.0.1:3025'));
+$smtp = new Mailer(Transport::fromDsn('smtp://127.0.0.1:3025?auto_tls=false'));
 $gambar = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 $smtp->send((new Email)->from(new Address('budi@contoh.test', 'Budi Santoso'))->to('cs@example.test')->subject('Tanya stok kopi')->text("Halo,\napakah kopi Gayo masih ada? Terima kasih.")->attach($gambar, 'foto.png', 'image/png')->attach('MZ', 'program.exe', 'application/octet-stream'));
 $smtp->send((new Email)->from('sari@contoh.test')->to('cs@example.test')->subject('=?UTF-8?Q?x?= Surat HTML')->html('<style>p{color:red}</style><p>Harga &amp; ongkir?</p><script>alert(1)</script>'));

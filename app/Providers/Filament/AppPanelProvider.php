@@ -5,10 +5,12 @@ namespace App\Providers\Filament;
 use App\Erp\Modules;
 use App\Filament\Pages\Beranda;
 use App\Filament\Pages\Obrolan;
+use App\Filament\Pages\Studio\Aplikasi;
 use App\Http\Middleware\Bahasa;
 use App\Http\Middleware\SetTenant;
 use App\Models\Company;
 use App\Services\ChatService;
+use App\Services\StudioService;
 use App\Support\Kamus;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -83,7 +85,13 @@ class AppPanelProvider extends PanelProvider
                 $route = is_subclass_of($class, \Filament\Resources\Resource::class) ? $class::getRouteBaseName().'.*' : $class::getRouteName();
                 $clusters[$class::$cluster_ ?? ''][] = NavigationItem::make($class::getNavigationLabel())->icon($class::getNavigationIcon())->url(fn () => $class::getUrl())->isActiveWhen(fn () => request()->routeIs($route));
             }
-            foreach ($clusters as $label => $items) {
+            if ($current === 'studio') {
+                $clusters['Aplikasi'] = [];
+                foreach (StudioService::mine() as $m) {
+                    $clusters['Aplikasi'][] = NavigationItem::make($m->name)->icon($m->icon)->url(fn () => Aplikasi::getUrl(['m' => $m->slug]))->isActiveWhen(fn () => request()->routeIs(Aplikasi::getRouteName()) && request()->query('m') === $m->slug);
+                }
+            }
+            foreach (array_filter($clusters) as $label => $items) {
                 $groups[] = NavigationGroup::make($label ?: null)->items($items);
             }
         } else {

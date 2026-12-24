@@ -3,6 +3,7 @@
 use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\CetakController;
+use App\Http\Controllers\FormulirController;
 use App\Http\Controllers\KotakMasukController;
 use App\Http\Controllers\LapanganController;
 use App\Http\Controllers\MarketplaceController;
@@ -27,6 +28,7 @@ Route::get('marketplace/{platform}/kembali', [MarketplaceController::class, 'kem
 Route::middleware('auth')->prefix('cetak')->controller(CetakController::class)->group(function () {
     Route::get('label', 'label')->name('cetak.label');
     Route::get('meja/{id?}', 'meja')->name('cetak.meja');
+    Route::get('studio/{id}', 'studio')->whereNumber('id')->name('cetak.studio');
     foreach (['dapur' => 'dapur', 'timbang' => 'timbang', 'kiriman' => 'kiriman', 'dokumen' => 'dokumen', 'struk' => 'struk', 'kuitansi' => 'kuitansi', 'tanda-terima' => 'tandaTerima', 'stok' => 'stok', 'gudang' => 'gudang', 'spk' => 'spk', 'slip' => 'slip', 'slip-semua' => 'slipSemua', 'kontrak' => 'kontrak'] as $path => $method) {
         Route::get($path.'/{id}', $method)->name('cetak.'.$path);
     }
@@ -40,6 +42,7 @@ Route::middleware('auth')->prefix('berkas')->controller(BerkasController::class)
     Route::get('faktur-pemasok/{id}', 'fakturPemasok')->name('berkas.faktur-pemasok');
     Route::get('antar/{id}', 'antar')->name('berkas.antar');
     Route::get('kotak-masuk/{id}', 'kotakMasuk')->name('berkas.kotak-masuk');
+    Route::get('studio/{id}/{kolom}', 'studio')->whereNumber('id')->name('berkas.studio');
     Route::get('agen/{id}/{ke}', 'agen')->whereNumber('ke')->name('berkas.agen');
 });
 
@@ -78,6 +81,10 @@ Route::controller(PublikController::class)->group(function () {
     Route::post('webhook/bayar/{slug}/{provider}', 'webhook')->middleware('throttle:300,1,webhook')->name('webhook.bayar');
 });
 
+Route::controller(FormulirController::class)->prefix('formulir/{token}')->middleware('throttle:20,1,formulir')->group(function () {
+    Route::get('/', 'buka')->name('studio.formulir');
+    Route::post('/', 'kirim');
+});
 Route::controller(KotakMasukController::class)->prefix('chat/{slug}')->group(function () {
     Route::get('/', 'situs')->middleware('throttle:60,1,lihat')->name('chat');
     Route::get('pesan', 'pesan')->middleware('throttle:120,1,chat-baca')->name('chat.pesan');

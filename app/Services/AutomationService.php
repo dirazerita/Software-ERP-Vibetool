@@ -24,7 +24,7 @@ class AutomationService
     public const ENTITIES = [
         'documents' => 'Dokumen jual/beli', 'payments' => 'Pembayaran', 'partners' => 'Pelanggan & pemasok', 'products' => 'Produk', 'leads' => 'Prospek (CRM)',
         'tickets' => 'Tiket', 'tasks' => 'Tugas proyek', 'service_orders' => 'Servis lapangan', 'production_orders' => 'Perintah produksi', 'quality_checks' => 'Pemeriksaan mutu',
-        'leave_requests' => 'Pengajuan cuti', 'expense_claims' => 'Klaim biaya', 'applicants' => 'Pelamar', 'contracts' => 'Kontrak', 'stock_entries' => 'Transaksi stok',
+        'leave_requests' => 'Pengajuan cuti', 'expense_claims' => 'Klaim biaya', 'applicants' => 'Pelamar', 'contracts' => 'Kontrak', 'stock_entries' => 'Transaksi stok', 'studio_records' => 'Aplikasi Studio',
     ];
 
     public const EVENTS = ['dibuat' => 'Dibuat', 'diubah' => 'Diubah', 'diposting' => 'Diposting', 'dibatalkan' => 'Dibatalkan'];

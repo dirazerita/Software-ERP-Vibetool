@@ -17,9 +17,11 @@ use App\Models\Product;
 use App\Models\ProductionOrder;
 use App\Models\Shipment;
 use App\Models\StockEntry;
+use App\Models\StudioRecord;
 use App\Models\Weighing;
 use App\Services\DocumentService;
 use App\Services\PosService;
+use App\Services\StudioService;
 use App\Support\Pdf;
 use App\Support\Perm;
 use App\Support\Tenant;
@@ -162,5 +164,15 @@ class CetakController extends Controller
         $this->open(Product::class, $ids[0], 'persediaan');
 
         return view('cetak.label', ['produk' => Product::whereIn('id', $ids)->get(), 'jumlah' => max(1, min(200, (int) $request->query('jumlah', 1)))]);
+    }
+
+    public function studio(int $id)
+    {
+        $r = StudioRecord::withoutGlobalScopes()->findOrFail($id);
+        abort_unless($r->company && auth()->user()->canAccessTenant($r->company), 404);
+        Tenant::set($r->company);
+        abort_unless(StudioService::can($r->studioModule), 403);
+
+        return $this->pdf('cetak.studio', ['m' => $r->studioModule, 'r' => $r], $r->number);
     }
 }

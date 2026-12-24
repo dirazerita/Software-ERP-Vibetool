@@ -2,6 +2,7 @@
 
 namespace App\Erp;
 
+use App\Services\StudioService;
 use App\Support\Perm;
 
 /** Daftar modul di layar utama dan menu samping. */
@@ -23,13 +24,14 @@ class Modules
         'dokumen' => ['Dokumen', 'heroicon-o-folder-open', '#65a30d', 'dokumen', 'Berkas, kontrak, tanda tangan'],
         'pabean' => ['Kawasan berikat', 'heroicon-o-globe-asia-australia', '#0369a1', 'pabean', 'Dokumen pabean dan laporan Bea Cukai'],
         'lingkungan' => ['Emisi & K3', 'heroicon-o-shield-check', '#15803d', 'lingkungan', 'Jejak karbon, insiden, izin kerja'],
+        'studio' => ['Studio', 'heroicon-o-puzzle-piece', '#be185d', 'studio', 'Aplikasi buatan sendiri tanpa kode'],
         'laporan' => ['Laporan', 'heroicon-o-chart-bar', '#4f46e5', 'laporan', 'Laporan kustom dan analitik'],
         'pengaturan' => ['Pengaturan', 'heroicon-o-adjustments-horizontal', '#57534e', 'pengaturan', 'Pengguna, peran, otomasi'],
     ];
 
     public static function visible(): array
     {
-        return array_filter(self::ALL, fn ($m) => Perm::can($m[3]));
+        return array_filter(self::ALL, fn ($m, $k) => Perm::can($m[3]) || ($k === 'studio' && StudioService::mine()->isNotEmpty()), ARRAY_FILTER_USE_BOTH);
     }
 
     /** Modul halaman yang sedang dibuka, dibaca dari nama rute. */

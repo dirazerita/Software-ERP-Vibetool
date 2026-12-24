@@ -13,8 +13,10 @@ use App\Models\CourseLesson;
 use App\Models\DeliveryStop;
 use App\Models\Employee;
 use App\Models\SignRequest;
+use App\Models\StudioRecord;
 use App\Models\VendorInvoice;
 use App\Services\AgentService;
+use App\Services\StudioService;
 use App\Support\Perm;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\Storage;
@@ -107,5 +109,15 @@ class BerkasController extends Controller
         abort_unless(AgentService::canSee($t), 403);
 
         return $this->send($t->files[$ke]['path'] ?? null, $t->files[$ke]['nama'] ?? null);
+    }
+
+    public function studio(int $id, string $kolom)
+    {
+        $r = StudioRecord::withoutGlobalScopes()->findOrFail($id);
+        $this->open($r);
+        $f = collect($r->studioModule->fields)->whereIn('jenis', ['foto', 'berkas'])->firstWhere('key', $kolom);
+        abort_unless($f && StudioService::can($r->studioModule), 403);
+
+        return $this->send($r->data[$kolom] ?? null, str_replace(['/', '\\'], '-', $f['label']).'.'.pathinfo((string) ($r->data[$kolom] ?? ''), PATHINFO_EXTENSION));
     }
 }

@@ -61,6 +61,7 @@ use App\Services\RevenueService;
 use App\Services\RouteService;
 use App\Services\SafetyService;
 use App\Services\StockService;
+use App\Services\StudioService;
 use App\Services\WeighService;
 use App\Support\Tenant;
 
@@ -75,6 +76,25 @@ trait DemoPerluasan
         $this->keuangan();
         $this->lingkungan();
         $this->kotakMasuk();
+        $this->studio();
+    }
+
+    protected function studio(): void
+    {
+        $contoh = StudioService::templates();
+        $dana = StudioService::saveModule($contoh['biaya']);
+        foreach ([['Perbaikan mesin roasting', 9, [['Bearing', 4, 185000], ['Jasa teknisi', 1, 750000]], 'Disetujui'], ['Pameran kopi Surabaya', 20, [['Sewa booth', 1, 4500000], ['Cetak spanduk', 3, 175000], ['Sampel kopi', 40, 12000]], 'Diajukan'], ['Seragam barista', 14, [['Celemek', 12, 95000]], null]] as [$t, $h, $rows, $tahap]) {
+            $r = StudioService::save($dana, ['keperluan' => $t, 'dibutuhkan_tanggal' => now()->addDays($h)->format('Y-m-d'), 'rincian' => array_map(fn ($x) => ['uraian' => $x[0], 'jumlah' => $x[1], 'harga' => $x[2]], $rows)]);
+            $tahap && StudioService::move($dana, $r, $tahap);
+        }
+        if ($v = Vehicle::first()) {
+            $ins = StudioService::saveModule($contoh['inspeksi']);
+            foreach ([['Baik', 'Baik', 'Layak jalan'], ['Baik', 'Kurang', 'Perlu perbaikan']] as $i => [$rem, $ban, $tahap]) {
+                StudioService::move($ins, StudioService::save($ins, ['kendaraan' => $v->id, 'tanggal' => now()->subDays($i)->format('Y-m-d'), 'kilometer' => 48210 - $i * 90, 'rem' => $rem, 'ban' => $ban, 'lampu_menyala' => true]), $tahap);
+            }
+        }
+        $keluhan = StudioService::saveModule($contoh['keluhan']);
+        StudioService::save($keluhan, ['nama' => 'Rendra', 'telepon' => '081200002222', 'jenis_keluhan' => 'Kiriman terlambat', 'ceritanya' => 'Pesanan dijanjikan Senin, baru sampai Rabu.'], null, 'formulir');
     }
 
     protected function kotakMasuk(): void

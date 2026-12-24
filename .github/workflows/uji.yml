@@ -74,7 +74,7 @@ jobs:
           touch database/database.sqlite
           php artisan migrate --seed --force
           php artisan tinker --execute 'App\Support\Tenant::run(App\Models\Company::where("slug", "kopi-nusantara-jaya")->first(), fn () => App\Services\AutomationService::queue("email", "pelanggan@contoh.test", "Uji kirim", "Faktur Anda sudah siap."));'
-          php tests/luar/surat.php
+          php tests/luar/surat.php | tee surat.log; grep -q 'Email masuk lolos' surat.log
           for i in $(seq 60); do curl -sf http://127.0.0.1:8080/realms/uji/.well-known/openid-configuration > /dev/null && break; sleep 2; done
           PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload > server.log 2>&1 &
           sleep 3
