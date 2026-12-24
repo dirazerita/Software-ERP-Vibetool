@@ -177,6 +177,13 @@ class KeuanganLanjutTest extends ErpTestCase
         PaymentService::settle($lunas, $c->account_id);
         $this->assertSame('1 berhasil, 1 gagal.', PaymentBatchService::markPaid($b->refresh(), now()));
         $this->assertCount(2, PaymentBatchService::rows($b));
+
+        // Salinan lama dari proses lain yang berjalan bersamaan tidak mencatat untuk kedua kalinya.
+        $i = $b->items()->where('status', 'berhasil')->first();
+        $n = Payment::count();
+        $i->is_posted = false;
+        PaymentBatchService::post($i);
+        $this->assertSame($n, Payment::count());
         $this->assertEquals(-300000, Ledger::balance($c->account_id));
         $this->assertBooksOk();
     }

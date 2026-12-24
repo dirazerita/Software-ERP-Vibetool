@@ -323,6 +323,10 @@ class PaymentBatchService
         $date = $b->bank_connection_id ? ($i->sent_at ?? now()) : $b->date;
         try {
             DB::transaction(function () use ($i, $b, $date) {
+                // Pengiriman dari layar dan pemeriksaan otomatis bisa berjalan bersamaan; hanya satu yang boleh mencatat.
+                if (! PaymentBatchItem::whereKey($i->id)->where('is_posted', false)->update(['is_posted' => true])) {
+                    return;
+                }
                 $text = $b->number.' '.$i->name;
                 match ($i->kind) {
                     'faktur' => $i->payment_id = PaymentService::post(PaymentService::create(['type' => 'bayar', 'partner_id' => $i->partner_id, 'account_id' => $b->account_id, 'method' => 'transfer', 'amount' => $i->amount, 'date' => $date, 'branch_id' => $i->document->branch_id, 'notes' => $text], [$i->document_id => $i->amount], false))->id,
