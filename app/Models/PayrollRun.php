@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class PayrollRun extends BaseModel
+{
+    protected $table = 'payroll_runs';
+
+    protected $casts = [
+        'date' => 'date',
+        'gross' => 'float',
+        'deductions' => 'float',
+        'employer_cost' => 'float',
+        'net' => 'float',
+        'employees_count' => 'integer',
+    ];
+
+    public function journal(): BelongsTo
+    {
+        return $this->belongsTo(Journal::class, 'journal_id');
+    }
+
+    public function paymentJournal(): BelongsTo
+    {
+        return $this->belongsTo(Journal::class, 'payment_journal_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function payslips(): HasMany
+    {
+        return $this->hasMany(Payslip::class, 'payroll_run_id');
+    }
+}
