@@ -10,6 +10,7 @@ use App\Models\PosRegister;
 use App\Models\PosSession;
 use App\Models\Product;
 use App\Models\ProductUnit;
+use App\Support\Once;
 use App\Support\Perm;
 use App\Support\Rp;
 use App\Support\Tenant;
@@ -53,21 +54,23 @@ class PosService
 
     public static function close(PosSession $s, float $counted): PosSession
     {
-        Perm::authorize('pos', 'buat');
-        if ($s->status !== 'buka' || ((int) $s->user_id !== (int) auth()->id() && ! Perm::can('pos', 'proses'))) {
-            throw new BizException('Shift ini tidak bisa ditutup.');
-        }
-
-        return DB::transaction(function () use ($s, $counted) {
-            $expected = static::summary($s)['laci'];
-            $gap = round($counted - $expected, 2);
-            if (abs($gap) >= 1) {
-                $cash = $s->posRegister->cash_account_id;
-                Ledger::post(['date' => now(), 'type' => 'umum', 'description' => 'Selisih kas shift '.$s->posRegister->name.' '.$s->opened_at->format('d/m/Y H:i')], [[$cash, max($gap, 0), max(-$gap, 0)], ['pembulatan', max(-$gap, 0), max($gap, 0)]], $s);
+        return Once::run($s, function () use ($s, $counted) {
+            Perm::authorize('pos', 'buat');
+            if ($s->status !== 'buka' || ((int) $s->user_id !== (int) auth()->id() && ! Perm::can('pos', 'proses'))) {
+                throw new BizException('Shift ini tidak bisa ditutup.');
             }
-            $s->update(['status' => 'tutup', 'closed_at' => now(), 'expected_cash' => $expected, 'closing_cash' => $counted]);
 
-            return $s;
+            return DB::transaction(function () use ($s, $counted) {
+                $expected = static::summary($s)['laci'];
+                $gap = round($counted - $expected, 2);
+                if (abs($gap) >= 1) {
+                    $cash = $s->posRegister->cash_account_id;
+                    Ledger::post(['date' => now(), 'type' => 'umum', 'description' => 'Selisih kas shift '.$s->posRegister->name.' '.$s->opened_at->format('d/m/Y H:i')], [[$cash, max($gap, 0), max(-$gap, 0)], ['pembulatan', max(-$gap, 0), max($gap, 0)]], $s);
+                }
+                $s->update(['status' => 'tutup', 'closed_at' => now(), 'expected_cash' => $expected, 'closing_cash' => $counted]);
+
+                return $s;
+            });
         });
     }
 
@@ -156,7 +159,10 @@ class PosService
             throw new BizException('Buka shift dulu sebelum berjualan.');
         }
 
-        return DB::transaction(function () use ($session, $cart, $payments, $partnerId, $code, $points, $note) {
+        return Once::run($session, function () use ($session, $cart, $payments, $partnerId, $code, $points, $note) {
+            if ($session->status !== 'buka') {
+                throw new BizException('Shift ini sudah ditutup.');
+            }
             $partner = $partnerId ? Partner::lockForUpdate()->findOrFail($partnerId) : Partner::where('code', 'UMUM')->firstOrFail();
             $lines = static::lines($cart, $partner);
             if (! $lines) {

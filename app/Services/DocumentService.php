@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Promotion;
 use App\Models\QualityCheck;
 use App\Models\QualityPlan;
+use App\Models\StockMove;
 use App\Models\Tax;
 use App\Support\Rp;
 use App\Support\Tenant;
@@ -112,17 +113,28 @@ class DocumentService
         $gross = array_map(fn ($l) => round((float) $l['qty'] * (float) $l['price'] * (1 - (float) ($l['discount'] ?? 0) / 100), 2), $lines);
         $subtotal = array_sum($gross);
         $cut = min((float) ($opt['discount_amount'] ?? 0), $subtotal);
-        $dp = min((float) ($opt['dp_applied'] ?? 0), $subtotal - $cut);
+        $rate = fn ($line) => ($line['tax'] ?? null) instanceof Tax ? $line['tax']->rate / 100 * $line['tax']->dpp_factor : 0.0;
+        // Uang muka selalu bernilai tanpa pajak, jadi harga yang sudah termasuk pajak dikeluarkan pajaknya dulu.
+        $bare = [];
+        foreach ($lines as $i => $line) {
+            $base = $gross[$i] - ($subtotal > 0 ? $cut * $gross[$i] / $subtotal : 0);
+            $bare[$i] = $inclusive ? $base / (1 + $rate($line)) : $base;
+        }
+        $bareTotal = array_sum($bare);
+        $dp = round(min((float) ($opt['dp_applied'] ?? 0), $bareTotal), 2);
         $out = [];
         $dppTotal = $taxTotal = 0.0;
         $net = 0.0;
         foreach ($lines as $i => $line) {
             $share = $subtotal > 0 ? $gross[$i] / $subtotal : 0;
             $base = $gross[$i] - $cut * $share;          // setelah diskon dokumen
-            $taxable = $base - $dp * $share;             // uang muka sudah dipajaki lebih dulu
-            $tax = $line['tax'] ?? null;
-            $effective = $tax instanceof Tax ? $tax->rate / 100 * $tax->dpp_factor : 0.0;
-            if ($inclusive && $effective > 0) {
+            $effective = $rate($line);
+            // Uang muka sudah dipajaki lebih dulu.
+            $taxable = $dp > 0 ? $bare[$i] - $dp * ($bareTotal > 0 ? $bare[$i] / $bareTotal : 0) : $base;
+            if ($inclusive && $effective > 0 && $dp > 0) {
+                $taxAmount = round($taxable * $effective, 2);
+                $lineNet = round($bare[$i], 2);
+            } elseif ($inclusive && $effective > 0) {
                 $taxAmount = round($taxable - $taxable / (1 + $effective), 2);
                 $lineNet = round($base - $taxAmount, 2);
                 $taxable -= $taxAmount;
@@ -247,10 +259,15 @@ class DocumentService
     public static function confirm(Document $doc): Document
     {
         return DB::transaction(function () use ($doc) {
+            // Dokumen asal ikut dikunci supaya dua dokumen lanjutan tidak memakai sisa yang sama.
+            $origins = DocumentLine::whereIn('id', DocumentLine::where('document_id', $doc->id)->whereNotNull('source_line_id')->pluck('source_line_id'))->pluck('document_id')->push($doc->source_id)->filter()->unique();
+            $origins = $origins->merge(Document::whereIn('id', $origins)->whereNotNull('source_id')->pluck('source_id'))->unique()->sort()->values();
+            $origins->isNotEmpty() && Document::whereIn('id', $origins)->orderBy('id')->lockForUpdate()->get(['id']);
             $doc = Document::lockForUpdate()->with(['lines.product.category', 'lines.tax', 'partner', 'source'])->findOrFail($doc->id);
             if (! in_array($doc->status, ['draft', 'menunggu', 'ditolak'], true)) {
                 throw new BizException('Dokumen ini sudah diproses.');
             }
+            in_array($doc->type, ['faktur_jual', 'faktur_beli'], true) && ! $doc->is_dp && static::assertBillable($doc);
             $status = 'terbuka';
             switch ($doc->type) {
                 case 'pengiriman':
@@ -285,6 +302,34 @@ class DocumentService
         });
     }
 
+    /** Faktur tidak boleh menagih lebih dari sisa dokumen asalnya, dan uang muka tidak boleh dipakai dua kali. */
+    protected static function assertBillable(Document $doc): void
+    {
+        foreach ($doc->lines->whereNotNull('source_line_id')->groupBy('source_line_id') as $lines) {
+            $src = $lines->first()->sourceLine;
+            if (! $src) {
+                continue;
+            }
+            $via = $src->document->type;
+            $left = $src->qty - $src->qty_billed;
+            if (in_array($via, ['pengiriman', 'penerimaan'], true) && $src->sourceLine) {
+                $left = min($left, static::unbilled($src->sourceLine, $via));
+            }
+            if ($lines->sum('qty') > $left + 0.0001) {
+                throw new BizException("{$src->description} sudah ditagih. Sisa yang bisa ditagih ".Rp::n(max(0, $left), 4).'.');
+            }
+        }
+        if ($doc->dp_applied > 0 && (! $doc->source || static::downPaymentBalance($doc->source) < -0.01)) {
+            throw new BizException('Uang muka yang dipakai melebihi uang muka pesanan ini.');
+        }
+    }
+
+    /** Baris ini sudah bergerak lewat surat jalan atau penerimaan, jadi faktur tidak memindahkan stoknya lagi. */
+    protected static function moved(DocumentLine $line): bool
+    {
+        return in_array($line->sourceLine?->document?->type, ['pengiriman', 'penerimaan'], true);
+    }
+
     protected static function journalAttrs(Document $doc, string $text): array
     {
         return [
@@ -314,7 +359,7 @@ class DocumentService
     {
         $lines = [];
         foreach ($doc->lines as $line) {
-            if (! $line->product || ! in_array($line->product->type, ['stok', 'paket'], true)) {
+            if (! $line->product || ! in_array($line->product->type, ['stok', 'paket'], true) || ($doc->type === 'faktur_jual' && static::moved($line))) {
                 continue;
             }
             $src = $line->sourceLine;
@@ -419,16 +464,35 @@ class DocumentService
             if ($line->tax_amount) {
                 $lines[] = [$line->tax->sales_account_id ?: 'ppn_keluaran', $line->tax_amount * $r, 0];
             }
-            if ($line->product?->type === 'stok' && ($doc->meta['restock'] ?? true)) {
+            if (in_array($line->product?->type, ['stok', 'paket'], true) && ($doc->meta['restock'] ?? true)) {
                 $qty = $line->qty * $line->factor;
-                $unit = static::originalCost($src) ?? $line->product->cost;
-                $value = StockService::in($line->product, static::warehouse($doc), $qty, $unit, static::stockOpt($doc, $line, 'retur_jual'));
-                $line->update(['cost' => $unit, 'cost_total' => $value]);
+                $value = 0.0;
+                $items = $line->product->type === 'stok' ? [[$line->product, $qty]] : $line->product->kits()->with('component')->get()->map(fn ($k) => [$k->component, $qty * $k->qty])->all();
+                foreach ($items as [$item, $count]) {
+                    $was = static::shippedMove($src, $item->id);
+                    $unit = ($line->product->type === 'stok' ? static::originalCost($src) : null) ?? ($was ? (float) $was->unit_cost : null) ?? $item->cost;
+                    $opt = static::stockOpt($doc, $line, 'retur_jual');
+                    $opt['lot_number'] = $opt['lot_number'] ?: $was?->lot?->number;
+                    $value += StockService::in($item, static::warehouse($doc), $count, $unit, $opt);
+                }
+                $line->update(['cost' => $qty ? $value / $qty : 0, 'cost_total' => $value]);
                 $lines[] = [StockService::inventoryAccount($line->product), $value, 0];
                 $lines[] = [$line->product->category?->cogs_account_id ?: 'hpp', 0, $value];
             }
         }
         $doc->journal_id = Ledger::post(static::journalAttrs($doc, 'Retur penjualan'), $lines, $doc)?->id;
+    }
+
+    /** Gerakan stok saat barang ini dulu dikirim. */
+    protected static function shippedMove(?DocumentLine $line, int $productId): ?StockMove
+    {
+        if (! $line) {
+            return null;
+        }
+        $docs = collect([$line->document_id, $line->sourceLine?->document_id]);
+        $line->source_line_id && $docs = $docs->merge(DocumentLine::where('source_line_id', $line->source_line_id)->whereHas('document', fn ($q) => $q->where('type', 'pengiriman'))->pluck('document_id'));
+
+        return StockMove::with('lot')->where('source_type', Document::class)->whereIn('source_id', $docs->filter()->unique())->where('product_id', $productId)->where('qty', '<', 0)->orderBy('id')->first();
     }
 
     /** HPP asli dari faktur atau surat jalan yang menjadi asal retur. */
@@ -459,7 +523,7 @@ class DocumentService
             $stock = $line->product?->type === 'stok';
             if ($doc->is_dp) {
                 $lines[] = ['uang_muka_pembelian', $value, 0];
-            } elseif ($stock && $doc->update_stock) {
+            } elseif ($stock && $doc->update_stock && ! static::moved($line)) {
                 $qty = $line->qty * $line->factor;
                 StockService::in($line->product, static::warehouse($doc), $qty, $qty ? $value / $qty : 0, static::stockOpt($doc, $line, 'terima'));
                 $line->update(['cost' => $qty ? $value / $qty : 0, 'cost_total' => $value]);
@@ -531,7 +595,7 @@ class DocumentService
                     $src->sourceLine->increment('qty_billed', $delta);
                     $touched[$src->sourceLine->document_id] = true;
                 }
-                if ($doc->update_stock) {
+                if ($doc->update_stock && ! static::moved($line)) {
                     $src->increment('qty_done', $delta);
                 }
             } elseif (! $doc->is_dp) {
@@ -678,13 +742,18 @@ class DocumentService
     /** Uang muka (tanpa pajak) yang sudah difakturkan untuk pesanan ini dan belum dipakai. */
     public static function openDownPayment(Document $order): float
     {
+        return max(0, static::downPaymentBalance($order));
+    }
+
+    protected static function downPaymentBalance(Document $order): float
+    {
         $order = $order->type === 'pengiriman' || $order->type === 'penerimaan' ? ($order->source ?? $order) : $order;
         $dp = Document::where('source_id', $order->id)->where('is_dp', true)->whereIn('status', ['terbuka', 'selesai'])->sum('dpp');
         $dp = $dp ?: Document::where('source_id', $order->id)->where('is_dp', true)->whereIn('status', ['terbuka', 'selesai'])->sum('subtotal');
         $ids = Document::where('source_id', $order->id)->pluck('id')->push($order->id);
         $used = Document::whereIn('source_id', $ids)->where('is_dp', false)->whereIn('type', ['faktur_jual', 'faktur_beli'])->where('status', '!=', 'batal')->sum('dp_applied');
 
-        return max(0, round($dp - $used, 2));
+        return round($dp - $used, 2);
     }
 
     /** Faktur uang muka dari pesanan. */
@@ -694,7 +763,7 @@ class DocumentService
         if (! in_array($order->type, ['pesanan_jual', 'pesanan_beli'], true) || $order->status !== 'terbuka') {
             throw new BizException('Uang muka hanya bisa dibuat dari pesanan yang berjalan.');
         }
-        if ($amount <= 0 || $amount > $order->subtotal - $order->discount_total) {
+        if ($amount <= 0 || $amount > round($order->total - $order->tax_total - $order->shipping, 2)) {
             throw new BizException('Nilai uang muka harus lebih dari nol dan tidak melebihi nilai pesanan.');
         }
         $tax = $order->lines()->whereNotNull('tax_id')->value('tax_id');
@@ -719,25 +788,12 @@ class DocumentService
             if (DB::table('payment_allocations as a')->join('payments as p', 'p.id', '=', 'a.payment_id')->where('a.document_id', $doc->id)->where('p.status', 'posted')->exists()) {
                 throw new BizException('Batalkan dulu pembayaran untuk dokumen ini.');
             }
+            if ($doc->is_dp && $doc->source && static::downPaymentBalance($doc->source) < ($doc->dpp ?: $doc->subtotal) - 0.01) {
+                throw new BizException('Uang muka ini sudah dipakai di faktur lain. Batalkan faktur itu dulu.');
+            }
             $posted = in_array($doc->status, ['terbuka', 'selesai'], true);
             if ($posted) {
-                foreach ($doc->lines as $line) {
-                    if (! $line->product || $line->cost_total == 0) {
-                        continue;
-                    }
-                    $qty = $line->qty * $line->factor;
-                    $opt = ['kind' => 'batal', 'description' => 'Batal '.$doc->number] + static::stockOpt($doc, $line, 'batal');
-                    $incoming = in_array($doc->type, ['penerimaan', 'retur_jual', 'faktur_beli'], true);
-                    if ($incoming) {
-                        StockService::out($line->product, $doc->warehouse_id, $qty, $opt + ['unit_cost' => $line->cost]);
-                    } elseif ($line->product->type === 'paket') {
-                        foreach ($line->product->kits()->with('component')->get() as $kit) {
-                            StockService::in($kit->component, $doc->warehouse_id, $qty * $kit->qty, $kit->component->cost, $opt);
-                        }
-                    } else {
-                        StockService::in($line->product, $doc->warehouse_id, $qty, $line->cost, $opt);
-                    }
-                }
+                static::undoStock($doc);
                 foreach (Journal::where('source_type', Document::class)->where('source_id', $doc->id)->where('type', '!=', 'balik')->where('status', 'posted')->with('lines')->get() as $journal) {
                     Ledger::reverse($journal, null, 'Pembatalan '.$doc->number);
                 }
@@ -754,6 +810,28 @@ class DocumentService
 
             return $doc;
         });
+    }
+
+    /** Kembalikan stok persis seperti geraknya dulu; bila nilainya sudah berubah, selisihnya dibukukan. */
+    protected static function undoStock(Document $doc): void
+    {
+        $gap = [];
+        $moves = StockMove::with('product.category', 'lot')->where('source_type', Document::class)->where('source_id', $doc->id)->where('kind', '!=', 'batal')->orderByDesc('id')->get();
+        foreach ($moves as $move) {
+            $opt = ['date' => now(), 'source' => $doc, 'kind' => 'batal', 'description' => 'Batal '.$doc->number, 'lot_number' => $move->lot?->number, 'expired_at' => $move->lot?->expired_at];
+            if ($move->qty < 0) {
+                StockService::in($move->product, $move->warehouse_id, -$move->qty, (float) $move->unit_cost, $opt + ['value' => -$move->value, 'location_id' => $move->location_id]);
+
+                continue;
+            }
+            $out = StockService::out($move->product, $move->warehouse_id, (float) $move->qty, $opt + ['unit_cost' => (float) $move->unit_cost, 'asal' => $doc]);
+            $account = StockService::inventoryAccount($move->product);
+            $gap[$account] = round(($gap[$account] ?? 0) + $move->value - $out, 2);
+        }
+        $lines = array_map(fn ($id, $v) => [$id, $v, 0], array_keys($gap), $gap);
+        $lines[] = ['selisih_stok', 0, array_sum($gap)];
+        // Tanpa sumber dokumen, supaya jurnal ini tidak ikut dibalik.
+        Ledger::post(['date' => now(), 'type' => 'stok', 'description' => 'Selisih nilai stok batal '.$doc->number], $lines);
     }
 
     /** Terapkan promo aktif ke dokumen draf. */

@@ -15,6 +15,7 @@ use App\Models\QualityCheck;
 use App\Models\QualityPlan;
 use App\Models\Warehouse;
 use App\Models\WorkCenter;
+use App\Support\Once;
 use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -112,10 +113,12 @@ class ProductionService
 
     public static function start(ProductionOrder $order): void
     {
-        if ($order->status !== 'direncanakan') {
-            throw new BizException('Rencanakan dulu perintah ini.');
-        }
-        $order->update(['status' => 'berjalan', 'started_at' => now()]);
+        Once::run($order, function () use ($order) {
+            if ($order->status !== 'direncanakan') {
+                throw new BizException('Rencanakan dulu perintah ini.');
+            }
+            $order->update(['status' => 'berjalan', 'started_at' => now()]);
+        });
     }
 
     /** Bahan yang kurang untuk menyelesaikan perintah ini. */
@@ -136,97 +139,101 @@ class ProductionService
     /** Catat hasil (boleh bertahap): bahan dipakai, biaya masuk ke barang jadi. */
     public static function finish(ProductionOrder $order, float $good, float $scrap = 0, ?string $lot = null, ?string $expired = null, mixed $date = null, bool $close = false): void
     {
-        if ($order->status !== 'berjalan') {
-            throw new BizException('Mulai dulu produksinya.');
-        }
-        if ($good < 0 || $scrap < 0 || $good + $scrap <= 0) {
-            throw new BizException('Isi jumlah hasil.');
-        }
-        $date ??= now();
-        DB::transaction(function () use ($order, $good, $scrap, $lot, $expired, $date, $close) {
-            $order = ProductionOrder::lockForUpdate()->with('product.category', 'bom')->findOrFail($order->id);
-            $portion = ($good + $scrap) / max($order->qty, 0.0001);
-            $journal = [];
-            $material = 0.0;
-            foreach ($order->productionMaterials()->with('product.category')->get() as $m) {
-                $qty = round($m->qty_required * $portion, 4);
-                if ($m->product?->type !== 'stok' || $qty <= 0) {
-                    continue;
+        Once::run($order, function () use ($order, $good, $scrap, $lot, $expired, $date, $close) {
+            if ($order->status !== 'berjalan') {
+                throw new BizException('Mulai dulu produksinya.');
+            }
+            if ($good < 0 || $scrap < 0 || $good + $scrap <= 0) {
+                throw new BizException('Isi jumlah hasil.');
+            }
+            $date ??= now();
+            DB::transaction(function () use ($order, $good, $scrap, $lot, $expired, $date, $close) {
+                $order = ProductionOrder::lockForUpdate()->with('product.category', 'bom')->findOrFail($order->id);
+                $portion = ($good + $scrap) / max($order->qty, 0.0001);
+                $journal = [];
+                $material = 0.0;
+                foreach ($order->productionMaterials()->with('product.category')->get() as $m) {
+                    $qty = round($m->qty_required * $portion, 4);
+                    if ($m->product?->type !== 'stok' || $qty <= 0) {
+                        continue;
+                    }
+                    $cost = StockService::out($m->product, $order->warehouse_id, $qty, ['date' => $date, 'source' => $order, 'kind' => 'produksi_pakai', 'description' => $order->number]);
+                    $m->update(['qty_consumed' => $m->qty_consumed + $qty, 'cost' => $m->cost + $cost]);
+                    $material += $cost;
+                    $journal[] = [StockService::inventoryAccount($m->product), 0, $cost];
                 }
-                $cost = StockService::out($m->product, $order->warehouse_id, $qty, ['date' => $date, 'source' => $order, 'kind' => 'produksi_pakai', 'description' => $order->number]);
-                $m->update(['qty_consumed' => $m->qty_consumed + $qty, 'cost' => $m->cost + $cost]);
-                $material += $cost;
-                $journal[] = [StockService::inventoryAccount($m->product), 0, $cost];
-            }
-            $labor = $overhead = 0.0;
-            foreach ($order->productionOperations()->with('workCenter')->get() as $op) {
-                // Pakai menit aktual bila operator mengisinya, selain itu menit rencana.
-                $minutes = $op->actual_minutes > 0 ? $op->actual_minutes * ($good + $scrap) / max(0.0001, $order->qty) : $op->planned_minutes * $portion;
-                $labor += $minutes / 60 * (float) $op->workCenter?->cost_per_hour;
-                $overhead += $minutes / 60 * (float) $op->workCenter?->overhead_per_hour;
-            }
-            $labor = round($labor, 2);
-            $overhead = round($overhead, 2);
-            $sub = round((float) ($order->bom->subcontract_cost ?? 0) / max($order->bom->qty ?? 1, 0.0001) * ($good + $scrap), 2);
-            $total = round($material + $labor + $overhead + $sub, 2);
-            $journal[] = ['tenaga_dibebankan', 0, $labor];
-            $journal[] = ['overhead_dibebankan', 0, $overhead];
-            $journal[] = ['barang_belum_ditagih', 0, $sub, ['partner_id' => $order->vendor_id]];
+                $labor = $overhead = 0.0;
+                foreach ($order->productionOperations()->with('workCenter')->get() as $op) {
+                    // Pakai menit aktual bila operator mengisinya, selain itu menit rencana.
+                    $minutes = $op->actual_minutes > 0 ? $op->actual_minutes * ($good + $scrap) / max(0.0001, $order->qty) : $op->planned_minutes * $portion;
+                    $labor += $minutes / 60 * (float) $op->workCenter?->cost_per_hour;
+                    $overhead += $minutes / 60 * (float) $op->workCenter?->overhead_per_hour;
+                }
+                $labor = round($labor, 2);
+                $overhead = round($overhead, 2);
+                $sub = round((float) ($order->bom->subcontract_cost ?? 0) / max($order->bom->qty ?? 1, 0.0001) * ($good + $scrap), 2);
+                $total = round($material + $labor + $overhead + $sub, 2);
+                $journal[] = ['tenaga_dibebankan', 0, $labor];
+                $journal[] = ['overhead_dibebankan', 0, $overhead];
+                $journal[] = ['barang_belum_ditagih', 0, $sub, ['partner_id' => $order->vendor_id]];
 
-            $left = $total;
-            foreach ($order->bom?->outputs()->with('product.category')->get() ?? [] as $by) {
-                $qty = round($by->qty / max($order->bom->qty, 0.0001) * $good, 4);
-                $value = round($total * $by->cost_share / 100, 2);
-                if ($by->product?->type === 'stok' && $qty > 0) {
-                    StockService::in($by->product, $order->output_warehouse_id, $qty, $value / $qty, ['date' => $date, 'source' => $order, 'kind' => 'produksi_hasil', 'description' => 'Produk samping '.$order->number, 'lot_number' => $order->number]);
-                    $journal[] = [StockService::inventoryAccount($by->product), $value, 0];
-                    $left -= $value;
+                $left = $total;
+                foreach ($order->bom?->outputs()->with('product.category')->get() ?? [] as $by) {
+                    $qty = round($by->qty / max($order->bom->qty, 0.0001) * $good, 4);
+                    $value = round($total * $by->cost_share / 100, 2);
+                    if ($by->product?->type === 'stok' && $qty > 0) {
+                        StockService::in($by->product, $order->output_warehouse_id, $qty, $value / $qty, ['date' => $date, 'source' => $order, 'kind' => 'produksi_hasil', 'description' => 'Produk samping '.$order->number, 'lot_number' => $order->number]);
+                        $journal[] = [StockService::inventoryAccount($by->product), $value, 0];
+                        $left -= $value;
+                    }
                 }
-            }
-            if ($good > 0) {
-                StockService::in($order->product, $order->output_warehouse_id, $good, $left / $good, ['date' => $date, 'source' => $order, 'kind' => 'produksi_hasil', 'description' => $order->number, 'lot_number' => $lot ?: $order->lot_number, 'expired_at' => $expired]);
-                $journal[] = [StockService::inventoryAccount($order->product), $left, 0];
-            } else {
-                $journal[] = ['hpp', $left, 0, ['description' => 'Produk gagal '.$order->number]];
-            }
-            $posted = Ledger::post(['date' => $date, 'type' => 'produksi', 'description' => 'Hasil produksi '.$order->number.' '.$order->product->name], $journal, $order);
-            $order->qty_produced += $good;
-            $order->qty_scrap += $scrap;
-            $order->material_cost += $material;
-            $order->labor_cost += $labor;
-            $order->overhead_cost += $overhead;
-            $order->subcontract_cost += $sub;
-            $order->journal_id = $posted?->id;
-            $cost = $order->material_cost + $order->labor_cost + $order->overhead_cost + $order->subcontract_cost;
-            $order->unit_cost = $order->qty_produced > 0 ? round($cost / $order->qty_produced, 6) : 0;
-            if ($close || $order->qty_produced + $order->qty_scrap >= $order->qty - 0.0001) {
-                $order->status = 'selesai';
-                $order->finished_at = now();
-                $order->productionOperations()->where('status', '!=', 'selesai')->update(['status' => 'selesai', 'finished_at' => now()]);
-            }
-            $order->save();
-            if ($good > 0 && $order->product->qc_required) {
-                $plan = QualityPlan::where('stage', 'akhir')->where('is_active', true)->where(fn ($q) => $q->where('product_id', $order->product_id)->orWhereNull('product_id'))->orderByDesc('product_id')->first();
-                QualityCheck::create(['stage' => 'akhir', 'product_id' => $order->product_id, 'quality_plan_id' => $plan?->id, 'qty' => $good, 'lot_number' => $lot,
-                    'source_type' => ProductionOrder::class, 'source_id' => $order->id, 'results' => collect($plan->parameters ?? [])->map(fn ($p) => $p + ['hasil' => null])->all()]);
-            }
+                if ($good > 0) {
+                    StockService::in($order->product, $order->output_warehouse_id, $good, $left / $good, ['date' => $date, 'source' => $order, 'kind' => 'produksi_hasil', 'description' => $order->number, 'lot_number' => $lot ?: $order->lot_number, 'expired_at' => $expired]);
+                    $journal[] = [StockService::inventoryAccount($order->product), $left, 0];
+                } else {
+                    $journal[] = ['hpp', $left, 0, ['description' => 'Produk gagal '.$order->number]];
+                }
+                $posted = Ledger::post(['date' => $date, 'type' => 'produksi', 'description' => 'Hasil produksi '.$order->number.' '.$order->product->name], $journal, $order);
+                $order->qty_produced += $good;
+                $order->qty_scrap += $scrap;
+                $order->material_cost += $material;
+                $order->labor_cost += $labor;
+                $order->overhead_cost += $overhead;
+                $order->subcontract_cost += $sub;
+                $order->journal_id = $posted?->id;
+                $cost = $order->material_cost + $order->labor_cost + $order->overhead_cost + $order->subcontract_cost;
+                $order->unit_cost = $order->qty_produced > 0 ? round($cost / $order->qty_produced, 6) : 0;
+                if ($close || $order->qty_produced + $order->qty_scrap >= $order->qty - 0.0001) {
+                    $order->status = 'selesai';
+                    $order->finished_at = now();
+                    $order->productionOperations()->where('status', '!=', 'selesai')->update(['status' => 'selesai', 'finished_at' => now()]);
+                }
+                $order->save();
+                if ($good > 0 && $order->product->qc_required) {
+                    $plan = QualityPlan::where('stage', 'akhir')->where('is_active', true)->where(fn ($q) => $q->where('product_id', $order->product_id)->orWhereNull('product_id'))->orderByDesc('product_id')->first();
+                    QualityCheck::create(['stage' => 'akhir', 'product_id' => $order->product_id, 'quality_plan_id' => $plan?->id, 'qty' => $good, 'lot_number' => $lot,
+                        'source_type' => ProductionOrder::class, 'source_id' => $order->id, 'results' => collect($plan->parameters ?? [])->map(fn ($p) => $p + ['hasil' => null])->all()]);
+                }
+            });
         });
     }
 
     /** Selesaikan pemeriksaan mutu; yang gagal bisa dipindah ke gudang reject. */
     public static function decideQuality(QualityCheck $check, float $fail, ?string $disposition): void
     {
-        if ($check->status !== 'menunggu') {
-            throw new BizException('Pemeriksaan ini sudah selesai.');
-        }
-        DB::transaction(function () use ($check, $fail, $disposition) {
-            $fail = min(max(0, $fail), $check->qty);
-            $check->update(['qty_fail' => $fail, 'qty_pass' => $check->qty - $fail, 'status' => $fail > 0 ? ($fail >= $check->qty ? 'gagal' : 'sebagian') : 'lulus', 'disposition' => $fail > 0 ? $disposition : null, 'checked_at' => now()]);
-            if ($fail > 0 && $disposition === 'reject') {
-                $reject = Warehouse::where('kind', 'reject')->value('id') ?? throw new BizException('Belum ada gudang jenis reject.');
-                $from = $check->source?->output_warehouse_id ?? $check->source?->warehouse_id;
-                StockService::transfer($check->product, $from, $reject, $fail, ['source' => $check, 'kind' => 'mutu', 'lot_number' => $check->lot_number, 'description' => 'Gagal mutu '.$check->number]);
+        Once::run($check, function () use ($check, $fail, $disposition) {
+            if ($check->status !== 'menunggu') {
+                throw new BizException('Pemeriksaan ini sudah selesai.');
             }
+            DB::transaction(function () use ($check, $fail, $disposition) {
+                $fail = min(max(0, $fail), $check->qty);
+                $check->update(['qty_fail' => $fail, 'qty_pass' => $check->qty - $fail, 'status' => $fail > 0 ? ($fail >= $check->qty ? 'gagal' : 'sebagian') : 'lulus', 'disposition' => $fail > 0 ? $disposition : null, 'checked_at' => now()]);
+                if ($fail > 0 && $disposition === 'reject') {
+                    $reject = Warehouse::where('kind', 'reject')->value('id') ?? throw new BizException('Belum ada gudang jenis reject.');
+                    $from = $check->source?->output_warehouse_id ?? $check->source?->warehouse_id;
+                    StockService::transfer($check->product, $from, $reject, $fail, ['source' => $check, 'kind' => 'mutu', 'lot_number' => $check->lot_number, 'description' => 'Gagal mutu '.$check->number]);
+                }
+            });
         });
     }
 

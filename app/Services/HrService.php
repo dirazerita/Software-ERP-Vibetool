@@ -10,6 +10,7 @@ use App\Models\ExpenseClaim;
 use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
+use App\Support\Once;
 use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -122,13 +123,18 @@ class HrService
 
     public static function approveLeave(LeaveRequest $leave): void
     {
-        DB::transaction(function () use ($leave) {
-            $leave->update(['status' => 'disetujui', 'approved_by' => auth()->id(), 'approved_at' => now()]);
-            for ($d = $leave->starts_at->copy(); $d <= $leave->ends_at; $d->addDay()) {
-                if (static::workingDays($d, $d)) {
-                    Attendance::firstOrCreate(['employee_id' => $leave->employee_id, 'date' => $d->format('Y-m-d')], ['status' => 'cuti', 'source' => 'cuti', 'notes' => $leave->leaveType?->name]);
+        Once::run($leave, function () use ($leave) {
+            DB::transaction(function () use ($leave) {
+                if ($leave->status !== 'menunggu') {
+                    throw new BizException('Pengajuan cuti ini sudah diproses.');
                 }
-            }
+                $leave->update(['status' => 'disetujui', 'approved_by' => auth()->id(), 'approved_at' => now()]);
+                for ($d = $leave->starts_at->copy(); $d <= $leave->ends_at; $d->addDay()) {
+                    if (static::workingDays($d, $d)) {
+                        Attendance::firstOrCreate(['employee_id' => $leave->employee_id, 'date' => $d->format('Y-m-d')], ['status' => 'cuti', 'source' => 'cuti', 'notes' => $leave->leaveType?->name]);
+                    }
+                }
+            });
         });
     }
 
@@ -154,37 +160,46 @@ class HrService
     /** Klaim disetujui: beban diakui, perusahaan berhutang ke karyawan. */
     public static function approveClaim(ExpenseClaim $claim): void
     {
-        DB::transaction(function () use ($claim) {
-            $rows = $claim->lines()->get();
-            if ($rows->isEmpty()) {
-                throw new BizException('Klaim belum punya rincian.');
-            }
-            $lines = $rows->map(fn ($l) => [$l->account_id ?: 'beban_umum', $l->amount, 0, ['description' => $l->description, 'project_id' => $claim->project_id]])->all();
-            $lines[] = ['hutang_reimburse', 0, $rows->sum('amount')];
-            $journal = Ledger::post(['date' => $claim->date, 'type' => 'klaim', 'description' => 'Klaim '.$claim->number.' - '.$claim->employee?->name], $lines, $claim);
-            $claim->update(['status' => 'disetujui', 'total' => $rows->sum('amount'), 'approved_by' => auth()->id(), 'journal_id' => $journal?->id]);
+        Once::run($claim, function () use ($claim) {
+            DB::transaction(function () use ($claim) {
+                if ($claim->status !== 'menunggu') {
+                    throw new BizException('Klaim ini sudah diproses.');
+                }
+                $rows = $claim->lines()->get();
+                if ($rows->isEmpty()) {
+                    throw new BizException('Klaim belum punya rincian.');
+                }
+                $lines = $rows->map(fn ($l) => [$l->account_id ?: 'beban_umum', $l->amount, 0, ['description' => $l->description, 'project_id' => $claim->project_id]])->all();
+                $lines[] = ['hutang_reimburse', 0, $rows->sum('amount')];
+                $journal = Ledger::post(['date' => $claim->date, 'type' => 'klaim', 'description' => 'Klaim '.$claim->number.' - '.$claim->employee?->name], $lines, $claim);
+                $claim->update(['status' => 'disetujui', 'total' => $rows->sum('amount'), 'approved_by' => auth()->id(), 'journal_id' => $journal?->id]);
+            });
         });
     }
 
     public static function payClaim(ExpenseClaim $claim, int $accountId, mixed $date): void
     {
-        if ($claim->status !== 'disetujui') {
-            throw new BizException('Klaim ini belum disetujui atau sudah dibayar.');
-        }
-        DB::transaction(function () use ($claim, $accountId, $date) {
-            Ledger::post(['date' => $date, 'type' => 'klaim', 'description' => 'Bayar klaim '.$claim->number], [['hutang_reimburse', $claim->total, 0], [$accountId, 0, $claim->total]], $claim);
-            $claim->update(['status' => 'dibayar', 'account_id' => $accountId]);
+        Once::run($claim, function () use ($claim, $accountId, $date) {
+            if ($claim->status !== 'disetujui') {
+                throw new BizException('Klaim ini belum disetujui atau sudah dibayar.');
+            }
+            DB::transaction(function () use ($claim, $accountId, $date) {
+                Ledger::post(['date' => $date, 'type' => 'klaim', 'description' => 'Bayar klaim '.$claim->number], [['hutang_reimburse', $claim->total, 0], [$accountId, 0, $claim->total]], $claim);
+                $claim->update(['status' => 'dibayar', 'account_id' => $accountId]);
+            });
         });
     }
 
     public static function disburseLoan(EmployeeLoan $loan, int $accountId): void
     {
-        if ($loan->status !== 'draft') {
-            throw new BizException('Kasbon ini sudah dicairkan.');
-        }
-        DB::transaction(function () use ($loan, $accountId) {
-            $journal = Ledger::post(['date' => $loan->date, 'type' => 'kasbon', 'description' => 'Kasbon '.$loan->number.' - '.$loan->employee?->name], [['piutang_karyawan', $loan->amount, 0], [$accountId, 0, $loan->amount]], $loan);
-            $loan->update(['status' => 'berjalan', 'account_id' => $accountId, 'journal_id' => $journal?->id]);
+        Once::run($loan, function () use ($loan, $accountId) {
+            if ($loan->status !== 'draft') {
+                throw new BizException('Kasbon ini sudah dicairkan.');
+            }
+            DB::transaction(function () use ($loan, $accountId) {
+                $journal = Ledger::post(['date' => $loan->date, 'type' => 'kasbon', 'description' => 'Kasbon '.$loan->number.' - '.$loan->employee?->name], [['piutang_karyawan', $loan->amount, 0], [$accountId, 0, $loan->amount]], $loan);
+                $loan->update(['status' => 'berjalan', 'account_id' => $accountId, 'journal_id' => $journal?->id]);
+            });
         });
     }
 }

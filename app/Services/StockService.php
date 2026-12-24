@@ -10,6 +10,7 @@ use App\Models\StockBalance;
 use App\Models\StockEntry;
 use App\Models\StockMove;
 use App\Models\Warehouse;
+use App\Support\Once;
 use App\Support\Rp;
 use App\Support\Tenant;
 use Illuminate\Database\Eloquent\Model;
@@ -31,11 +32,21 @@ class StockService
         return DB::transaction(function () use ($product, $warehouseId, $qty, $unitCost, $opt) {
             $p = static::lock($product);
             $lot = static::lotFor($p, $opt, true, $qty);
-            $value = round($qty * $unitCost, 2);
-            static::move($p, $warehouseId, $qty, $unitCost, $value, $lot, $opt, true);
+            $value = isset($opt['value']) ? round($opt['value'], 2) : round($qty * $unitCost, 2);
+            $short = max(0, -$p->qty_on_hand);
+            static::move($p, $warehouseId, $qty, $unitCost, $value, $lot, $opt, true, max(0, $qty - $short));
 
+            $before = $p->stock_value;
+            $old = $p->qty_on_hand;
             $p->qty_on_hand = round($p->qty_on_hand + $qty, 4);
             $p->stock_value = round($p->stock_value + $value, 2);
+            if ($short > 0.0001) {
+                // Barang yang sempat keluar minus tadinya dinilai dengan perkiraan; sekarang modal aslinya diketahui.
+                $right = $p->qty_on_hand >= 0 ? round($value * $p->qty_on_hand / $qty, 2) : round($before / $old * $p->qty_on_hand, 2);
+                $gap = round($p->stock_value - $right, 2);
+                Ledger::post(['date' => $opt['date'] ?? now(), 'type' => 'stok', 'description' => 'Penyesuaian modal '.$p->name], [[$p->category?->cogs_account_id ?: 'hpp', $gap, 0], [static::inventoryAccount($p), 0, $gap]]);
+                $p->stock_value = $right;
+            }
             $p->cost = $p->qty_on_hand > 0 ? round($p->stock_value / $p->qty_on_hand, 6) : $unitCost;
             $p->saveQuietly();
             $product->setRawAttributes($p->getAttributes(), true);
@@ -68,9 +79,7 @@ class StockService
             $picks = static::pick($p, $warehouseId, $qty, $opt, $negative);
             $total = 0.0;
             foreach ($picks as [$locationId, $lotId, $take]) {
-                $value = isset($opt['unit_cost'])
-                    ? static::consume($p, $take, $lotId, round($take * $opt['unit_cost'], 2))
-                    : static::consume($p, $take, $lotId);
+                $value = static::consume($p, $take, $lotId, $opt['asal'] ?? null, isset($opt['unit_cost']) ? round($take * $opt['unit_cost'], 2) : null);
                 static::move($p, $warehouseId, -$take, $take ? $value / $take : 0, -$value, $lotId ?: null, ['location_id' => $locationId ?: null] + $opt, false);
                 $p->qty_on_hand = round($p->qty_on_hand - $take, 4);
                 $p->stock_value = abs($p->qty_on_hand) < 0.0001 ? 0 : round($p->stock_value - $value, 2);
@@ -136,49 +145,51 @@ class StockService
     /** Proses mutasi, penyesuaian, atau opname. */
     public static function postEntry(StockEntry $entry): void
     {
-        if ($entry->status !== 'draft') {
-            throw new BizException('Transaksi stok ini sudah diproses.');
-        }
-        if ($entry->lines()->count() === 0) {
-            throw new BizException('Isi dulu barangnya.');
-        }
-        Ledger::assertOpen($entry->date);
-        DB::transaction(function () use ($entry) {
-            $journal = [];
-            foreach ($entry->lines()->with('product')->get() as $line) {
-                $product = $line->product ?? throw new BizException('Ada baris tanpa produk.');
-                $opt = [
-                    'date' => $entry->date, 'source' => $entry, 'kind' => $entry->type, 'location_id' => $line->location_id,
-                    'lot_number' => $line->lot_number, 'expired_at' => $line->expired_at, 'description' => $entry->reason ?: $entry->number,
-                ];
-                if ($entry->type === 'transfer') {
-                    if (! $entry->to_warehouse_id) {
-                        throw new BizException('Pilih gudang tujuan.');
-                    }
-                    static::transfer($product, $entry->warehouse_id, $entry->to_warehouse_id, $line->qty, ['to_location_id' => $line->to_location_id] + $opt);
-
-                    continue;
-                }
-                $delta = match ($entry->type) {
-                    'masuk' => (float) $line->qty,
-                    'keluar' => -(float) $line->qty,
-                    'opname' => round($line->qty - static::countBase($entry, $line), 4),
-                };
-                if ($entry->type === 'opname') {
-                    $line->update(['system_qty' => round($line->qty - $delta, 4)]);
-                }
-                $value = $delta > 0
-                    ? static::in($product, $entry->warehouse_id, $delta, $line->unit_cost ?? $product->cost, $opt)
-                    : -static::out($product, $entry->warehouse_id, -$delta, $opt);
-                $line->update(['unit_cost' => $delta ? abs($value / $delta) : $product->cost]);
-                $inventory = static::inventoryAccount($product);
-                $journal[$inventory] = ($journal[$inventory] ?? 0) + $value;
+        Once::run($entry, function () use ($entry) {
+            if ($entry->status !== 'draft') {
+                throw new BizException('Transaksi stok ini sudah diproses.');
             }
-            $net = array_sum($journal);
-            $lines = array_map(fn ($id, $v) => [$id, $v, 0], array_keys($journal), $journal);
-            $lines[] = [$entry->account_id ?: 'selisih_stok', 0, $net];
-            $posted = Ledger::post(['date' => $entry->date, 'type' => 'stok', 'description' => 'Penyesuaian stok '.$entry->number], $lines, $entry);
-            $entry->update(['status' => 'selesai', 'journal_id' => $posted?->id]);
+            if ($entry->lines()->count() === 0) {
+                throw new BizException('Isi dulu barangnya.');
+            }
+            Ledger::assertOpen($entry->date);
+            DB::transaction(function () use ($entry) {
+                $journal = [];
+                foreach ($entry->lines()->with('product')->get() as $line) {
+                    $product = $line->product ?? throw new BizException('Ada baris tanpa produk.');
+                    $opt = [
+                        'date' => $entry->date, 'source' => $entry, 'kind' => $entry->type, 'location_id' => $line->location_id,
+                        'lot_number' => $line->lot_number, 'expired_at' => $line->expired_at, 'description' => $entry->reason ?: $entry->number,
+                    ];
+                    if ($entry->type === 'transfer') {
+                        if (! $entry->to_warehouse_id) {
+                            throw new BizException('Pilih gudang tujuan.');
+                        }
+                        static::transfer($product, $entry->warehouse_id, $entry->to_warehouse_id, $line->qty, ['to_location_id' => $line->to_location_id] + $opt);
+
+                        continue;
+                    }
+                    $delta = match ($entry->type) {
+                        'masuk' => (float) $line->qty,
+                        'keluar' => -(float) $line->qty,
+                        'opname' => round($line->qty - static::countBase($entry, $line), 4),
+                    };
+                    if ($entry->type === 'opname') {
+                        $line->update(['system_qty' => round($line->qty - $delta, 4)]);
+                    }
+                    $value = $delta > 0
+                        ? static::in($product, $entry->warehouse_id, $delta, $line->unit_cost ?? $product->cost, $opt)
+                        : -static::out($product, $entry->warehouse_id, -$delta, $opt);
+                    $line->update(['unit_cost' => $delta ? abs($value / $delta) : $product->cost]);
+                    $inventory = static::inventoryAccount($product);
+                    $journal[$inventory] = ($journal[$inventory] ?? 0) + $value;
+                }
+                $net = array_sum($journal);
+                $lines = array_map(fn ($id, $v) => [$id, $v, 0], array_keys($journal), $journal);
+                $lines[] = [$entry->account_id ?: 'selisih_stok', 0, $net];
+                $posted = Ledger::post(['date' => $entry->date, 'type' => 'stok', 'description' => 'Penyesuaian stok '.$entry->number], $lines, $entry);
+                $entry->update(['status' => 'selesai', 'journal_id' => $posted?->id]);
+            });
         });
     }
 
@@ -258,9 +269,10 @@ class StockService
     }
 
     /** Nilai pokok yang keluar; FIFO menghabiskan lapisan masuk paling lama. */
-    protected static function consume(Product $p, float $qty, int $lotId, ?float $forced = null): float
+    protected static function consume(Product $p, float $qty, int $lotId, ?Model $from = null, ?float $forced = null): float
     {
         $layers = StockMove::where('product_id', $p->id)->where('remaining_qty', '>', 0)
+            ->when($from, fn ($q) => $q->orderByRaw('CASE WHEN source_type = ? AND source_id = ? THEN 0 ELSE 1 END', [$from::class, $from->getKey()]))
             ->when($lotId, fn ($q) => $q->orderByRaw('CASE WHEN lot_id = ? THEN 0 ELSE 1 END', [$lotId]))
             ->orderBy('date')->orderBy('id')->get();
         $need = $qty;
@@ -277,27 +289,30 @@ class StockService
             $fifo += $value;
             $need = round($need - $take, 4);
         }
-        if ($forced !== null) {
-            return $forced;
+        // Stok habis: seluruh nilai tersisa ikut keluar, supaya tidak ada sisa sen.
+        if ($p->qty_on_hand > 0 && abs($p->qty_on_hand - $qty) < 0.0001) {
+            return (float) $p->stock_value;
         }
         if ($p->valuation === 'fifo') {
             return round($fifo + max(0, $need) * $p->cost, 2);
         }
-        if ($p->qty_on_hand > 0 && abs($p->qty_on_hand - $qty) < 0.0001) {
-            return (float) $p->stock_value;
+        if ($forced !== null) {
+            return min($forced, max(0, (float) $p->stock_value));
         }
 
         return round($qty * $p->cost, 2);
     }
 
-    protected static function move(Product $p, int $warehouseId, float $qty, float $cost, float $value, Lot|int|null $lot, array $opt, bool $layer): void
+    protected static function move(Product $p, int $warehouseId, float $qty, float $cost, float $value, Lot|int|null $lot, array $opt, bool $layer, ?float $keep = null): void
     {
+        // Sebagian barang masuk bisa langsung menutup stok minus, jadi tidak ikut menjadi lapisan.
+        $keep ??= $qty;
         $lotId = $lot instanceof Lot ? $lot->id : $lot;
         $source = $opt['source'] ?? null;
         StockMove::create([
             'company_id' => $p->company_id, 'date' => $opt['date'] ?? now(), 'product_id' => $p->id, 'warehouse_id' => $warehouseId,
             'location_id' => $opt['location_id'] ?? null, 'lot_id' => $lotId, 'qty' => $qty, 'unit_cost' => round($cost, 6), 'value' => $value,
-            'remaining_qty' => $layer ? $qty : 0, 'remaining_value' => $layer ? $value : 0,
+            'remaining_qty' => $layer ? $keep : 0, 'remaining_value' => $layer && $qty > 0 ? round($value * $keep / $qty, 2) : 0,
             'source_type' => $source instanceof Model ? $source::class : null, 'source_id' => $source instanceof Model ? $source->getKey() : null,
             'kind' => $opt['kind'] ?? null, 'description' => mb_substr((string) ($opt['description'] ?? ''), 0, 250) ?: null,
         ]);

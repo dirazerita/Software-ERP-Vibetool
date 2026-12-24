@@ -15,6 +15,7 @@ use App\Models\LandedCost;
 use App\Models\PeriodClosing;
 use App\Models\Recurring;
 use App\Models\Subscription;
+use App\Support\Once;
 use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -66,21 +67,23 @@ class AccountingService
     /** Jual atau hapus aset; selisihnya diakui sebagai laba atau rugi. */
     public static function dispose(Asset $asset, mixed $date, float $value, ?int $cashAccountId): void
     {
-        if (! in_array($asset->status, ['aktif', 'habis'], true)) {
-            throw new BizException('Aset ini sudah dilepas.');
-        }
-        DB::transaction(function () use ($asset, $date, $value, $cashAccountId) {
-            $book = round($asset->cost - $asset->accumulated, 2);
-            $lines = [
-                [$asset->accum_account_id ?: 'akum_susut', $asset->accumulated, 0],
-                [$asset->account_id ?: 'aset_tetap', 0, $asset->cost],
-                ['laba_aset', 0, round($value - $book, 2)],
-            ];
-            if ($value > 0) {
-                $lines[] = [$cashAccountId ?: throw new BizException('Pilih akun penerima hasil penjualan.'), $value, 0];
+        Once::run($asset, function () use ($asset, $date, $value, $cashAccountId) {
+            if (! in_array($asset->status, ['aktif', 'habis'], true)) {
+                throw new BizException('Aset ini sudah dilepas.');
             }
-            Ledger::post(['date' => $date, 'type' => 'aset', 'description' => 'Pelepasan aset '.$asset->name], $lines, $asset);
-            $asset->update(['status' => $value > 0 ? 'dijual' : 'dihapus', 'disposed_at' => $date, 'disposal_value' => $value]);
+            DB::transaction(function () use ($asset, $date, $value, $cashAccountId) {
+                $book = round($asset->cost - $asset->accumulated, 2);
+                $lines = [
+                    [$asset->accum_account_id ?: 'akum_susut', $asset->accumulated, 0],
+                    [$asset->account_id ?: 'aset_tetap', 0, $asset->cost],
+                    ['laba_aset', 0, round($value - $book, 2)],
+                ];
+                if ($value > 0) {
+                    $lines[] = [$cashAccountId ?: throw new BizException('Pilih akun penerima hasil penjualan.'), $value, 0];
+                }
+                Ledger::post(['date' => $date, 'type' => 'aset', 'description' => 'Pelepasan aset '.$asset->name], $lines, $asset);
+                $asset->update(['status' => $value > 0 ? 'dijual' : 'dihapus', 'disposed_at' => $date, 'disposal_value' => $value]);
+            });
         });
     }
 
@@ -96,7 +99,10 @@ class AccountingService
                 }
                 $each = round($row->total / $row->months, 2);
                 $amount = $row->posted_months === $row->months - 1 ? round($row->total - $each * ($row->months - 1), 2) : $each;
-                DB::transaction(function () use ($row, $date, $amount) {
+                Once::run($row, function () use ($row, $date, $amount) {
+                    if ($date->ne($row->start_date->copy()->startOfMonth()->addMonths($row->posted_months)->endOfMonth())) {
+                        return;
+                    }
                     Ledger::post(['date' => $date, 'type' => 'amortisasi', 'description' => 'Amortisasi '.$row->name.' '.$date->format('m/Y')],
                         [[$row->expense_account_id, $amount, 0], [$row->balance_account_id, 0, $amount]], $row);
                     $row->update(['posted_months' => $row->posted_months + 1, 'status' => $row->posted_months + 1 >= $row->months ? 'selesai' : 'aktif']);
@@ -115,7 +121,10 @@ class AccountingService
         $count = 0;
         foreach (Recurring::where('is_active', true)->where('next_date', '<=', $today->format('Y-m-d'))->get() as $row) {
             while ($row->is_active && $row->next_date <= $today) {
-                DB::transaction(function () use ($row) {
+                Once::run($row, function () use ($row, $today) {
+                    if (! $row->is_active || $row->next_date > $today) {
+                        return;
+                    }
                     $date = $row->next_date->copy();
                     if ($row->kind === 'jurnal') {
                         $source = Journal::with('lines')->find($row->source_id) ?? throw new BizException("Jurnal contoh untuk \"{$row->name}\" tidak ada.");
@@ -134,7 +143,10 @@ class AccountingService
         }
         foreach (Subscription::with('lines')->where('status', 'aktif')->where('next_date', '<=', $today->format('Y-m-d'))->get() as $sub) {
             while ($sub->status === 'aktif' && $sub->next_date <= $today) {
-                DB::transaction(function () use ($sub) {
+                Once::run($sub, function () use ($sub, $today) {
+                    if ($sub->status !== 'aktif' || $sub->next_date > $today) {
+                        return;
+                    }
                     $date = $sub->next_date->copy();
                     $next = $date->copy()->addMonthsNoOverflow($sub->interval_months);
                     $doc = DocumentService::create('faktur_jual', [
@@ -161,32 +173,34 @@ class AccountingService
     /** Biaya masuk (ongkir impor, bea) dibagi ke barang di penerimaan. */
     public static function postLandedCost(LandedCost $cost): void
     {
-        if ($cost->status !== 'draft') {
-            throw new BizException('Biaya masuk ini sudah diproses.');
-        }
-        DB::transaction(function () use ($cost) {
-            $lines = $cost->receipt->lines()->with('product.category')->get()->filter(fn ($l) => $l->product?->type === 'stok' && $l->cost_total > 0);
-            $basis = fn ($l) => match ($cost->method) {
-                'jumlah' => $l->qty * $l->factor,
-                'berat' => $l->qty * $l->factor * (float) $l->product->weight,
-                default => (float) $l->cost_total,
-            };
-            $total = $lines->sum($basis);
-            if ($total <= 0) {
-                throw new BizException('Tidak ada dasar pembagian biaya di penerimaan ini.');
+        Once::run($cost, function () use ($cost) {
+            if ($cost->status !== 'draft') {
+                throw new BizException('Biaya masuk ini sudah diproses.');
             }
-            $journal = [];
-            $left = $cost->amount;
-            foreach ($lines->values() as $i => $line) {
-                $share = $i === $lines->count() - 1 ? round($left, 2) : round($cost->amount * $basis($line) / $total, 2);
-                $left -= $share;
-                $absorbed = StockService::revalue($line->product, $share, $line->qty * $line->factor, $cost, $cost->date);
-                $journal[] = [StockService::inventoryAccount($line->product), $absorbed, 0];
-                $journal[] = [$line->product->category?->cogs_account_id ?: 'hpp', round($share - $absorbed, 2), 0];
-            }
-            $journal[] = [$cost->account_id ?: 'hutang', 0, $cost->amount];
-            $posted = Ledger::post(['date' => $cost->date, 'type' => 'stok', 'partner_id' => $cost->partner_id, 'description' => 'Biaya masuk '.$cost->number.' '.$cost->description], $journal, $cost);
-            $cost->update(['status' => 'selesai', 'journal_id' => $posted?->id]);
+            DB::transaction(function () use ($cost) {
+                $lines = $cost->receipt->lines()->with('product.category')->get()->filter(fn ($l) => $l->product?->type === 'stok' && $l->cost_total > 0);
+                $basis = fn ($l) => match ($cost->method) {
+                    'jumlah' => $l->qty * $l->factor,
+                    'berat' => $l->qty * $l->factor * (float) $l->product->weight,
+                    default => (float) $l->cost_total,
+                };
+                $total = $lines->sum($basis);
+                if ($total <= 0) {
+                    throw new BizException('Tidak ada dasar pembagian biaya di penerimaan ini.');
+                }
+                $journal = [];
+                $left = $cost->amount;
+                foreach ($lines->values() as $i => $line) {
+                    $share = $i === $lines->count() - 1 ? round($left, 2) : round($cost->amount * $basis($line) / $total, 2);
+                    $left -= $share;
+                    $absorbed = StockService::revalue($line->product, $share, $line->qty * $line->factor, $cost, $cost->date);
+                    $journal[] = [StockService::inventoryAccount($line->product), $absorbed, 0];
+                    $journal[] = [$line->product->category?->cogs_account_id ?: 'hpp', round($share - $absorbed, 2), 0];
+                }
+                $journal[] = [$cost->account_id ?: 'hutang', 0, $cost->amount];
+                $posted = Ledger::post(['date' => $cost->date, 'type' => 'stok', 'partner_id' => $cost->partner_id, 'description' => 'Biaya masuk '.$cost->number.' '.$cost->description], $journal, $cost);
+                $cost->update(['status' => 'selesai', 'journal_id' => $posted?->id]);
+            });
         });
     }
 

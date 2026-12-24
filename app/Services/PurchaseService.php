@@ -8,6 +8,7 @@ use App\Models\DocumentLine;
 use App\Models\Partner;
 use App\Models\RfqBid;
 use App\Models\VendorRating;
+use App\Support\Once;
 use Illuminate\Support\Facades\DB;
 
 class PurchaseService
@@ -54,22 +55,24 @@ class PurchaseService
     /** Buat pesanan ke pemasok terpilih dengan harga penawarannya. */
     public static function award(RfqBid $bid): Document
     {
-        if ($bid->status !== 'masuk') {
-            throw new BizException('Pemasok ini belum mengirim penawaran.');
-        }
-
-        return DB::transaction(function () use ($bid) {
-            $rfq = $bid->document;
-            $lines = $bid->lines()->with('documentLine')->get()->where('price', '>', 0)->map(fn ($l) => $l->documentLine->only(['product_id', 'description', 'unit_id', 'factor']) + ['qty' => $l->qty, 'price' => $l->price, 'source_line_id' => $l->document_line_id])->values()->all();
-            if (! $lines) {
-                throw new BizException('Penawaran ini tidak berisi harga.');
+        return Once::run($bid, function () use ($bid) {
+            if ($bid->status !== 'masuk') {
+                throw new BizException('Pemasok ini belum mengirim penawaran.');
             }
-            $po = DocumentService::create('pesanan_beli', ['partner_id' => $bid->partner_id, 'source_id' => $rfq->id, 'warehouse_id' => $rfq->warehouse_id, 'project_id' => $rfq->project_id, 'due_date' => $bid->lead_days ? now()->addDays($bid->lead_days) : null], $lines);
-            RfqBid::where('document_id', $rfq->id)->whereKeyNot($bid->id)->where('status', '!=', 'ditolak')->update(['status' => 'ditolak']);
-            $bid->update(['status' => 'dipilih']);
-            $rfq->update(['status' => 'selesai']);
 
-            return $po;
+            return DB::transaction(function () use ($bid) {
+                $rfq = $bid->document;
+                $lines = $bid->lines()->with('documentLine')->get()->where('price', '>', 0)->map(fn ($l) => $l->documentLine->only(['product_id', 'description', 'unit_id', 'factor']) + ['qty' => $l->qty, 'price' => $l->price, 'source_line_id' => $l->document_line_id])->values()->all();
+                if (! $lines) {
+                    throw new BizException('Penawaran ini tidak berisi harga.');
+                }
+                $po = DocumentService::create('pesanan_beli', ['partner_id' => $bid->partner_id, 'source_id' => $rfq->id, 'warehouse_id' => $rfq->warehouse_id, 'project_id' => $rfq->project_id, 'due_date' => $bid->lead_days ? now()->addDays($bid->lead_days) : null], $lines);
+                RfqBid::where('document_id', $rfq->id)->whereKeyNot($bid->id)->where('status', '!=', 'ditolak')->update(['status' => 'ditolak']);
+                $bid->update(['status' => 'dipilih']);
+                $rfq->update(['status' => 'selesai']);
+
+                return $po;
+            });
         });
     }
 

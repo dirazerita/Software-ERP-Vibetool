@@ -6,6 +6,7 @@ use App\Exceptions\BizException;
 use App\Models\Document;
 use App\Models\ImportBatch;
 use App\Models\Partner;
+use Illuminate\Support\Facades\DB;
 
 /** Mengubah berkas pesanan dari marketplace menjadi pesanan penjualan. */
 class MarketplaceService
@@ -80,11 +81,13 @@ class MarketplaceService
                     }
                     $lines[] = $line;
                 }
-                $doc = DocumentService::create('pesanan_jual', [
-                    'partner_id' => $partner->id, 'channel' => $shop, 'reference' => (string) $number, 'date' => CsvReader::date($get($items[0], 'tanggal')) ?? now()->format('Y-m-d'), 'tax_inclusive' => true,
-                    'shipping' => CsvReader::number($get($items[0], 'ongkir')) ?? 0, 'ship_address' => $get($items[0], 'alamat'), 'notes' => trim('Pembeli: '.$get($items[0], 'pembeli').($get($items[0], 'resi') ? "\nResi: ".$get($items[0], 'resi') : '')),
-                ], $lines);
-                $post && DocumentService::submit($doc);
+                DB::transaction(function () use ($partner, $shop, $number, $get, $items, $lines, $post) {
+                    $doc = DocumentService::create('pesanan_jual', [
+                        'partner_id' => $partner->id, 'channel' => $shop, 'reference' => (string) $number, 'date' => CsvReader::date($get($items[0], 'tanggal')) ?? now()->format('Y-m-d'), 'tax_inclusive' => true,
+                        'shipping' => CsvReader::number($get($items[0], 'ongkir')) ?? 0, 'ship_address' => $get($items[0], 'alamat'), 'notes' => trim('Pembeli: '.$get($items[0], 'pembeli').($get($items[0], 'resi') ? "\nResi: ".$get($items[0], 'resi') : '')),
+                    ], $lines);
+                    $post && DocumentService::submit($doc);
+                });
                 $done++;
             } catch (BizException $e) {
                 $failed[] = ['nomor' => (string) $number, 'sebab' => $e->getMessage()];

@@ -11,6 +11,7 @@ use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use App\Models\Payment;
 use App\Models\User;
+use App\Support\Once;
 use App\Support\Perm;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -64,31 +65,33 @@ class ApprovalService
 
     public static function decide(Approval $approval, bool $yes, ?string $note = null): void
     {
-        if (! static::canDecide($approval)) {
-            throw new BizException('Persetujuan ini bukan giliran Anda.');
-        }
-        DB::transaction(function () use ($approval, $yes, $note) {
-            $approval->update(['status' => $yes ? 'disetujui' : 'ditolak', 'decided_by' => auth()->id(), 'decided_at' => now(), 'note' => $note]);
-            $model = $approval->approvable;
-            if (! $yes) {
-                $model->approvals()->where('status', 'menunggu')->update(['status' => 'batal']);
-                $model->update(['status' => 'ditolak']);
-
-                return;
+        Once::run($approval, function () use ($approval, $yes, $note) {
+            if (! static::canDecide($approval)) {
+                throw new BizException('Persetujuan ini bukan giliran Anda.');
             }
-            if (static::pending($model)) {
-                static::notifyNext($model);
+            DB::transaction(function () use ($approval, $yes, $note) {
+                $approval->update(['status' => $yes ? 'disetujui' : 'ditolak', 'decided_by' => auth()->id(), 'decided_at' => now(), 'note' => $note]);
+                $model = $approval->approvable;
+                if (! $yes) {
+                    $model->approvals()->where('status', 'menunggu')->update(['status' => 'batal']);
+                    $model->update(['status' => 'ditolak']);
 
-                return;
-            }
-            match (true) {
-                $model instanceof Document => DocumentService::confirm($model),
-                $model instanceof Payment => PaymentService::post($model),
-                $model instanceof ExpenseClaim => HrService::approveClaim($model),
-                $model instanceof LeaveRequest => HrService::approveLeave($model),
-                $model instanceof OvertimeRequest => HrService::approveOvertime($model),
-                default => $model->update(['status' => 'disetujui']),
-            };
+                    return;
+                }
+                if (static::pending($model)) {
+                    static::notifyNext($model);
+
+                    return;
+                }
+                match (true) {
+                    $model instanceof Document => DocumentService::confirm($model),
+                    $model instanceof Payment => PaymentService::post($model),
+                    $model instanceof ExpenseClaim => HrService::approveClaim($model),
+                    $model instanceof LeaveRequest => HrService::approveLeave($model),
+                    $model instanceof OvertimeRequest => HrService::approveOvertime($model),
+                    default => $model->update(['status' => 'disetujui']),
+                };
+            });
         });
     }
 

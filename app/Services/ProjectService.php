@@ -12,6 +12,7 @@ use App\Models\ServiceOrder;
 use App\Models\Task;
 use App\Models\Ticket;
 use App\Models\Timesheet;
+use App\Support\Once;
 use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -90,47 +91,51 @@ class ProjectService
     /** Tagih termin: faktur sebesar nilai termin dikurangi retensi. */
     public static function billMilestone(ProjectMilestone $m): Document
     {
-        if ($m->document_id && $m->document?->status !== 'batal') {
-            throw new BizException('Termin ini sudah ditagih.');
-        }
-        $project = $m->project;
-        if (! $project->partner_id) {
-            throw new BizException('Isi dulu pelanggan proyeknya.');
-        }
-        if ($project->progress < $m->progress_required) {
-            throw new BizException("Progres proyek baru {$project->progress}%, termin ini perlu {$m->progress_required}%.");
-        }
-        $value = $m->amount ?: round($project->contract_value * $m->percent / 100, 2);
-        $retention = str_contains(strtolower($m->name), 'retensi') ? 0 : round($value * $project->retention_pct / 100, 2);
-        $doc = DocumentService::create('faktur_jual', ['partner_id' => $project->partner_id, 'project_id' => $project->id, 'reference' => $project->code, 'discount_amount' => 0], [
-            ['description' => "Termin {$m->name} - {$project->name}", 'qty' => 1, 'price' => $value - $retention, 'project_id' => $project->id, 'tax_id' => Tenant::setting('project.tax_id')],
-        ]);
-        if ($retention) {
-            $doc->update(['notes' => 'Setelah dikurangi retensi '.$project->retention_pct.'% sebesar '.number_format($retention, 0, ',', '.')]);
-            $last = $project->milestones()->firstOrCreate(['name' => 'Retensi'], ['progress_required' => 100, 'due_date' => $project->ends_at?->copy()->addMonths(6)]);
-            $last->update(['amount' => $last->amount + $retention]);
-        }
-        $m->update(['document_id' => $doc->id, 'status' => 'ditagih']);
+        return Once::run($m, function () use ($m) {
+            if ($m->document_id && $m->document?->status !== 'batal') {
+                throw new BizException('Termin ini sudah ditagih.');
+            }
+            $project = $m->project;
+            if (! $project->partner_id) {
+                throw new BizException('Isi dulu pelanggan proyeknya.');
+            }
+            if ($project->progress < $m->progress_required) {
+                throw new BizException("Progres proyek baru {$project->progress}%, termin ini perlu {$m->progress_required}%.");
+            }
+            $value = $m->amount ?: round($project->contract_value * $m->percent / 100, 2);
+            $retention = str_contains(strtolower($m->name), 'retensi') ? 0 : round($value * $project->retention_pct / 100, 2);
+            $doc = DocumentService::create('faktur_jual', ['partner_id' => $project->partner_id, 'project_id' => $project->id, 'reference' => $project->code, 'discount_amount' => 0], [
+                ['description' => "Termin {$m->name} - {$project->name}", 'qty' => 1, 'price' => $value - $retention, 'project_id' => $project->id, 'tax_id' => Tenant::setting('project.tax_id')],
+            ]);
+            if ($retention) {
+                $doc->update(['notes' => 'Setelah dikurangi retensi '.$project->retention_pct.'% sebesar '.number_format($retention, 0, ',', '.')]);
+                $last = $project->milestones()->firstOrCreate(['name' => 'Retensi'], ['progress_required' => 100, 'due_date' => $project->ends_at?->copy()->addMonths(6)]);
+                $last->update(['amount' => $last->amount + $retention]);
+            }
+            $m->update(['document_id' => $doc->id, 'status' => 'ditagih']);
 
-        return $doc;
+            return $doc;
+        });
     }
 
     /** Tagih jam kerja yang sudah disetujui dan belum ditagih. */
     public static function billTimesheets(Project $project): Document
     {
-        $rows = Timesheet::with('employee', 'task')->where('project_id', $project->id)->where('billable', true)->where('status', 'disetujui')->whereNull('document_id')->get();
-        if ($rows->isEmpty()) {
-            throw new BizException('Tidak ada jam kerja yang siap ditagih.');
-        }
+        return Once::run($project, function () use ($project) {
+            $rows = Timesheet::with('employee', 'task')->where('project_id', $project->id)->where('billable', true)->where('status', 'disetujui')->whereNull('document_id')->get();
+            if ($rows->isEmpty()) {
+                throw new BizException('Tidak ada jam kerja yang siap ditagih.');
+            }
 
-        return DB::transaction(function () use ($rows, $project) {
-            $lines = $rows->groupBy(fn ($t) => $t->employee_id.'|'.$t->rate)->map(fn ($g) => [
-                'description' => 'Jasa '.$g->first()->employee?->name.' ('.$g->min('date')->format('d/m').' - '.$g->max('date')->format('d/m/Y').')', 'qty' => $g->sum('hours'), 'price' => $g->first()->rate, 'project_id' => $project->id,
-            ])->values()->all();
-            $doc = DocumentService::create('faktur_jual', ['partner_id' => $project->partner_id, 'project_id' => $project->id, 'reference' => $project->code], $lines);
-            Timesheet::whereIn('id', $rows->pluck('id'))->update(['document_id' => $doc->id, 'status' => 'ditagih']);
+            return DB::transaction(function () use ($rows, $project) {
+                $lines = $rows->groupBy(fn ($t) => $t->employee_id.'|'.$t->rate)->map(fn ($g) => [
+                    'description' => 'Jasa '.$g->first()->employee?->name.' ('.$g->min('date')->format('d/m').' - '.$g->max('date')->format('d/m/Y').')', 'qty' => $g->sum('hours'), 'price' => $g->first()->rate, 'project_id' => $project->id,
+                ])->values()->all();
+                $doc = DocumentService::create('faktur_jual', ['partner_id' => $project->partner_id, 'project_id' => $project->id, 'reference' => $project->code], $lines);
+                Timesheet::whereIn('id', $rows->pluck('id'))->update(['document_id' => $doc->id, 'status' => 'ditagih']);
 
-            return $doc;
+                return $doc;
+            });
         });
     }
 
@@ -169,24 +174,26 @@ class ProjectService
     /** Selesaikan servis: suku cadang keluar dari gudang dan faktur dibuat. */
     public static function finishService(ServiceOrder $order, bool $invoice = true): ?Document
     {
-        if ($order->status === 'selesai') {
-            throw new BizException('Servis ini sudah selesai.');
-        }
-
-        return DB::transaction(function () use ($order, $invoice) {
-            $doc = null;
-            $lines = $order->parts()->get()->map(fn ($p) => ['product_id' => $p->product_id, 'qty' => $p->qty, 'price' => $p->price])->all();
-            if ($order->fee > 0) {
-                $lines[] = ['description' => 'Jasa servis: '.$order->title, 'qty' => 1, 'price' => $order->fee];
+        return Once::run($order, function () use ($order, $invoice) {
+            if ($order->status === 'selesai') {
+                throw new BizException('Servis ini sudah selesai.');
             }
-            if ($invoice && $lines) {
-                $doc = DocumentService::create('faktur_jual', ['partner_id' => $order->partner_id, 'reference' => $order->number, 'update_stock' => true], $lines);
-                DocumentService::submit($doc);
-            }
-            $order->update(['status' => 'selesai', 'finished_at' => now(), 'document_id' => $doc?->id]);
-            $order->ticket?->update(['status' => 'selesai', 'resolved_at' => now()]);
 
-            return $doc;
+            return DB::transaction(function () use ($order, $invoice) {
+                $doc = null;
+                $lines = $order->parts()->get()->map(fn ($p) => ['product_id' => $p->product_id, 'qty' => $p->qty, 'price' => $p->price])->all();
+                if ($order->fee > 0) {
+                    $lines[] = ['description' => 'Jasa servis: '.$order->title, 'qty' => 1, 'price' => $order->fee];
+                }
+                if ($invoice && $lines) {
+                    $doc = DocumentService::create('faktur_jual', ['partner_id' => $order->partner_id, 'reference' => $order->number, 'update_stock' => true], $lines);
+                    DocumentService::submit($doc);
+                }
+                $order->update(['status' => 'selesai', 'finished_at' => now(), 'document_id' => $doc?->id]);
+                $order->ticket?->update(['status' => 'selesai', 'resolved_at' => now()]);
+
+                return $doc;
+            });
         });
     }
 
@@ -198,57 +205,61 @@ class ProjectService
     /** Mulai sewa: cek bentrok, terima deposit, buat faktur. */
     public static function startRental(Rental $r, ?int $depositAccount = null): Document
     {
-        if ($r->status !== 'draft') {
-            throw new BizException('Sewa ini sudah berjalan.');
-        }
-        $lines = $r->lines()->with('asset', 'product')->get();
-        if ($lines->isEmpty()) {
-            throw new BizException('Isi barang yang disewa.');
-        }
-        foreach ($lines->whereNotNull('asset_id') as $line) {
-            $clash = Rental::whereKeyNot($r->id)->whereIn('status', ['berjalan', 'dipesan'])->where('starts_at', '<=', $r->ends_at->format('Y-m-d'))->where('ends_at', '>=', $r->starts_at->format('Y-m-d'))
-                ->whereHas('lines', fn ($q) => $q->where('asset_id', $line->asset_id))->first();
-            if ($clash) {
-                throw new BizException("{$line->asset->name} sudah disewa di {$clash->number} pada tanggal itu.");
+        return Once::run($r, function () use ($r, $depositAccount) {
+            if ($r->status !== 'draft') {
+                throw new BizException('Sewa ini sudah berjalan.');
             }
-        }
-
-        return DB::transaction(function () use ($r, $lines, $depositAccount) {
-            $days = static::rentalDays($r);
-            $doc = DocumentService::create('faktur_jual', ['partner_id' => $r->partner_id, 'reference' => $r->number], $lines->map(fn ($l) => [
-                'description' => 'Sewa '.($l->asset?->name ?? $l->product?->name ?? $l->description)." $days hari", 'qty' => $l->qty * $days, 'price' => $l->rate, 'account_id' => Ledger::account('pendapatan_sewa')->id,
-            ])->all());
-            DocumentService::submit($doc);
-            if ($r->deposit > 0) {
-                Ledger::post(['date' => now(), 'type' => 'sewa', 'partner_id' => $r->partner_id, 'description' => 'Deposit sewa '.$r->number], [[$depositAccount ?: 'kas', $r->deposit, 0], ['titipan_deposit', 0, $r->deposit]], $r);
+            $lines = $r->lines()->with('asset', 'product')->get();
+            if ($lines->isEmpty()) {
+                throw new BizException('Isi barang yang disewa.');
             }
-            $r->update(['status' => 'berjalan', 'document_id' => $doc->id, 'total' => $doc->total]);
+            foreach ($lines->whereNotNull('asset_id') as $line) {
+                $clash = Rental::whereKeyNot($r->id)->whereIn('status', ['berjalan', 'dipesan'])->where('starts_at', '<=', $r->ends_at->format('Y-m-d'))->where('ends_at', '>=', $r->starts_at->format('Y-m-d'))
+                    ->whereHas('lines', fn ($q) => $q->where('asset_id', $line->asset_id))->first();
+                if ($clash) {
+                    throw new BizException("{$line->asset->name} sudah disewa di {$clash->number} pada tanggal itu.");
+                }
+            }
 
-            return $doc;
+            return DB::transaction(function () use ($r, $lines, $depositAccount) {
+                $days = static::rentalDays($r);
+                $doc = DocumentService::create('faktur_jual', ['partner_id' => $r->partner_id, 'reference' => $r->number], $lines->map(fn ($l) => [
+                    'description' => 'Sewa '.($l->asset?->name ?? $l->product?->name ?? $l->description)." $days hari", 'qty' => $l->qty * $days, 'price' => $l->rate, 'account_id' => Ledger::account('pendapatan_sewa')->id,
+                ])->all());
+                DocumentService::submit($doc);
+                if ($r->deposit > 0) {
+                    Ledger::post(['date' => now(), 'type' => 'sewa', 'partner_id' => $r->partner_id, 'description' => 'Deposit sewa '.$r->number], [[$depositAccount ?: 'kas', $r->deposit, 0], ['titipan_deposit', 0, $r->deposit]], $r);
+                }
+                $r->update(['status' => 'berjalan', 'document_id' => $doc->id, 'total' => $doc->total]);
+
+                return $doc;
+            });
         });
     }
 
     /** Barang kembali: denda terlambat dipotong dari deposit, sisanya dikembalikan. */
     public static function returnRental(Rental $r, mixed $date, float $damage = 0, ?int $accountId = null): void
     {
-        if ($r->status !== 'berjalan') {
-            throw new BizException('Sewa ini belum berjalan atau sudah selesai.');
-        }
-        DB::transaction(function () use ($r, $date, $damage, $accountId) {
-            $date = Carbon::parse($date);
-            $late = max(0, (int) $r->ends_at->diffInDays($date, false));
-            $penalty = round($late * $r->penalty_per_day + $damage, 2);
-            $fromDeposit = min($penalty, $r->deposit);
-            $cash = $accountId ?: 'kas';
-            Ledger::post(['date' => $date, 'type' => 'sewa', 'partner_id' => $r->partner_id, 'description' => 'Pengembalian sewa '.$r->number], [
-                ['titipan_deposit', $r->deposit, 0], ['pendapatan_denda', 0, $fromDeposit], [$cash, 0, $r->deposit - $fromDeposit],
-            ], $r);
-            if ($penalty > $fromDeposit) {
-                DocumentService::submit(DocumentService::create('faktur_jual', ['partner_id' => $r->partner_id, 'reference' => $r->number, 'date' => $date], [
-                    ['description' => 'Denda dan ganti rugi sewa '.$r->number, 'qty' => 1, 'price' => $penalty - $fromDeposit, 'account_id' => Ledger::account('pendapatan_denda')->id],
-                ]));
+        Once::run($r, function () use ($r, $date, $damage, $accountId) {
+            if ($r->status !== 'berjalan') {
+                throw new BizException('Sewa ini belum berjalan atau sudah selesai.');
             }
-            $r->update(['status' => 'selesai', 'returned_at' => $date, 'penalty' => $penalty]);
+            DB::transaction(function () use ($r, $date, $damage, $accountId) {
+                $date = Carbon::parse($date);
+                $late = max(0, (int) $r->ends_at->diffInDays($date, false));
+                $penalty = round($late * $r->penalty_per_day + $damage, 2);
+                $fromDeposit = min($penalty, $r->deposit);
+                $cash = $accountId ?: 'kas';
+                Ledger::post(['date' => $date, 'type' => 'sewa', 'partner_id' => $r->partner_id, 'description' => 'Pengembalian sewa '.$r->number], [
+                    ['titipan_deposit', $r->deposit, 0], ['pendapatan_denda', 0, $fromDeposit], [$cash, 0, $r->deposit - $fromDeposit],
+                ], $r);
+                if ($penalty > $fromDeposit) {
+                    DocumentService::submit(DocumentService::create('faktur_jual', ['partner_id' => $r->partner_id, 'reference' => $r->number, 'date' => $date], [
+                        ['description' => 'Denda dan ganti rugi sewa '.$r->number, 'qty' => 1, 'price' => $penalty - $fromDeposit, 'account_id' => Ledger::account('pendapatan_denda')->id],
+                    ]));
+                }
+                $r->update(['status' => 'selesai', 'returned_at' => $date, 'penalty' => $penalty]);
+            });
         });
     }
 }

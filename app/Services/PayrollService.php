@@ -11,6 +11,7 @@ use App\Models\OvertimeRequest;
 use App\Models\PayrollComponent;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
+use App\Support\Once;
 use App\Support\Tenant;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -187,45 +188,49 @@ class PayrollService
     /** Posting: jurnal gaji, angsuran kasbon, dan kunci lembur. */
     public static function post(PayrollRun $run): void
     {
-        if ($run->status !== 'draft' || ! $run->payslips()->exists()) {
-            throw new BizException('Hitung dulu gajinya, atau penggajian ini sudah diposting.');
-        }
-        DB::transaction(function () use ($run) {
-            $slips = $run->payslips()->with('employee.department')->get();
-            if ($slips->contains(fn ($s) => $s->net < 0)) {
-                throw new BizException('Ada karyawan dengan gaji bersih minus. Periksa potongannya dulu.');
+        Once::run($run, function () use ($run) {
+            if ($run->status !== 'draft' || ! $run->payslips()->exists()) {
+                throw new BizException('Hitung dulu gajinya, atau penggajian ini sudah diposting.');
             }
-            $lines = [];
-            foreach ($slips->groupBy(fn ($s) => $s->employee->department?->cost_center_id) as $center => $group) {
-                $dims = ['cost_center_id' => $center ?: null];
-                $lines[] = ['beban_gaji', $group->sum('gross') - $group->sum(fn ($s) => array_sum($s->details['potongan'] ?? [])), 0, $dims];
-                $lines[] = ['beban_bpjs', $group->sum('bpjs_employer'), 0, $dims];
-            }
-            $lines[] = ['hutang_gaji', 0, $slips->sum('net')];
-            $lines[] = ['hutang_pph', 0, $slips->sum('pph21')];
-            $lines[] = ['hutang_bpjs', 0, $slips->sum('bpjs_employee') + $slips->sum('bpjs_employer')];
-            $lines[] = ['piutang_karyawan', 0, $slips->sum('loan_deduction')];
-            $journal = Ledger::post(['date' => $run->date, 'type' => 'gaji', 'description' => $run->name], $lines, $run);
-            foreach ($slips->where('loan_deduction', '>', 0) as $slip) {
-                $left = $slip->loan_deduction;
-                foreach (EmployeeLoan::where('employee_id', $slip->employee_id)->where('status', 'berjalan')->orderBy('date')->get() as $loan) {
-                    $pay = min($left, $loan->installment, $loan->amount - $loan->paid);
-                    $loan->update(['paid' => $loan->paid + $pay, 'status' => $loan->paid + $pay >= $loan->amount ? 'lunas' : 'berjalan']);
-                    $left -= $pay;
+            DB::transaction(function () use ($run) {
+                $slips = $run->payslips()->with('employee.department')->get();
+                if ($slips->contains(fn ($s) => $s->net < 0)) {
+                    throw new BizException('Ada karyawan dengan gaji bersih minus. Periksa potongannya dulu.');
                 }
-            }
-            $run->update(['status' => 'posted', 'journal_id' => $journal?->id]);
+                $lines = [];
+                foreach ($slips->groupBy(fn ($s) => $s->employee->department?->cost_center_id) as $center => $group) {
+                    $dims = ['cost_center_id' => $center ?: null];
+                    $lines[] = ['beban_gaji', $group->sum('gross') - $group->sum(fn ($s) => array_sum($s->details['potongan'] ?? [])), 0, $dims];
+                    $lines[] = ['beban_bpjs', $group->sum('bpjs_employer'), 0, $dims];
+                }
+                $lines[] = ['hutang_gaji', 0, $slips->sum('net')];
+                $lines[] = ['hutang_pph', 0, $slips->sum('pph21')];
+                $lines[] = ['hutang_bpjs', 0, $slips->sum('bpjs_employee') + $slips->sum('bpjs_employer')];
+                $lines[] = ['piutang_karyawan', 0, $slips->sum('loan_deduction')];
+                $journal = Ledger::post(['date' => $run->date, 'type' => 'gaji', 'description' => $run->name], $lines, $run);
+                foreach ($slips->where('loan_deduction', '>', 0) as $slip) {
+                    $left = $slip->loan_deduction;
+                    foreach (EmployeeLoan::where('employee_id', $slip->employee_id)->where('status', 'berjalan')->orderBy('date')->get() as $loan) {
+                        $pay = min($left, $loan->installment, $loan->amount - $loan->paid);
+                        $loan->update(['paid' => $loan->paid + $pay, 'status' => $loan->paid + $pay >= $loan->amount ? 'lunas' : 'berjalan']);
+                        $left -= $pay;
+                    }
+                }
+                $run->update(['status' => 'posted', 'journal_id' => $journal?->id]);
+            });
         });
     }
 
     public static function pay(PayrollRun $run, int $accountId, mixed $date): void
     {
-        if ($run->status !== 'posted') {
-            throw new BizException('Posting dulu penggajian ini.');
-        }
-        DB::transaction(function () use ($run, $accountId, $date) {
-            $journal = Ledger::post(['date' => $date, 'type' => 'gaji', 'description' => 'Pembayaran '.$run->name], [['hutang_gaji', $run->net, 0], [$accountId, 0, $run->net]], $run);
-            $run->update(['status' => 'dibayar', 'payment_journal_id' => $journal?->id]);
+        Once::run($run, function () use ($run, $accountId, $date) {
+            if ($run->status !== 'posted') {
+                throw new BizException('Posting dulu penggajian ini.');
+            }
+            DB::transaction(function () use ($run, $accountId, $date) {
+                $journal = Ledger::post(['date' => $date, 'type' => 'gaji', 'description' => 'Pembayaran '.$run->name], [['hutang_gaji', $run->net, 0], [$accountId, 0, $run->net]], $run);
+                $run->update(['status' => 'dibayar', 'payment_journal_id' => $journal?->id]);
+            });
         });
     }
 
