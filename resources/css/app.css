@@ -1,9 +1,147 @@
-@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import './erp.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+*,
+::before,
+::after {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font: 400 0.9375rem/1.6 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    color: var(--erp-teks);
+    background: var(--erp-dasar);
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+    margin: 0;
+}
+h1 {
+    font-size: clamp(1.375rem, 1rem + 2vw, 1.875rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+a {
+    color: var(--erp-utama);
+}
+img {
+    max-width: 100%;
+}
+.pub-atas {
+    background: var(--erp-bidang);
+    border-bottom: 1px solid var(--erp-garis);
+}
+.pub-lebar {
+    width: min(64rem, 100% - 2rem);
+    margin-inline: auto;
+}
+.pub-atas .pub-lebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    min-height: 4rem;
+}
+.pub-atas a {
+    font-weight: 600;
+    text-decoration: none;
+}
+.pub-nama {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 700;
+    color: var(--erp-teks);
+}
+.pub-nama img {
+    height: 2rem;
+}
+main {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.75rem 3rem;
+}
+footer {
+    border-top: 1px solid var(--erp-garis);
+    padding-block: 1.25rem;
+}
+.pub-pesan {
+    padding: 0.75rem 1rem;
+    border-radius: 0.625rem;
+    border: 1px solid;
+}
+.pub-bentuk {
+    display: grid;
+    gap: 0.875rem;
+}
+.pub-bentuk.dua {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+.pub-bentuk .penuh {
+    grid-column: 1 / -1;
+}
+.erp-input {
+    font-family: inherit;
+    font-size: 1rem;
+}
+.erp-tombol {
+    font-family: inherit;
+    text-decoration: none;
+}
+.pub-etalase {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.75rem;
+}
+.pub-etalase article {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.75rem;
+}
+.pub-etalase .gambar {
+    aspect-ratio: 4/3;
+    display: grid;
+    place-items: center;
+    border-radius: 0.5rem;
+    background: var(--erp-utama-lembut);
+    color: var(--erp-utama);
+    font-size: 1.75rem;
+    font-weight: 700;
+    overflow: hidden;
+}
+.pub-etalase .gambar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.pub-etalase form {
+    margin-top: auto;
+}
+.pub-baris {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+.pub-ttd {
+    width: 100%;
+    height: 12rem;
+    border: 1px dashed var(--erp-garis);
+    border-radius: 0.625rem;
+    background: #fff;
+    touch-action: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .erp-tombol {
+        transition: background 0.15s;
+    }
 }

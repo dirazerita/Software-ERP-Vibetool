@@ -1,0 +1,3 @@
+@extends('publik.dasar')
+@section('judul', 'Lowongan') @section('robot', 'index')
+@section('isi')<h1>Lowongan di {{ $c->name }}</h1>@forelse ($lowongan as $j)<section class="erp-bidang erp-isi pub-baris"><div><h2>{{ $j->title }}</h2><p class="erp-redup erp-kecil">{{ collect([$j->department?->name, $j->location, $j->closes_at ? 'Ditutup '.$j->closes_at->format('d/m/Y') : null])->filter()->implode(' · ') }}</p></div><a class="erp-tombol" href="{{ route('karier', [$c->slug, $j->slug]) }}">Lihat dan lamar</a></section>@empty<p class="erp-bidang erp-kosong">Belum ada lowongan yang dibuka.</p>@endforelse @endsection
