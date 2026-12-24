@@ -89,6 +89,8 @@ Memperbarui: `git pull`, `composer install --no-dev --optimize-autoloader`, `php
 
 <img src="docs/gambar/a-kasir.jpg" width="200" alt="Kasir di aplikasi Android"> <img src="docs/gambar/a-luring.jpg" width="200" alt="Kasir Android tanpa internet"> <img src="docs/gambar/a-persetujuan.jpg" width="200" alt="Persetujuan di aplikasi Android">
 
+<img src="docs/gambar/i-beranda.jpg" width="200" alt="Beranda di aplikasi iPhone"> <img src="docs/gambar/i-kasir.jpg" width="200" alt="Kasir di aplikasi iPhone"> <img src="docs/gambar/i-luring.jpg" width="200" alt="Kasir iPhone tanpa internet">
+
 ![Kasir luring di browser](docs/gambar/l-kasir-luring.jpg)
 
 Status tiap fitur dan perbandingannya dengan 23 ERP lain, lengkap dengan sumbernya, ada di [docs/riset/perbandingan-fitur.md](docs/riset/perbandingan-fitur.md).

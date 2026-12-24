@@ -2,6 +2,8 @@
 
 SwiftUI, iOS 17 ke atas, iPhone dan iPad, tanpa pustaka luar. Isinya sama dengan aplikasi Android: kasir yang tetap jalan tanpa internet, absen dengan lokasi dan foto, cuti, persetujuan, dan cek stok. Bahasanya mengikuti ponsel: Indonesia, Inggris, Melayu, atau Mandarin. Paketnya `com.jodmdia.erp`.
 
+<img src="../docs/gambar/i-beranda.jpg" width="180" alt="Beranda"> <img src="../docs/gambar/i-kasir.jpg" width="180" alt="Kasir"> <img src="../docs/gambar/i-luring.jpg" width="180" alt="Penjualan tersimpan tanpa internet"> <img src="../docs/gambar/i-persetujuan.jpg" width="180" alt="Persetujuan">
+
 ## Bangun
 
 Buka `ERPVibetool.xcodeproj` di Xcode 16 atau yang lebih baru di Mac, pilih simulator, lalu tekan Run. Versi uji boleh memakai server lokal `http://127.0.0.1:8000`; versi rilis hanya menerima `https`.
