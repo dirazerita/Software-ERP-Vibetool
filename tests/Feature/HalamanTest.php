@@ -7,20 +7,15 @@ use App\Models\Company;
 use App\Models\User;
 use App\Support\Perm;
 use App\Support\Tenant;
-use Database\Seeders\DemoSeeder;
 use Filament\Resources\Resource;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\DemoTestCase;
 
 /** Membuka setiap layar dengan data contoh. Satu halaman galat berarti tes ini gagal. */
-class HalamanTest extends TestCase
+class HalamanTest extends DemoTestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(DemoSeeder::class);
         Tenant::set($this->company());
     }
 

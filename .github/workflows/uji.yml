@@ -1,0 +1,74 @@
+name: Uji
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uji-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fitur:
+    name: Tes (${{ matrix.db }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, mysql, pgsql]
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: erp, MYSQL_ROOT_PASSWORD: uji }
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -puji" --health-interval=5s --health-timeout=5s --health-retries=20
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_DB: erp, POSTGRES_PASSWORD: uji }
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite, pdo_mysql, pdo_pgsql', coverage: none }
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Pilih basis data
+        run: |
+          if [ "${{ matrix.db }}" = mysql ]; then echo -e "DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=erp\nDB_USERNAME=root\nDB_PASSWORD=uji" >> "$GITHUB_ENV"; fi
+          if [ "${{ matrix.db }}" = pgsql ]; then echo -e "DB_CONNECTION=pgsql\nDB_HOST=127.0.0.1\nDB_PORT=5432\nDB_DATABASE=erp\nDB_USERNAME=postgres\nDB_PASSWORD=uji" >> "$GITHUB_ENV"; fi
+      - run: php artisan test
+
+  layar:
+    name: Foto layar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Pasang dengan data contoh
+        run: |
+          cp .env.example .env
+          sed -i 's/^ERP_DEMO=.*/ERP_DEMO=true/; s#^APP_URL=.*#APP_URL=http://127.0.0.1:8000#' .env
+          grep -q '^ERP_DEMO=true' .env || echo 'ERP_DEMO=true' >> .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --seed --force
+          php artisan storage:link
+      - run: npm install --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - name: Buka dan foto
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload > server.log 2>&1 &
+          sleep 3
+          node tests/layar/foto.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: layar, path: foto, retention-days: 7 }

@@ -52,26 +52,21 @@ use App\Services\PortalService;
 use App\Services\ReportBuilder;
 use App\Support\Perm;
 use App\Support\Tenant;
-use Database\Seeders\DemoSeeder;
 use Filament\Actions\ActionGroup;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
-use Tests\TestCase;
+use Tests\DemoTestCase;
 
 /** Alur lewat layar, halaman publik, API, dan webhook dengan data contoh. */
-class FiturTest extends TestCase
+class FiturTest extends DemoTestCase
 {
-    use RefreshDatabase;
-
     protected Company $c;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(DemoSeeder::class);
         $this->c = Company::where('slug', 'kopi-nusantara-jaya')->firstOrFail();
         $this->masuk('pemilik');
     }

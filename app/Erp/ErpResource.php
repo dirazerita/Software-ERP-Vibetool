@@ -16,6 +16,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Panel;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -23,6 +24,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /** Induk semua layar data. Turunannya cukup menyebut modul, nama, dan daftar kolom. */
 abstract class ErpResource extends Resource
@@ -109,6 +111,12 @@ abstract class ErpResource extends Resource
     public static function permModule(): string
     {
         return Modules::ALL[static::$module][3] ?? 'pengaturan';
+    }
+
+    /** Alamat halaman mengikuti nama menunya. */
+    public static function getSlug(?Panel $panel = null): string
+    {
+        return static::$slug ?? Str::slug(static::$names[1]);
     }
 
     public static function getModelLabel(): string
