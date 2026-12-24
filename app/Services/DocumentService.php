@@ -748,7 +748,7 @@ class DocumentService
     protected static function downPaymentBalance(Document $order): float
     {
         $order = $order->type === 'pengiriman' || $order->type === 'penerimaan' ? ($order->source ?? $order) : $order;
-        $dp = Document::where('source_id', $order->id)->where('is_dp', true)->whereIn('status', ['terbuka', 'selesai'])->sum('dpp');
+        $dp = (float) Document::where('source_id', $order->id)->where('is_dp', true)->whereIn('status', ['terbuka', 'selesai'])->sum('dpp');
         $dp = $dp ?: Document::where('source_id', $order->id)->where('is_dp', true)->whereIn('status', ['terbuka', 'selesai'])->sum('subtotal');
         $ids = Document::where('source_id', $order->id)->pluck('id')->push($order->id);
         $used = Document::whereIn('source_id', $ids)->where('is_dp', false)->whereIn('type', ['faktur_jual', 'faktur_beli'])->where('status', '!=', 'batal')->sum('dp_applied');
