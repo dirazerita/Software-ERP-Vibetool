@@ -14,6 +14,7 @@ use App\Support\Once;
 use App\Support\Perm;
 use App\Support\Rp;
 use App\Support\Tenant;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -100,7 +101,7 @@ class PosService
     }
 
     /** Baris keranjang dari layar hanya dipercaya untuk barang, jumlah, satuan, diskon, dan lot. Harga selalu dari server. */
-    protected static function lines(array $cart, ?Partner $partner): array
+    protected static function lines(array $cart, ?Partner $partner, bool $devicePrice = false): array
     {
         $out = [];
         $max = (float) Tenant::setting('pos.max_discount', 100);
@@ -118,7 +119,10 @@ class PosService
             if ($given < 0 || $given > $max) {
                 throw new BizException("Diskon {$product->name} paling besar $max%.");
             }
-            $out[] = ['product' => $product, 'product_id' => $product->id, 'qty' => $qty, 'unit_id' => $unitId, 'factor' => $factor, 'price' => $own ? (float) $own : round($price['price'] * $factor, 2), 'discount' => max($given, $price['discount']), 'lot_number' => ($row['lot'] ?? '') ?: null, 'tax' => $product->tax, 'tax_id' => $product->tax_id];
+            $now = $own ? (float) $own : round($price['price'] * $factor, 2);
+            // Penjualan luring sudah dibayar pembeli, jadi harganya mengikuti harga di perangkat saat itu.
+            $offline = $devicePrice && isset($row['harga']) && (float) $row['harga'] >= 0;
+            $out[] = ['product' => $product, 'product_id' => $product->id, 'qty' => $qty, 'unit_id' => $unitId, 'factor' => $factor, 'price' => $offline ? round((float) $row['harga'], 2) : $now, 'discount' => $offline ? $given : max($given, $price['discount']), 'server' => $now, 'lot_number' => ($row['lot'] ?? '') ?: null, 'tax' => $product->tax, 'tax_id' => $product->tax_id];
         }
 
         return $out;
@@ -151,20 +155,30 @@ class PosService
         return $points * (float) Tenant::setting('loyalty.point_value', 0);
     }
 
-    /** $payments: [['cara' => 'tunai', 'jumlah' => 100000, 'ref' => null], ...] */
-    public static function checkout(PosSession $session, array $cart, array $payments, ?int $partnerId = null, ?string $code = null, int $points = 0, string $note = ''): array
+    /**
+     * $ref adalah nomor unik dari perangkat; kiriman ulang dengan nomor yang sama mengembalikan struk yang sudah ada.
+     * $offline adalah waktu transaksi yang terjadi saat perangkat tidak tersambung.
+     * $payments: [['cara' => 'tunai', 'jumlah' => 100000, 'ref' => null], ...]
+     */
+    public static function checkout(PosSession $session, array $cart, array $payments, ?int $partnerId = null, ?string $code = null, int $points = 0, string $note = '', ?string $ref = null, ?Carbon $offline = null): array
     {
         Perm::authorize('pos', 'buat');
+        if ($ref && $old = Document::where('client_ref', $ref)->first()) {
+            return static::receipt($old);
+        }
         if ($session->status !== 'buka' || (int) $session->user_id !== (int) auth()->id()) {
             throw new BizException('Buka shift dulu sebelum berjualan.');
         }
 
-        return Once::run($session, function () use ($session, $cart, $payments, $partnerId, $code, $points, $note) {
+        return Once::run($session, function () use ($session, $cart, $payments, $partnerId, $code, $points, $note, $ref, $offline) {
+            if ($ref && $old = Document::where('client_ref', $ref)->first()) {
+                return static::receipt($old);
+            }
             if ($session->status !== 'buka') {
                 throw new BizException('Shift ini sudah ditutup.');
             }
             $partner = $partnerId ? Partner::lockForUpdate()->findOrFail($partnerId) : Partner::where('code', 'UMUM')->firstOrFail();
-            $lines = static::lines($cart, $partner);
+            $lines = static::lines($cart, $partner, $offline !== null);
             if (! $lines) {
                 throw new BizException('Keranjang masih kosong.');
             }
@@ -175,9 +189,9 @@ class PosService
             }
             $doc = DocumentService::create('faktur_jual', [
                 'partner_id' => $partner->id, 'branch_id' => $register->branch_id, 'warehouse_id' => $register->warehouse_id, 'pos_session_id' => $session->id, 'channel' => 'pos', 'currency' => 'IDR',
-                'update_stock' => true, 'tax_inclusive' => (bool) Tenant::setting('pos.tax_inclusive', false), 'promo_code' => $code ?: null, 'notes' => $note ?: null, 'meta' => $credit ? [] : ['pos' => true],
-            ], array_map(fn ($l) => collect($l)->except('product', 'tax')->all(), $lines));
-            $names = DocumentService::applyPromo($doc, 'pos');
+                'update_stock' => true, 'tax_inclusive' => (bool) Tenant::setting('pos.tax_inclusive', false), 'promo_code' => $code ?: null, 'notes' => $note ?: null, 'meta' => $credit ? [] : ['pos' => true], 'client_ref' => $ref,
+            ] + ($offline ? ['date' => $offline->format('Y-m-d')] : []), array_map(fn ($l) => collect($l)->except('product', 'tax', 'server')->all(), $lines));
+            $names = $offline ? [] : DocumentService::applyPromo($doc, 'pos');
             if ($points > 0) {
                 $doc->refresh()->update(['discount_amount' => $doc->discount_amount + static::pointValue($partner, $points)]);
             }
@@ -201,17 +215,18 @@ class PosService
                 }
                 if ($use > 0) {
                     $account = $way === 'tunai' ? $register->cash_account_id : ($register->bank_account_id ?: Account::where('subtype', 'bank')->value('id'));
-                    PaymentService::post(PaymentService::create(['type' => 'terima', 'partner_id' => $partner->id, 'account_id' => $account, 'method' => $way, 'reference' => $p['ref'] ?? null, 'branch_id' => $register->branch_id, 'amount' => $use], [$doc->id => $use], false));
+                    PaymentService::post(PaymentService::create(['type' => 'terima', 'partner_id' => $partner->id, 'account_id' => $account, 'method' => $way, 'reference' => $p['ref'] ?? null, 'branch_id' => $register->branch_id, 'amount' => $use, 'date' => $offline ?? now()], [$doc->id => $use], false));
                     $due = round($due - $use, 2);
                 }
                 $rows[] = ['cara' => self::METHODS[$way], 'jumlah' => $amount];
             }
-            if ($due > 0.01 && ! $credit) {
+            // Uangnya sudah diterima saat luring; kekurangan karena pajak berubah tetap tercatat sebagai sisa tagihan.
+            if ($due > 0.01 && ! $credit && ! $offline) {
                 throw new BizException('Uang yang diterima masih kurang '.Rp::f($due).'.');
             }
             $session->update(['expected_cash' => static::summary($session)['laci']]);
 
-            $doc->refresh()->update(['meta' => array_merge($doc->meta ?? [], ['struk' => ['bayar' => $rows, 'kembali' => max(0, round($paid - $doc->total)), 'promo' => $names]])]);
+            $doc->refresh()->update(['meta' => array_merge($doc->meta ?? [], ['struk' => ['bayar' => $rows, 'kembali' => max(0, round($paid - $doc->total)), 'promo' => $names]], $offline ? ['luring' => ['waktu' => $offline->toIso8601String(), 'beda_harga' => round(array_sum(array_map(fn ($l) => ($l['price'] - $l['server']) * $l['qty'], $lines)), 2)]] : [])]);
 
             return static::receipt($doc);
         });
@@ -223,7 +238,7 @@ class PosService
         ['bayar' => $payments, 'kembali' => $change, 'promo' => $promo] = ($doc->meta['struk'] ?? []) + ['bayar' => [], 'kembali' => 0, 'promo' => []];
 
         return [
-            'id' => $doc->id, 'toko' => $c->name, 'alamat' => trim($c->address.' '.$c->city), 'telepon' => $c->phone, 'nomor' => $doc->number, 'waktu' => $doc->created_at->timezone(config('app.timezone'))->format('d/m/Y H:i'), 'kasir' => $doc->user?->name, 'pelanggan' => $doc->partner?->name,
+            'id' => $doc->id, 'toko' => $c->name, 'alamat' => trim($c->address.' '.$c->city), 'telepon' => $c->phone, 'nomor' => $doc->number, 'waktu' => (isset($doc->meta['luring']) ? Carbon::parse($doc->meta['luring']['waktu']) : $doc->created_at)->timezone(config('app.timezone'))->format('d/m/Y H:i'), 'kasir' => $doc->user?->name, 'pelanggan' => $doc->partner?->name,
             'baris' => $doc->lines()->with('unit')->get()->map(fn ($l) => ['nama' => $l->description, 'qty' => (float) $l->qty, 'satuan' => $l->unit?->name, 'harga' => (float) $l->price, 'disk' => (float) $l->discount, 'jumlah' => (float) $l->subtotal])->all(),
             'subtotal' => (float) $doc->subtotal, 'potongan' => (float) $doc->discount_total, 'pajak' => (float) $doc->tax_total, 'total' => (float) $doc->total, 'bayar' => $payments, 'kembali' => $change, 'sisa' => round($doc->total - $doc->paid, 2),
             'promo' => $promo, 'poin' => (int) ($doc->partner?->code === 'UMUM' ? 0 : $doc->partner?->points), 'pesan' => Tenant::setting('pos.footer', 'Terima kasih atas kunjungan Anda'), 'url' => route('dokumen.publik', $doc->token),

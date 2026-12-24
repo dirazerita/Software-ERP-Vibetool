@@ -72,7 +72,7 @@ jobs:
           touch database/database.sqlite
           php artisan migrate --seed --force
           php artisan storage:link
-      - run: npm install --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - run: npm install --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium webkit
       - name: Buka dan foto
         run: |
           PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload > server.log 2>&1 &
@@ -80,6 +80,8 @@ jobs:
           node tests/layar/foto.mjs
         env:
           DOKUMEN: d-beranda d-papan-prospek d-laba-rugi d-kalender d-pembuat-laporan d-mrp d-lantai d-gantt d-ruang-saya d-pengaturan e-faktur-jual f-faktur-jual f-produk f-proyek g-faktur-baru k-kosong k-bayar n-beranda m-beranda m-faktur-baru m-papan-prospek p-toko-d p-keranjang-m 00-masuk
+      - name: Kasir luring
+        run: node tests/layar/kasir-luring.mjs && MESIN=webkit node tests/layar/kasir-luring.mjs
       - name: Perbarui foto dokumentasi
         if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[foto]')
         run: |
