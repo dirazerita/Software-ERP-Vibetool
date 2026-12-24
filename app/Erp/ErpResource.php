@@ -238,7 +238,7 @@ abstract class ErpResource extends Resource
                 ->using(fn (Model $record) => static::remove($record));
         }
 
-        return static::tableQuery($table->columns($columns)->filters($filters)->filtersFormColumns(2)
+        return static::tableQuery($table->columns($columns)->filters($filters)->filtersFormColumns(2)->filtersTriggerAction(fn (Action $action, Table $table) => $action->badge($table->getActiveFiltersCount() ?: null))
             ->recordActions($actions)
             ->toolbarActions(static::bulk() ? [BulkActionGroup::make(static::bulk())] : [])
             ->defaultSort('id', 'desc')->striped()->persistFiltersInSession()
