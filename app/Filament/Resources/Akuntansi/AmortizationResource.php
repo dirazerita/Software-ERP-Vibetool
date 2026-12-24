@@ -14,7 +14,7 @@ class AmortizationResource extends ErpResource
 {
     protected static ?string $model = Amortization::class;
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-hourglass';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
     public static ?string $module = 'akuntansi';
 
