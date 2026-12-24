@@ -20,7 +20,7 @@ class Importer
     {
         $columns = collect(static::columns($resource))->map(fn (F $f) => e($f->label).($f->required ? ' *' : ''))->implode(', ');
 
-        return Action::make('impor')->label('Impor')->icon('heroicon-m-arrow-up-tray')->color('gray')->outlined()
+        return Action::make('impor')->visible(fn () => $resource::canCreate())->label('Impor')->icon('heroicon-m-arrow-up-tray')->color('gray')->outlined()
             ->schema([
                 FileUpload::make('berkas')->label('Berkas CSV')->disk('local')->directory('impor')->acceptedFileTypes(['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel'])->required()
                     ->helperText(new HtmlString("Baris pertama berisi judul kolom. Yang dikenali: $columns.")),
@@ -52,7 +52,7 @@ class Importer
         $cache = [];
         foreach ($rows as $i => $row) {
             try {
-                DB::transaction(function () use ($row, $fields, $model, $idKey, $update, &$cache) {
+                DB::transaction(function () use ($row, $resource, $fields, $model, $idKey, $update, &$cache) {
                     $data = [];
                     foreach ($fields as $f) {
                         $raw = $row[CsvReader::key($f->label)] ?? $row[$f->key] ?? null;
@@ -63,9 +63,15 @@ class Importer
                     }
                     $existing = $idKey && isset($data[$idKey]) ? $model::where($idKey, $data[$idKey])->first() : null;
                     if ($existing) {
+                        if ($update && ! $resource::canEdit($existing)) {
+                            throw new \RuntimeException('tidak boleh diubah');
+                        }
                         $update && $existing->update($data);
 
                         return;
+                    }
+                    if (! $resource::canCreate()) {
+                        throw new \RuntimeException('tidak boleh menambah data');
                     }
                     foreach ($fields as $f) {
                         if ($f->required && ! isset($data[$f->key]) && $f->default === null) {

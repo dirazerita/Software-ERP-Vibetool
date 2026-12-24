@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Attachment;
 use App\Models\BaseModel;
+use App\Models\Employee;
 use App\Models\Ticket;
 use App\Services\PortalService;
 use App\Support\Perm;
@@ -104,7 +105,18 @@ class Catatan extends Component
 
         return view('livewire.catatan', [
             'diskusi' => $r->comments()->with('user')->limit(100)->get(), 'kegiatan' => $r->activities()->with('user')->get(), 'lampiran' => $r->attachments()->with('user')->get(),
-            'jejak' => $this->tab === 'jejak' ? $r->audits()->with('user')->limit(50)->get() : collect(), 'tiket' => $r instanceof Ticket,
+            'jejak' => $this->tab === 'jejak' ? $this->jejak($r) : collect(), 'tiket' => $r instanceof Ticket,
         ]);
+    }
+
+    /** Gaji dan rekening karyawan hanya tampil untuk yang boleh membuka penggajian. */
+    protected function jejak($record)
+    {
+        $logs = $record->audits()->with('user')->limit(50)->get();
+        if ($record instanceof Employee && ! Perm::can('penggajian')) {
+            $logs->each(fn ($log) => $log->changes = array_diff_key($log->changes ?? [], array_flip(['base_salary', 'allowance', 'meal_per_day', 'hourly_cost', 'bank_name', 'bank_number', 'bank_holder', 'ptkp', 'bpjs_health', 'bpjs_jht', 'bpjs_jp'])));
+        }
+
+        return $logs;
     }
 }

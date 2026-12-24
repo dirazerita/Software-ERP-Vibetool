@@ -87,7 +87,7 @@ class CustomerResource extends ErpResource
                     throw new BizException('Poin tidak cukup.');
                 }
                 DocumentService::points($record, -(int) $data['poin'], null, $data['ket']);
-            }, 'Poin ditukar.', 'gray', [TextInput::make('poin')->label('Jumlah poin')->integer()->minValue(1)->required(), TextInput::make('ket')->label('Ditukar dengan')->required()])->visible(fn (Partner $record) => $record->points > 0),
+            }, 'Poin ditukar.', 'gray', [TextInput::make('poin')->label('Jumlah poin')->integer()->minValue(1)->required(), TextInput::make('ket')->label('Ditukar dengan')->required()])->visible(fn (Partner $record) => $record->points > 0 && Perm::can('penjualan', 'proses')),
         ])];
     }
 

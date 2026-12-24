@@ -7,6 +7,7 @@ use App\Erp\ErpResource;
 use App\Erp\F;
 use App\Jobs\SendOutbox;
 use App\Models\OutboxMessage;
+use App\Support\Perm;
 
 class OutboxMessageResource extends ErpResource
 {
@@ -43,7 +44,7 @@ class OutboxMessageResource extends ErpResource
             Act::make('ulang', 'Kirim ulang', 'heroicon-m-arrow-path', function (OutboxMessage $record) {
                 $record->update(['status' => 'antre']);
                 SendOutbox::dispatch($record->id);
-            }, 'Dikirim ulang.')->visible(fn (OutboxMessage $record) => $record->status === 'gagal'),
+            }, 'Dikirim ulang.')->visible(fn (OutboxMessage $record) => $record->status === 'gagal' && Perm::can('crm', 'proses')),
         ];
     }
 

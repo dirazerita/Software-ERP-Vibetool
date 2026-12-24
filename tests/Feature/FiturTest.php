@@ -417,11 +417,30 @@ class FiturTest extends DemoTestCase
         $this->assertGreaterThan(50, $n);
     }
 
-    /** Setiap tombol di semua layar bisa dibuka formulirnya. */
-    public function test_semua_tombol_bisa_dibuka(): void
+    /** @return array<int, array{0: string, 1: array, 2: ?array}> layar, parameter, dan baris contohnya */
+    protected function layar(): array
+    {
+        $panel = filament()->getPanel('app');
+        $out = [];
+        foreach ($panel->getPages() as $p) {
+            $out[] = [$p, [], null];
+        }
+        foreach ($panel->getResources() as $r) {
+            $pages = $r::getPages();
+            $rows = $r::getEloquentQuery()->latest('id')->limit(200)->get()->unique('status')->take(4);
+            $out[] = [$pages['index']->getPage(), [], $rows->all()];
+            foreach (isset($pages['view']) ? $rows : [] as $row) {
+                $out[] = [$pages['view']->getPage(), ['record' => $row->getKey()], null];
+            }
+        }
+
+        return $out;
+    }
+
+    /** Jalankan $do untuk tiap tombol yang terlihat: (layar, parameter, nama tombol, baris atau null). */
+    protected function tiapTombol(\Closure $do): array
     {
         $bad = [];
-        $n = 0;
         $flat = function (array $actions) use (&$flat) {
             $out = [];
             foreach ($actions as $a) {
@@ -430,53 +449,66 @@ class FiturTest extends DemoTestCase
 
             return $out;
         };
-        $try = function (string $where, \Closure $do) use (&$bad, &$n) {
+        $try = function (string $where, \Closure $run) use (&$bad) {
             try {
-                $do();
-                $n++;
+                $run();
             } catch (\Throwable $e) {
                 $bad[] = $where.': '.mb_substr($e->getMessage(), 0, 220).' @'.basename($e->getFile()).':'.$e->getLine();
             }
         };
-        $panel = filament()->getPanel('app');
-        $screens = [];
-        foreach ($panel->getPages() as $p) {
-            $screens[] = [$p, [], null];
-        }
-        foreach ($panel->getResources() as $r) {
-            $pages = $r::getPages();
-            $rows = $r::getEloquentQuery()->latest('id')->limit(200)->get()->unique('status')->take(4);
-            $screens[] = [$pages['index']->getPage(), [], $rows->all()];
-            foreach (isset($pages['view']) ? $rows : [] as $row) {
-                $screens[] = [$pages['view']->getPage(), ['record' => $row->getKey()], null];
-            }
-        }
-        foreach ($screens as [$page, $with, $rows]) {
+        foreach ($this->layar() as [$page, $with, $rows]) {
             $name = class_basename($page).' '.implode($with);
-            $try($name, function () use ($page, $with, $rows, $flat, $try, $name) {
+            $try($name, function () use ($page, $with, $rows, $flat, $try, $name, $do) {
                 $lw = Livewire::test($page, $with);
                 $m = new \ReflectionMethod($lw->instance(), 'getHeaderActions');
                 foreach ($flat($m->invoke($lw->instance())) as $a) {
-                    $key = $a->getName();
                     $a->livewire($lw->instance());
-                    if (! $a->isVisible() || $a->getUrl()) {
-                        continue;
+                    if ($a->isVisible() && ! $a->getUrl()) {
+                        $try($name.' > '.$a->getName(), fn () => $do($page, $with, $a->getName(), null));
                     }
-                    $try($name.' > '.$key, fn () => Livewire::test($page, $with)->mountAction($key)->assertOk());
                 }
                 foreach ($rows ?? [] as $row) {
                     foreach ($flat($lw->instance()->getTable()->getRecordActions()) as $a) {
                         $a = $a->getClone()->group(null)->record($row);
-                        if (! $a->isVisible() || $a->getUrl()) {
-                            continue;
+                        if ($a->isVisible() && ! $a->getUrl()) {
+                            $try($name.' baris > '.$a->getName(), fn () => $do($page, $with, $a->getName(), $row));
                         }
-                        $try($name.' baris > '.$a->getName(), fn () => Livewire::test($page)->mountTableAction($a->getName(), $row)->assertOk());
                     }
                 }
             });
         }
+
+        return $bad;
+    }
+
+    /** Setiap tombol di semua layar bisa dibuka formulirnya. */
+    public function test_semua_tombol_bisa_dibuka(): void
+    {
+        $n = 0;
+        $bad = $this->tiapTombol(function ($page, $with, $key, $row) use (&$n) {
+            $row ? Livewire::test($page)->mountTableAction($key, $row)->assertOk() : Livewire::test($page, $with)->mountAction($key)->assertOk();
+            $n++;
+        });
         $this->assertSame([], $bad, implode("\n", $bad));
         $this->assertGreaterThan(200, $n);
+    }
+
+    /** Peran yang hanya boleh melihat tidak mendapat tombol yang mengubah data. */
+    public function test_peran_hanya_lihat_tidak_bisa_mengubah(): void
+    {
+        $role = Role::create(['name' => 'Pengamat', 'permissions' => array_map(fn ($m) => $m.'.lihat', array_keys(Perm::MODULES))]);
+        $u = User::create(['name' => 'Pengamat', 'email' => 'pengamat@demo.test', 'password' => 'katasandi1', 'is_active' => true]);
+        $this->c->users()->attach($u->id, ['role_id' => $role->id]);
+        $this->masuk('pengamat');
+        $seen = [];
+        $bad = $this->tiapTombol(function ($page, $with, $key) use (&$seen) {
+            $seen[class_basename($page).' > '.$key] = true;
+        });
+        $bad = array_filter($bad, fn ($b) => ! str_contains($b, '403') && ! str_contains($b, 'unauthorized'));
+        // Mengunduh tidak mengubah data; cuti, lembur, dan klaim di Ruang saya adalah hak setiap karyawan.
+        $seen = array_values(array_filter(array_keys($seen), fn ($k) => ! preg_match('/> (ekspor_|xlsx|csv|pdf|unduh|transfer$|bupot$|rinci$|jejak$|galat$)/', $k) && ! str_starts_with($k, 'RuangSaya')));
+        $this->assertSame([], $seen, implode("\n", $seen));
+        $this->assertSame([], $bad, implode("\n", $bad));
     }
 
     /** Setiap model milik perusahaan tidak boleh terbaca dari perusahaan lain. */

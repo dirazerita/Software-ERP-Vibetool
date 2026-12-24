@@ -55,7 +55,7 @@ class LeadResource extends ErpResource
             Act::make('pelanggan', 'Jadikan pelanggan', 'heroicon-m-user', function (Lead $record) {
                 $partner = $record->partner ?? Partner::create(['name' => $record->company_name ?: ($record->contact_name ?: $record->name), 'contact_person' => $record->contact_name, 'email' => $record->email, 'phone' => $record->phone, 'whatsapp' => $record->phone]);
                 $record->update(['partner_id' => $partner->id]);
-            }, 'Pelanggan dibuat.')->visible(fn (Lead $record) => ! $record->partner_id),
+            }, 'Pelanggan dibuat.')->visible(fn (Lead $record) => ! $record->partner_id && Perm::can('crm', 'ubah')),
             Act::make('penawaran', 'Buat penawaran', 'heroicon-m-document-text', function (Lead $record) {
                 if (! $record->partner_id) {
                     throw new BizException('Jadikan pelanggan dulu.');
@@ -66,10 +66,10 @@ class LeadResource extends ErpResource
             })->visible(fn () => Perm::can('penjualan', 'buat')),
             Act::make('menang', 'Tandai menang', 'heroicon-m-trophy', function (Lead $record) {
                 $record->update(['lead_stage_id' => LeadStage::where('kind', 'menang')->value('id'), 'probability' => 100, 'closed_at' => now()]);
-            }, 'Selamat, peluang dimenangkan.', 'success'),
+            }, 'Selamat, peluang dimenangkan.', 'success')->visible(fn () => Perm::can('crm', 'ubah')),
             Act::make('kalah', 'Tandai kalah', 'heroicon-m-x-circle', function (Lead $record, array $data) {
                 $record->update(['lead_stage_id' => LeadStage::where('kind', 'kalah')->value('id'), 'probability' => 0, 'closed_at' => now(), 'lost_reason' => $data['alasan']]);
-            }, 'Ditandai kalah.', 'danger', [TextInput::make('alasan')->label('Alasan kalah')->required()]),
+            }, 'Ditandai kalah.', 'danger', [TextInput::make('alasan')->label('Alasan kalah')->required()])->visible(fn () => Perm::can('crm', 'ubah')),
         ])];
     }
 

@@ -6,6 +6,7 @@ use App\Erp\Act;
 use App\Erp\ErpResource;
 use App\Erp\F;
 use App\Models\Activity;
+use App\Support\Perm;
 use Filament\Forms\Components\Textarea;
 
 class ActivityResource extends ErpResource
@@ -39,7 +40,7 @@ class ActivityResource extends ErpResource
     public static function rowActions(): array
     {
         return [
-            Act::make('selesai', 'Selesai', 'heroicon-m-check', fn (Activity $record, array $data) => $record->update(['done_at' => now(), 'result' => $data['result'] ?? null]) ? 'Aktivitas selesai.' : null, null, 'success', [Textarea::make('result')->label('Hasil')])->visible(fn (Activity $record) => ! $record->done_at),
+            Act::make('selesai', 'Selesai', 'heroicon-m-check', fn (Activity $record, array $data) => $record->update(['done_at' => now(), 'result' => $data['result'] ?? null]) ? 'Aktivitas selesai.' : null, null, 'success', [Textarea::make('result')->label('Hasil')])->visible(fn (Activity $record) => ! $record->done_at && Perm::can('crm', 'ubah')),
         ];
     }
 

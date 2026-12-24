@@ -49,7 +49,7 @@ class MaintenanceOrderResource extends ErpResource
 
     public static function headerActions(): array
     {
-        return [Act::make('jadwal', 'Jadwalkan yang jatuh tempo', 'heroicon-m-calendar', fn () => ProductionService::planMaintenance().' perawatan dijadwalkan.')];
+        return [Act::make('jadwal', 'Jadwalkan yang jatuh tempo', 'heroicon-m-calendar', fn () => ProductionService::planMaintenance().' perawatan dijadwalkan.')->visible(fn () => Perm::can('manufaktur', 'buat'))];
     }
 
     public static function rowActions(): array

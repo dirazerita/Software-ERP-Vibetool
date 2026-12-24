@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Akuntansi;
 
 use App\Erp\ReportPage;
 use App\Services\FinancialReports;
+use App\Support\Perm;
 use App\Support\Rp;
 use App\Support\Tenant;
 
@@ -26,7 +27,7 @@ class Konsolidasi extends ReportPage
     public static function canAccess(): bool
     {
         // Laporan ini memuat angka anak perusahaan, jadi pembukanya harus punya akses ke semuanya.
-        return parent::canAccess() && (! Tenant::get() || Tenant::get()->children->every(fn ($c) => auth()->user()?->canAccessTenant($c)));
+        return parent::canAccess() && (! Tenant::get() || Tenant::get()->children->every(fn ($c) => auth()->user()?->canAccessTenant($c) && Tenant::run($c, fn () => Perm::can('akuntansi'))));
     }
 
     public function tables(): array
