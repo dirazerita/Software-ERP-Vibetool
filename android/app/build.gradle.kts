@@ -39,6 +39,8 @@ android {
             signingConfig = signingConfigs.findByName("rilis")
         }
     }
+    // Teks lisensi pihak ketiga ikut di dalam APK.
+    sourceSets["main"].assets.srcDir(rootProject.file("../lisensi"))
     buildFeatures {
         compose = true
         buildConfig = true

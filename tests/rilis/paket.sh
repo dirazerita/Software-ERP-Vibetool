@@ -20,7 +20,7 @@ salah+=$(grep -rlE --exclude-dir=vendor -e '-----BEGIN [A-Z ]*PRIVATE KEY-----[A
 salah+=$(grep -rlF -- "$kerja" . || true)
 salah+=$(grep -E '^(APP_KEY|DB_PASSWORD)=.+' .env.example || true)
 [ -z "$salah" ] || { echo "Berkas yang tidak boleh ikut: $salah"; exit 1; }
-[ -d vendor/filament ] && [ -d public/js/filament ] && [ -f public/build/manifest.json ] && [ -f public/.htaccess ] && [ -f .env.example ]
+[ -f LICENSE ] && [ -f lisensi/Plus-Jakarta-Sans-OFL.txt ] && [ -d vendor/filament ] && [ -d public/js/filament ] && [ -f public/build/manifest.json ] && [ -f public/.htaccess ] && [ -f .env.example ]
 [ ! -d vendor/phpunit ]
 
 cd "$kerja"

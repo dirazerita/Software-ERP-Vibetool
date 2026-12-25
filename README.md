@@ -121,3 +121,7 @@ npm install && npm run build     # setelah mengubah resources/css
 ```
 
 GitHub Actions menjalankan tes yang sama di SQLite, MySQL, dan PostgreSQL, membuka layar utamanya di browser, menguji kasir luring di Chromium dan WebKit, menguji SSO dan email dengan Keycloak, Mailpit, dan GreenMail, serta menguji aplikasi Android di emulator dan aplikasi iPhone di simulator.
+
+## Lisensi
+
+[MIT](LICENSE), hak cipta 2026 Harindra Darmawan. Kode ini bebas dipakai, diubah, dan dijual kembali selama pemberitahuan hak ciptanya disertakan. Huruf dan pustaka pihak ketiga memakai lisensinya masing-masing, lihat [lisensi/BACA-DULU.md](lisensi/BACA-DULU.md).
