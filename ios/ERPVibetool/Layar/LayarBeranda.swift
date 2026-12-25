@@ -132,7 +132,12 @@ struct LayarStok: View {
                 if isi.isEmpty && galat == nil { Redup(t("barang_tidak_ada")) }
                 ForEach(isi) { p in
                     VStack(spacing: 6) {
-                        LabeledContent { Text("\(banyak(p.stok)) \(p.satuan ?? "")").fontWeight(.semibold) } label: { Text(p.nama).fontWeight(.semibold) }
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(p.nama)
+                            Spacer()
+                            Text("\(banyak(p.stok)) \(p.satuan ?? "")").layoutPriority(1)
+                        }
+                        .fontWeight(.semibold)
                         DuaRedup(p.sku ?? "", rp(p.harga))
                         ForEach(Array(p.gudang.enumerated()), id: \.offset) { _, g in DuaRedup(g.nama, banyak(g.stok)) }
                     }

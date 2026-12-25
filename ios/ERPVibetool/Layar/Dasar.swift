@@ -1,5 +1,10 @@
 import SwiftUI
 
+extension Color {
+    /// Warna utama yang sama dengan versi web, lebih terang di mode gelap.
+    static let utama = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.18, green: 0.83, blue: 0.75, alpha: 1) : UIColor(red: 0.06, green: 0.46, blue: 0.43, alpha: 1) })
+}
+
 struct Redup: View {
     var teks: String
 
@@ -25,7 +30,7 @@ struct Merek: View {
 
     var body: some View {
         Link(destination: URL(string: "https://vibetool.id")!) {
-            (Text(Self.depan).foregroundStyle(Color.secondary) + Text(Self.tautan).foregroundStyle(Color.accentColor))
+            (Text(Self.depan).foregroundStyle(Color.secondary) + Text(Self.tautan).foregroundStyle(Color.utama))
                 .font(.caption2).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

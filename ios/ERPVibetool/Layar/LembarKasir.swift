@@ -92,7 +92,7 @@ struct LembarBayar: View {
 
     private var formulir: some View {
         Form {
-            if !tagihan.promo.isEmpty { Text(t("promo", tagihan.promo.joined(separator: ", "))).foregroundStyle(Color.accentColor) }
+            if !tagihan.promo.isEmpty { Text(t("promo", tagihan.promo.joined(separator: ", "))).foregroundStyle(Color.utama) }
             if tagihan.luring { Redup(t("galat_sambung")) }
             Picker(t("cara_bayar"), selection: $cara) { ForEach(kasir.daftarCara, id: \.kunci) { Text($0.nama).tag($0.kunci) } }
                 .accessibilityIdentifier("cara")
@@ -139,7 +139,7 @@ private struct IsiSelesai: View {
     var body: some View {
         VStack(spacing: 12) {
             Spacer()
-            Image(systemName: isi.jual.terkirim ? "checkmark.circle.fill" : "tray.and.arrow.up.fill").font(.system(size: 52)).foregroundStyle(Color.accentColor)
+            Image(systemName: isi.jual.terkirim ? "checkmark.circle.fill" : "tray.and.arrow.up.fill").font(.system(size: 52)).foregroundStyle(Color.utama)
             Text(isi.jual.sebutan).foregroundStyle(.secondary).accessibilityIdentifier("nomor")
             Text(rp(isi.jual.total)).font(.largeTitle.bold())
             if kembali > 0 { Text(t("uang_kembali", rp(kembali))).font(.title3.weight(.semibold)) }

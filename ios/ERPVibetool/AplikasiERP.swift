@@ -9,6 +9,7 @@ struct AplikasiERP: App {
         WindowGroup {
             Utama()
                 .environment(gudang)
+                .tint(Color.utama)
                 .task { await gudang.jaga() }
         }
         .onChange(of: fase) { _, kini in

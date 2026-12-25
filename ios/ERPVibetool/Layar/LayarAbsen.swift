@@ -33,7 +33,7 @@ struct LayarAbsen: View {
                     LabeledContent(t("sisa_cuti", Int(d.sisaCuti))) {
                         Button(t("ajukan_cuti")) { kabar = nil; cuti = true }.accessibilityIdentifier("ajukan-cuti")
                     }
-                    if let kabar { Text(kabar).foregroundStyle(Color.accentColor).accessibilityIdentifier("kabar") }
+                    if let kabar { Text(kabar).foregroundStyle(Color.utama).accessibilityIdentifier("kabar") }
                     ForEach(Array(d.cuti.prefix(5).enumerated()), id: \.offset) { _, x in DuaRedup("\(x.jenis ?? ""), \(x.mulai) - \(x.sampai)", x.status) }
                 }
                 Section(t("riwayat")) {

@@ -25,7 +25,7 @@ struct LayarMasuk: View {
                         .keyboardType(.numberPad).textContentType(.oneTimeCode).accessibilityIdentifier("kode")
                 }
             } header: {
-                Text(t("nama_aplikasi")).font(.largeTitle.bold()).foregroundStyle(Color.accentColor).textCase(nil).padding(.vertical, 24)
+                Text(t("nama_aplikasi")).font(.largeTitle.bold()).foregroundStyle(Color.utama).textCase(nil).padding(.vertical, 24)
             }
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
