@@ -58,16 +58,19 @@ jobs:
         with: { name: web, path: berkas }
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite, pdo_mysql, pdo_pgsql', coverage: none, tools: none }
-        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}', fpm: true }
       - name: Apache seperti di hosting bersama
         run: |
-          sudo apt-get update -qq && sudo apt-get install -qq -y apache2 libapache2-mod-php8.3 > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -qq -y apache2 > /dev/null
           sudo systemctl stop apache2
           mkdir -p situs && unzip -q berkas/*.zip -d situs
-          printf 'Listen 8000\n<VirtualHost *:8000>\nDocumentRoot %s/situs/erp-vibetool/public\n<Directory %s/situs/erp-vibetool/public>\nAllowOverride All\nRequire all granted\n</Directory>\n</VirtualHost>\n' "$PWD" "$PWD" | sudo tee /etc/apache2/sites-available/000-default.conf > /dev/null
+          printf 'Listen 8000\n<VirtualHost *:8000>\nDocumentRoot %s/situs/erp-vibetool/public\n<Directory %s/situs/erp-vibetool/public>\nAllowOverride All\nRequire all granted\n</Directory>\n<FilesMatch \\.php$>\nSetHandler "proxy:fcgi://127.0.0.1:9100"\n</FilesMatch>\n</VirtualHost>\n' "$PWD" "$PWD" | sudo tee /etc/apache2/sites-available/000-default.conf > /dev/null
           echo '' | sudo tee /etc/apache2/ports.conf > /dev/null
           sudo sed -i "s/www-data/$USER/" /etc/apache2/envvars
-          sudo a2enmod -q rewrite php8.3
+          sudo a2enmod -q rewrite proxy_fcgi
+          fpm=$(command -v php-fpm8.3 php-fpm $(ls /usr/sbin/php-fpm* /usr/bin/php-fpm* 2>/dev/null) | head -1); echo "$fpm"
+          printf '[global]\nerror_log=%s/fpm.log\n[www]\nlisten=127.0.0.1:9100\npm=static\npm.max_children=6\ncatch_workers_output=yes\n' "$PWD" > fpm.conf
+          "$fpm" -y "$PWD/fpm.conf" -D && "$fpm" -v | head -1
           chmod o+x "$HOME"
       - name: Pasang menurut BACA-DULU.md
         working-directory: situs/erp-vibetool
@@ -86,7 +89,7 @@ jobs:
       - name: Buka di browser
         run: |
           cd repo && npm install --no-save --no-audit --no-fund playwright > /dev/null && npx playwright install --with-deps chromium > /dev/null
-          ALAMAT=http://127.0.0.1:8000 node tests/rilis/buka.mjs || { tail -c 3000 ../situs/erp-vibetool/storage/logs/*.log; sudo tail -5 /var/log/apache2/error.log; exit 1; }
+          ALAMAT=http://127.0.0.1:8000 node tests/rilis/buka.mjs || { tail -c 3000 ../situs/erp-vibetool/storage/logs/*.log; sudo tail -5 /var/log/apache2/error.log "$GITHUB_WORKSPACE/fpm.log"; exit 1; }
       - name: Semua layar dengan data contoh
         if: matrix.db == 'sqlite'
         working-directory: situs/erp-vibetool
