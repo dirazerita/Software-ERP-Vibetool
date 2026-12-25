@@ -21,7 +21,7 @@ final class AplikasiUITests: XCTestCase {
     @MainActor
     private func buka() {
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(id)", "-AppleLocale", "id_ID"]
+        app.launchArguments = ["-AppleLanguages", "(id)", "-AppleLocale", "id_ID", "-hariCuti", "5"]
         app.launch()
     }
 

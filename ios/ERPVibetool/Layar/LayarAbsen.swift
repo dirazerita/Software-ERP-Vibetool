@@ -101,7 +101,13 @@ private struct FormulirCuti: View {
                 }
             }
         }
-        .onAppear { pilih = jenis.first?.id ?? 0 }
+        .onAppear {
+            pilih = jenis.first?.id ?? 0
+            #if DEBUG
+            // Uji layar mengajukan rentang beberapa hari supaya tetap lolos saat dijalankan di hari libur.
+            sampai = Calendar.current.date(byAdding: .day, value: UserDefaults.standard.integer(forKey: "hariCuti"), to: mulai) ?? mulai
+            #endif
+        }
         .onChange(of: mulai) { if sampai < mulai { sampai = mulai } }
     }
 
