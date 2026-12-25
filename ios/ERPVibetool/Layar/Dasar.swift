@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension Color {
-    /// Warna utama yang sama dengan versi web, lebih terang di mode gelap.
-    static let utama = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.18, green: 0.83, blue: 0.75, alpha: 1) : UIColor(red: 0.06, green: 0.46, blue: 0.43, alpha: 1) })
+    /// Warna utama yang sama dengan versi web, sedikit lebih terang di mode gelap.
+    static let utama = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.08, green: 0.58, blue: 0.53, alpha: 1) : UIColor(red: 0.06, green: 0.46, blue: 0.43, alpha: 1) })
 }
 
 struct Redup: View {
