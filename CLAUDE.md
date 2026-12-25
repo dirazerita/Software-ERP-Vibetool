@@ -34,3 +34,7 @@ ERP multi perusahaan berbahasa Indonesia. Laravel 13, Filament 5, Livewire 4, Ta
 ## Riset
 
 `docs/riset/susun.py` menyusun tabel perbandingan dari JSON di folder yang sama. Bila status fitur berubah, ubah `status.json` (`menunggu`, `khas`, `unggul`) lalu jalankan ulang.
+
+## Rilis
+
+Tulis catatan di `docs/rilis/vVERSI.md`, samakan `versionName` Android, lalu jalankan alur **Rilis** di GitHub Actions. Alur itu membuat zip web dan APK uji, memasang keduanya, dan hanya menerbitkan bila `terbit` dicentang. Petunjuk pasang di dalam zip berasal dari `docs/rilis/PASANG.md`.

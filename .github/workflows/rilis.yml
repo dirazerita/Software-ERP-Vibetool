@@ -1,0 +1,168 @@
+name: Rilis
+
+# Membuat paket, memasang dan mengujinya, lalu menerbitkan berkas yang sama persis.
+on:
+  workflow_dispatch:
+    inputs:
+      versi: { description: 'Versi tanpa huruf v, misalnya 1.0.0-beta.1', required: true, type: string }
+      terbit: { description: 'Terbitkan bila semua uji lolos', type: boolean, default: false }
+
+permissions:
+  contents: read
+
+concurrency: { group: rilis }
+
+env:
+  VERSI: ${{ inputs.versi }}
+
+jobs:
+  web:
+    name: Paket web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: '[[ "$VERSI" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]] && [ -f "docs/rilis/v$VERSI.md" ] && grep -q "versionName = \"$VERSI\"" android/app/build.gradle.kts'
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite', coverage: none }
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: tests/rilis/paket.sh "$VERSI" berkas
+      - name: Isi zip
+        run: |
+          unzip -l berkas/*.zip | grep -v /vendor/ | awk '{print $4}' | cut -d/ -f1-3 | sort | uniq -c | head -90
+          ! unzip -l berkas/*.zip | grep -E '/\.env$|\.sqlite|laravel.*\.log|kunci\.properties|\.jks'
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: berkas/*, if-no-files-found: error }
+
+  pasang:
+    name: Pasang dari zip (${{ matrix.db }})
+    needs: web
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { db: [sqlite, mysql, pgsql] }
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: erp, MYSQL_ROOT_PASSWORD: uji }
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -puji" --health-interval=5s --health-timeout=5s --health-retries=20
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_DB: erp, POSTGRES_PASSWORD: uji }
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: berkas }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite, pdo_mysql, pdo_pgsql', coverage: none, tools: none }
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Apache seperti di hosting bersama
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -qq -y apache2 libapache2-mod-php8.3 > /dev/null
+          sudo systemctl stop apache2
+          mkdir -p situs && unzip -q berkas/*.zip -d situs
+          printf 'Listen 8000\n<VirtualHost *:8000>\nDocumentRoot %s/situs/erp-vibetool/public\n<Directory %s/situs/erp-vibetool/public>\nAllowOverride All\nRequire all granted\n</Directory>\n</VirtualHost>\n' "$PWD" "$PWD" | sudo tee /etc/apache2/sites-available/000-default.conf > /dev/null
+          echo '' | sudo tee /etc/apache2/ports.conf > /dev/null
+          sudo sed -i "s/www-data/$USER/" /etc/apache2/envvars
+          sudo a2enmod -q rewrite php8.3
+          chmod o+x "$HOME"
+      - name: Pasang menurut BACA-DULU.md
+        working-directory: situs/erp-vibetool
+        run: |
+          cp .env.example .env
+          sed -i 's#^APP_URL=.*#APP_URL=http://127.0.0.1:8000#' .env
+          if [ ${{ matrix.db }} = mysql ]; then sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=mysql/' .env; printf 'DB_HOST=127.0.0.1\nDB_PORT=3306\nDB_DATABASE=erp\nDB_USERNAME=root\nDB_PASSWORD=uji\n' >> .env; fi
+          if [ ${{ matrix.db }} = pgsql ]; then sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=pgsql/' .env; printf 'DB_HOST=127.0.0.1\nDB_PORT=5432\nDB_DATABASE=erp\nDB_USERNAME=postgres\nDB_PASSWORD=uji\n' >> .env; fi
+          php artisan key:generate
+          php artisan erp:pasang --nama="Uji Rilis" --email=uji@contoh.test --sandi=kataSandi123 --perusahaan="PT Uji"
+          php artisan optimize
+          php artisan schedule:run
+          sudo systemctl start apache2 && sleep 2
+          curl -sf http://127.0.0.1:8000/up > /dev/null
+          for u in .env artisan storage/logs/laravel.log VERSI composer.json; do [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000/$u")" = 404 ] || { echo "$u terbuka"; exit 1; }; done
+      - name: Buka di browser
+        run: |
+          cd repo && npm install --no-save --no-audit --no-fund playwright > /dev/null && npx playwright install --with-deps chromium > /dev/null
+          ALAMAT=http://127.0.0.1:8000 node tests/rilis/buka.mjs || { tail -c 3000 ../situs/erp-vibetool/storage/logs/*.log; sudo tail -5 /var/log/apache2/error.log; exit 1; }
+      - name: Semua layar dengan data contoh
+        if: matrix.db == 'sqlite'
+        working-directory: situs/erp-vibetool
+        run: |
+          php artisan optimize:clear > /dev/null
+          sed -i 's/^ERP_DEMO=.*/ERP_DEMO=true/' .env
+          rm database/database.sqlite && touch database/database.sqlite
+          php artisan migrate --seed --force | tail -3
+          ALAMAT=http://127.0.0.1:8000 node "$GITHUB_WORKSPACE/repo/tests/layar/foto.mjs" || { grep -m5 'ERROR:' storage/logs/*.log | cut -c1-600; exit 1; }
+
+  android:
+    name: Aplikasi Android
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bangun
+        run: |
+          cd android && ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease && cd ..
+          mkdir apk && cp android/app/build/outputs/apk/debug/app-debug.apk "apk/erp-vibetool-android-$VERSI-uji.apk"
+          alat=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$alat/aapt2" dump badging apk/*.apk | grep -E "^package|sdkVersion|application-label:"
+          "$alat/apksigner" verify --print-certs apk/*.apk | head -4
+          ! unzip -l apk/*.apk | grep -iE '\.env|\.jks|kunci'
+          sha256sum apk/*.apk
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: berkas }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, gd, zip, pdo_sqlite', coverage: none, tools: none }
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: Server dari zip rilis
+        run: |
+          mkdir situs && unzip -q berkas/*.zip -d situs && cd situs/erp-vibetool
+          cp .env.example .env && sed -i 's/^ERP_DEMO=.*/ERP_DEMO=true/' .env
+          php artisan key:generate && touch database/database.sqlite && php artisan migrate --seed --force | tail -2
+          PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --no-reload --host=0.0.0.0 > "$GITHUB_WORKSPACE/server.log" 2>&1 &
+          sleep 5 && curl -sf http://127.0.0.1:8000/up > /dev/null
+      - name: Nyalakan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Pasang dan pakai APK di emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: cmp apk/*.apk android/app/build/outputs/apk/debug/app-debug.apk && bash android/uji-emulator.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: apk/*, if-no-files-found: error }
+
+  terbit:
+    name: Terbitkan
+    needs: [web, pasang, android]
+    if: inputs.terbit
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: berkas, merge-multiple: true }
+      - name: Buat rilis
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd berkas && sha256sum erp-vibetool-* > SHA256SUMS.txt && cat SHA256SUMS.txt && ls -l && cd ..
+          pra=$([[ "$VERSI" == *-* ]] && echo --prerelease || true)
+          gh release create "v$VERSI" berkas/* --target "$GITHUB_SHA" --title "ERP Vibetool $VERSI" --notes-file "docs/rilis/v$VERSI.md" $pra
+      - name: Unduh lagi sebagai orang luar
+        run: |
+          sleep 5; mkdir cek && cd cek
+          for f in $(ls ../berkas); do curl -sfL --retry 5 -O "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSI/$f"; done
+          sha256sum -c SHA256SUMS.txt && cmp SHA256SUMS.txt ../berkas/SHA256SUMS.txt
+          curl -sf -o /dev/null "https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSI" && echo "Halaman rilis terbuka."

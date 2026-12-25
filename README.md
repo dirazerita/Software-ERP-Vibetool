@@ -6,6 +6,10 @@ Software ERP berbahasa Indonesia untuk usaha dagang, produksi, dan jasa: akuntan
 
 ![Beranda](docs/gambar/d-beranda.jpg)
 
+## Unduh
+
+Paket web siap pasang dan aplikasi Android versi uji ada di [halaman rilis](https://github.com/dirazerita/Software-ERP-Vibetool/releases). Server tidak perlu Composer atau Node.js untuk paket itu; langkahnya ada di `BACA-DULU.md` di dalam zip.
+
 ## Coba di komputer sendiri
 
 Perlu PHP 8.3+ (ekstensi `intl`, `gd`, `zip`, `pdo_sqlite`) dan Composer. Node.js tidak wajib karena berkas tampilannya sudah ada di repo.
